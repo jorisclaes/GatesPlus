@@ -170,7 +170,7 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp repair [id\|naam]` | Vult ontbrekende blokken aan uit je inventory. Zonder naam: de poort die je nu bewerkt. Kan door de server uitgezet of beperkt zijn (`repair`-config). |
 | `/gp claim` | Haalt bewaarde blokken op (als er bij verwijderen geen plaats was voor kisten): zoveel kisten als hier passen, de rest blijft bewaard. |
 | `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug. Zonder naam: de poort die je nu bewerkt (de sessie stopt). |
-| `/gp reload` | Herlaadt `config.yml` en de taalbestanden (admin). |
+| `/gp config reload` | Herlaadt `config.yml` en de taalbestanden (admin). De gewone `/reload` doet dit ook. |
 | `/gp config export [en\|nl]` | Schrijft `config.yml` opnieuw met uitleg in die taal, met behoud van je waarden (admin). |
 | `/gp devstats` | Zet de dev-modus aan/uit (admin), zie [hieronder](#info-venster-en-dev-modus). |
 
@@ -277,12 +277,12 @@ GatesPlus werkt met [LuckPerms](https://luckperms.net/) (via fabric-permissions-
 | `gatesplus.admin.edit` | operator | poorten van anderen bekijken/bewerken, `/gp list all` |
 | `gatesplus.admin.remove` | operator | poorten van anderen verwijderen |
 | `gatesplus.admin.break` | operator | onbreekbare poorten breken in creative (met `allow-op-break`) |
-| `gatesplus.admin.reload` | operator | `/gp reload`, `/gp config export` |
+| `gatesplus.admin.reload` | operator | `/gp config reload`, `/gp config export` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
 
 ## Configuratie
 
-Alles staat in `config/gatesplus/config.yml`. Na een wijziging: `/gp reload` (behalve `storage`, daarvoor moet de server herstarten).
+Alles staat in `config/gatesplus/config.yml`. Na een wijziging: `/gp config reload` of `/reload` (behalve `storage`, daarvoor moet de server herstarten).
 
 **Na een update van GatesPlus** worden nieuwe opties automatisch aan je bestaande `config.yml` toegevoegd, met hun standaardwaarde en uitleg. Je eigen waarden en commentaar blijven staan; de vorige versie wordt bewaard als `config.yml.bak`. In de serverlog staat welke opties erbij kwamen.
 
@@ -362,7 +362,7 @@ De database heeft een schemaversie; bij een update van de mod wordt ze automatis
 
 ## Talen en meldingen aanpassen
 
-Alle meldingen staan in `config/gatesplus/lang/nl.yml` en `en.yml`. Je mag de teksten aanpassen (`&a`, `&c`, ... zijn kleuren; `{0}`, `{1}` zijn waarden) en daarna `/gp reload` doen. Ontbrekende teksten vallen terug op de ingebouwde versie.
+Alle meldingen staan in `config/gatesplus/lang/nl.yml` en `en.yml`. Je mag de teksten aanpassen (`&a`, `&c`, ... zijn kleuren; `{0}`, `{1}` zijn waarden) en daarna `/gp config reload` doen. Ontbrekende teksten vallen terug op de ingebouwde versie.
 
 ## Veelgestelde vragen
 

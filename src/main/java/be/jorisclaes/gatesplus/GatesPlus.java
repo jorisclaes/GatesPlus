@@ -8,6 +8,7 @@ import java.util.List;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 
@@ -20,6 +21,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
+import be.jorisclaes.gatesplus.util.Perms;
 import be.jorisclaes.gatesplus.animation.GateAnimator;
 import be.jorisclaes.gatesplus.command.GpCommand;
 import be.jorisclaes.gatesplus.config.ConfigLoader;
@@ -68,6 +70,8 @@ public class GatesPlus implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(this::onServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> gates.shutdown());
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> onServerStopped());
+		// vanilla /reload also reloads GatesPlus (on the server thread, also when a data pack failed)
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, resources, success) -> onVanillaReload(s));
 
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> gates.manager().onChunkLoad(level, chunk.getPos()));
 		ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
@@ -126,12 +130,23 @@ public class GatesPlus implements ModInitializer {
 		return devStats;
 	}
 
-	/** /gp reload: config, language files and the block filter (storage changes need a restart). */
+	/** /gp config reload and vanilla /reload: config, language files and the block filter (storage changes need a restart). */
 	public List<String> reload() {
 		List<String> warnings = reloadConfig();
 		Messages.load(configDir);
 		BlockFilter.rebuild(config);
 		return warnings;
+	}
+
+	/** Vanilla /reload: the result goes to the online admins, there is no command source to answer. */
+	private void onVanillaReload(MinecraftServer server) {
+		List<String> warnings = reload();
+		LOGGER.info("GatesPlus reloaded together with /reload ({} allowed blocks)", BlockFilter.allowedIds().size());
+		for (var p : server.getPlayerList().getPlayers()) {
+			if (!Perms.ADMIN_RELOAD.check(p)) continue;
+			Messages.send(p, "reload.done", BlockFilter.allowedIds().size());
+			for (String w : warnings) p.sendSystemMessage(Component.literal("§e⚠ " + w));
+		}
 	}
 
 	public static GatesPlus get() {

@@ -1,6 +1,6 @@
 # ============================================================
 #  GatesPlus configuratie
-#  Na aanpassen: /gp reload (opslag-instellingen vereisen een herstart)
+#  Na aanpassen: /gp config reload of /reload (opslag-instellingen vereisen een herstart)
 #  Dit bestand opnieuw schrijven in een andere taal (behoudt je waarden): /gp config export <en|nl>
 # ============================================================
 

@@ -1,6 +1,6 @@
 # ============================================================
 #  GatesPlus configuration
-#  After a change: /gp reload (storage settings need a restart)
+#  After a change: /gp config reload or /reload (storage settings need a restart)
 #  Write this file again in another language (keeps your values): /gp config export <en|nl>
 # ============================================================
 

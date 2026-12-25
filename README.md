@@ -170,7 +170,7 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp repair [id\|name]` | Fills in missing blocks from your inventory. Without a name: the gate you are editing. The server may disable or restrict this (`repair` config). |
 | `/gp claim` | Collects stored blocks (when there was no room for chests on removal): as many chests as fit here, the rest stays stored. |
 | `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back. Without a name: the gate you are editing (the session ends). |
-| `/gp reload` | Reloads `config.yml` and the language files (admin). |
+| `/gp config reload` | Reloads `config.yml` and the language files (admin). Vanilla `/reload` does this too. |
 | `/gp config export [en\|nl]` | Writes `config.yml` again with explanations in that language, keeping your values (admin). |
 | `/gp devstats` | Turns dev mode on/off (admin), see [below](#info-window-and-dev-mode). |
 
@@ -277,12 +277,12 @@ GatesPlus works with [LuckPerms](https://luckperms.net/) (through fabric-permiss
 | `gatesplus.admin.edit` | operator | viewing/editing other players' gates, `/gp list all` |
 | `gatesplus.admin.remove` | operator | removing other players' gates |
 | `gatesplus.admin.break` | operator | breaking indestructible gates in creative (with `allow-op-break`) |
-| `gatesplus.admin.reload` | operator | `/gp reload`, `/gp config export` |
+| `gatesplus.admin.reload` | operator | `/gp config reload`, `/gp config export` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
 
 ## Configuration
 
-Everything is in `config/gatesplus/config.yml`. After a change: `/gp reload` (except for `storage`, which needs a server restart).
+Everything is in `config/gatesplus/config.yml`. After a change: `/gp config reload` or `/reload` (except for `storage`, which needs a server restart).
 
 **After updating GatesPlus**, new options are added to your existing `config.yml` automatically, with their default value and explanation. Your own values and comments are kept; the previous version is saved as `config.yml.bak`. The server log lists the options that were added.
 
@@ -362,7 +362,7 @@ The database has a schema version and is upgraded automatically when the mod is 
 
 ## Languages and custom messages
 
-All messages are in `config/gatesplus/lang/nl.yml` and `en.yml`. You can change the texts (`&a`, `&c`, ... are colours; `{0}`, `{1}` are values) and then run `/gp reload`. Missing texts fall back to the built-in version.
+All messages are in `config/gatesplus/lang/nl.yml` and `en.yml`. You can change the texts (`&a`, `&c`, ... are colours; `{0}`, `{1}` are values) and then run `/gp config reload`. Missing texts fall back to the built-in version.
 
 ## Frequently asked questions
 
