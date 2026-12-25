@@ -63,6 +63,7 @@ non-full-block-whitelist:
   - minecraft:spruce_fence
   - minecraft:dark_oak_fence
   - minecraft:nether_brick_fence
+  - minecraft:iron_chain
 
 session:
   # sessie stopt automatisch na zoveel minuten zonder activiteit
