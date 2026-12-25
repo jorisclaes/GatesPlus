@@ -3,8 +3,10 @@ package be.jorisclaes.gatesplus.gate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,17 +35,20 @@ public final class BlockFilter {
 	public static void rebuild(GatesPlusConfig cfg) {
 		Map<String, Block> out = new LinkedHashMap<>();
 		List<String> whitelist = cfg.nonFullBlockWhitelist().stream().map(BlockFilter::normalize).toList();
-		for (String raw : cfg.allowedBlocks()) {
-			String id = normalize(raw);
+		// blocks in the whitelist are allowed as well, they don't have to be in both lists
+		Set<String> ids = new LinkedHashSet<>();
+		for (String raw : cfg.allowedBlocks()) ids.add(normalize(raw));
+		ids.addAll(whitelist);
+		for (String id : ids) {
 			Identifier key = Identifier.tryParse(id);
 			Block block = key == null ? null : BuiltInRegistries.BLOCK.getOptional(key).orElse(null);
 			if (block == null) {
-				GatesPlus.LOGGER.warn("allowed-blocks: unknown block '{}' ignored", raw);
+				GatesPlus.LOGGER.warn("allowed blocks: unknown block '{}' ignored", id);
 				continue;
 			}
 			String reason = rejectReason(block, whitelist.contains(id));
 			if (reason != null) {
-				GatesPlus.LOGGER.warn("allowed-blocks: '{}' is not usable for gates ({}), ignored", id, reason);
+				GatesPlus.LOGGER.warn("allowed blocks: '{}' is not usable for gates ({}), ignored", id, reason);
 				continue;
 			}
 			out.put(id, block);

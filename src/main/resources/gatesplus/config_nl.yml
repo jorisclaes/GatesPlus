@@ -54,7 +54,8 @@ allowed-blocks:
   - minecraft:deepslate_bricks
   - minecraft:polished_blackstone_bricks
 
-# Hekken, ruiten en tralies zijn geen volle blokken maar wel toegestaan als ze hier staan.
+# Hekken, ruiten en tralies zijn geen volle blokken maar wel toegestaan als ze hier staan
+# (ze hoeven niet ook in allowed-blocks).
 non-full-block-whitelist:
   - minecraft:iron_bars
   - minecraft:glass_pane

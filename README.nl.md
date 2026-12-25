@@ -312,7 +312,7 @@ allowed-blocks:              # blokken waarvan je een poort mag maken
   - minecraft:dirt
   - minecraft:stone
   # ...
-non-full-block-whitelist:    # niet-volle blokken die toch mogen (tralies, ruiten, hekken)
+non-full-block-whitelist:    # niet-volle blokken die ook mogen (tralies, ruiten, hekken); hoeven niet in allowed-blocks
   - minecraft:iron_bars
 
 session:

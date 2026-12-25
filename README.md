@@ -312,7 +312,7 @@ allowed-blocks:              # blocks you may build a gate with
   - minecraft:dirt
   - minecraft:stone
   # ...
-non-full-block-whitelist:    # non-full blocks that are allowed anyway (bars, panes, fences)
+non-full-block-whitelist:    # non-full blocks that are allowed too (bars, panes, fences); not needed in allowed-blocks
   - minecraft:iron_bars
 
 session:

@@ -54,7 +54,8 @@ allowed-blocks:
   - minecraft:deepslate_bricks
   - minecraft:polished_blackstone_bricks
 
-# Fences, panes and bars are not full blocks, but they are allowed when listed here.
+# Fences, panes and bars are not full blocks, but they are allowed when listed here
+# (no need to add them to allowed-blocks as well).
 non-full-block-whitelist:
   - minecraft:iron_bars
   - minecraft:glass_pane
