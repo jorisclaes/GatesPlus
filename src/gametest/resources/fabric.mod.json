@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "gatesplus-gametest",
+	"version": "1.0.0",
+	"name": "GatesPlus game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"be.jorisclaes.gatesplus.gametest.GateServiceGameTest",
+			"be.jorisclaes.gatesplus.gametest.SessionManagerGameTest"
+		],
+		"fabric-client-gametest": [
+			"be.jorisclaes.gatesplus.gametest.client.GateClientGameTest"
+		]
+	},
+	"depends": {
+		"gatesplus": "*"
+	}
+}

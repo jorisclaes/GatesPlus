@@ -45,12 +45,12 @@ Bekende 26.3-namen: `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, 
 ## 4. Bouwen en testen
 
 ```bash
-./gradlew build                     # moet slagen; draait ook alle unit-tests
+./gradlew build                     # moet slagen; draait ook alle unit-tests en server-gametests
 grep -h -o 'failures="[0-9]*" errors="[0-9]*"' build/test-results/test/*.xml | sort | uniq -c
 ```
 
 - Voeg een unit-test toe voor pure logica (Gate-tellers, sessie-stack, animatie-timing, config, opslag).
-- **Start geen dedicated server** en accepteer nooit de EULA. In-game testen doet de gebruiker met `./gradlew runClient` (speler `Dev`). Zeg in je antwoord eerlijk wat niet in het spel getest is en geef korte teststappen.
+- Spelgedrag: test het zelf met de skill **`gatesplus-test`** (server-gametests, e2e met de echte client, coverage). **Start geen gewone dedicated server** en accepteer nooit de EULA. Zeg in je antwoord eerlijk wat niet in het spel getest is en geef daarvoor korte teststappen.
 
 ## 5. Afronden
 

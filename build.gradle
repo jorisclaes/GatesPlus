@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
+	id 'jacoco'
 }
 
 repositories {
@@ -31,6 +32,34 @@ loom {
 	}
 }
 
+// In-game tests (src/gametest): `runGameTest` = headless server, `runClientGameTest` = real client
+// in a singleplayer world. Neither needs the Minecraft EULA to be accepted; keep it that way.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "gatesplus-gametest"
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = false
+	}
+}
+
+def gameTestWorlds = new File(System.getProperty("java.io.tmpdir"), "gatesplus-gametest-${System.getProperty('user.name')}")
+
+loom {
+	runs {
+		gameTest {
+			// quick start instead of top speed; the throw-away world lives in the temp dir (often RAM),
+			// because the game test server writes every chunk synchronously when it stops
+			vmArgs "-Xmx1500M", "-XX:TieredStopAtLevel=1"
+			programArgs "--universe", gameTestWorlds.absolutePath
+		}
+		clientGameTest {
+			vmArgs "-Xmx2G", "-XX:TieredStopAtLevel=1"
+		}
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -56,6 +85,31 @@ dependencies {
 
 test {
 	useJUnitPlatform()
+}
+
+tasks.register("cleanGameTestWorlds", Delete) {
+	delete gameTestWorlds, layout.buildDirectory.dir("run/gameTest") // also the database of the previous run
+}
+tasks.named("runGameTest") { dependsOn "cleanGameTestWorlds" }
+
+// ---- coverage: ./gradlew coverage -> build/reports/jacoco/coverage/html/index.html
+jacoco {
+	toolVersion = "0.8.16"
+	applyTo tasks.named("runGameTest").get()
+	applyTo tasks.named("runClientGameTest").get()
+}
+["runGameTest", "runClientGameTest"].each { name ->
+	tasks.named(name) { jacoco { includes = ["be.jorisclaes.gatesplus.*"] } }
+}
+// Reads the results of the test tasks that ran before; it doesn't start them itself.
+tasks.register("coverage", JacocoReport) {
+	mustRunAfter "test", "runGameTest", "runClientGameTest"
+	executionData fileTree(layout.buildDirectory.dir("jacoco")) { include "*.exec" }
+	sourceSets project.sourceSets.main, project.sourceSets.client
+	reports {
+		csv.required = true
+		html.required = true
+	}
 }
 
 processResources {

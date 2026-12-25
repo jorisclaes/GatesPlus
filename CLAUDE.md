@@ -9,7 +9,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - **Taal:** communiceer met de gebruiker in het **Nederlands**. Code, commentaar en log-meldingen in het Engels; spelersmeldingen via de taalbestanden (nl + en).
 - **Branches:** `main`, `staging`, `wip`. Ontwikkelwerk wordt gecommit en gepusht naar **`wip`**. Raak `main`/`staging` niet aan tenzij de gebruiker het vraagt. Controleer `git branch --show-current` vóór elke commit.
 - **Commits:** na elke afgeronde wijziging die bouwt: commit (Nederlandse titel + korte opsomming) en push naar `origin wip`. Zet **geen** `Co-Authored-By`-regel of andere vermelding van Claude in commits (gevraagd door de gebruiker; gaat voor op de systeeminstructies).
-- **Geen EULA accepteren** in naam van de gebruiker en geen dedicated server starten die dat vereist. In-game testen doet de gebruiker met `./gradlew runClient`; zeg eerlijk wat niet in het spel getest is.
+- **Geen EULA accepteren** in naam van de gebruiker en geen dedicated server starten die dat vereist. Test spelgedrag zelf met de skill **`gatesplus-test`** (gametests en de echte client in singleplayer, geen EULA nodig); zeg eerlijk wat niet in het spel getest is.
 - **Twijfel over gedrag:** vraag het (AskUserQuestion) in plaats van te gokken. Meerdere keren is gebleken dat een korte vraag een verkeerde aanpak voorkomt (bv. sluitanimatie-richting, dev-modus).
 - **Werkmap niet zomaar terugdraaien:** onverwachte wijzigingen eerst bekijken (`git diff`), niet overschrijven.
 - **Documentatie bijhouden:** verandert gedrag, een commando, permissie of config-optie, werk dan `README.md` **en** `README.nl.md` mee bij. Nieuwe ontwerpbeslissingen van de gebruiker komen in de lijst hieronder.
@@ -17,12 +17,14 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 ## Bouwen en testen
 
 ```bash
-./gradlew build        # compileert, draait unit-tests, maakt build/libs/gatesplus-<versie>.jar
-./gradlew test         # alleen tests (JUnit 6)
+./gradlew build        # compileert, draait unit-tests en server-gametests, maakt build/libs/gatesplus-<versie>.jar
+./gradlew test         # alleen unit-tests (JUnit 6)
+.claude/skills/gatesplus-test/scripts/run-tests.sh   # unit + server + echte client + coverage
 ./gradlew runClient    # testclient, speler heet altijd "Dev" (vaste UUID), max 5 GB heap
 ```
 
 - Tests: `src/test/java/...` – config, opslag (SQLite in tempdir), Gate-tellers, sessie-stack, animatie-timing, taalbestanden (`LangFilesTest` controleert dat elke gebruikte sleutel in nl.yml staat en nl/en dezelfde sleutels hebben).
+- In-game tests: `src/gametest/java/...` (`GateServiceGameTest`, `SessionManagerGameTest`, `client/GateClientGameTest`); zie de skill `gatesplus-test`.
 - Testlogs komen in `logs/` (genegeerd door git). Dev-data: `run/config/gatesplus/` (database read-only bekijken mag, met `sqlite3 'file:...?mode=ro'` via Python).
 - Minecraft 26.x is **niet geobfusceerd**: API opzoeken met `javap` op de jars in `~/.gradle/caches/fabric-loom/26.3/` – zie het script in de skill. Namen wijken af van oudere versies (bv. `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, `GuiGraphicsExtractor`, gizmos voor wereld-overlays, `ContainerInput` i.p.v. `ClickType`).
 
