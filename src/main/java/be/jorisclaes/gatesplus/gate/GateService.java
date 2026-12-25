@@ -343,10 +343,11 @@ public final class GateService {
 		if (lost <= 0) return;
 		animator.cancel(gate); // finish a running animation first so all rows are real blocks
 		gate.lose(lost);
+		boolean first = gate.status() != GateStatus.BROKEN && gate.status() != GateStatus.NO_TRIGGER;
 		if (gate.status() != GateStatus.NO_TRIGGER) gate.setStatus(GateStatus.BROKEN);
 		save(gate);
-		// no chat message for normal players: /gp list shows the gate in red; dev mode still gets it
-		notifyGateDev(gate, repairKey("gate.broken"), gate.name(), gate.placedCount(), gate.totalCount());
+		// told once, not again for every next block of the same broken gate (dev mode gets them all)
+		notify(gate, !first, repairKey("gate.broken"), gate.name(), gate.placedCount(), gate.totalCount());
 	}
 
 	public void markNoTrigger(ServerLevel level, Gate gate) {
@@ -449,11 +450,7 @@ public final class GateService {
 		notify(gate, false, key, args);
 	}
 
-	/** Like {@link #notifyGate}, but only for players with dev mode (/gp devstats) on. */
-	public void notifyGateDev(Gate gate, String key, Object... args) {
-		notify(gate, true, key, args);
-	}
-
+	/** @param devOnly only for players with dev mode (/gp devstats) on */
 	private void notify(Gate gate, boolean devOnly, String key, Object... args) {
 		MinecraftServer server = GatesPlus.get().server();
 		if (server == null) return;

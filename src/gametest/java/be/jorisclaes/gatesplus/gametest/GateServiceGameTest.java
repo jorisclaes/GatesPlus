@@ -326,7 +326,7 @@ public class GateServiceGameTest {
 		t.check(p.gameMode.destroyBlock(t.abs(hole)), "a breakable gate can be broken");
 		t.state(g, GateStatus.BROKEN, false, 8);
 		t.equal(8, g.paidCount(), "paid after losing a block");
-		t.check(!p.gotAny("gate.broken"), "no chat message about a broken gate");
+		t.got(p, "gate.broken", g.name(), 8, 9);
 		t.power(true);
 		helper.startSequence().thenExecuteAfter(CHECK, () -> {
 			t.state(g, GateStatus.BROKEN, false, 8);
@@ -334,6 +334,34 @@ public class GateServiceGameTest {
 			helper.setBlock(hole, Blocks.DIRT);
 		}).thenWaitUntil(() -> t.state(g, GateStatus.OK, false, 9)).thenExecute(() -> {
 			t.got(p, "repair.done", g.name(), 9, 9);
+			t.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void groupHearsOnceThatTheGateBrokeAndAPlacedBlockCountsAtOnce(GameTestHelper helper) {
+		GateScenario t = new GateScenario(helper);
+		TestPlayer p = t.survival(), member = t.survival(), stranger = t.survival();
+		String group = "brk" + t.name();
+		p.command("gp group create " + group);
+		p.command("gp group add " + group + " " + member.getGameProfile().name());
+		Gate g = t.buildPlain(p, "indestructible off", "group " + group);
+		BlockPos hole = new BlockPos(3, 3, 3), hole2 = new BlockPos(2, 4, 3);
+		stranger.gameMode.destroyBlock(t.abs(hole));
+		t.got(p, "gate.broken", g.name(), 8, 9);
+		t.got(member, "gate.broken", g.name(), 8, 9);
+		t.check(!stranger.gotAny("gate.broken"), "only the owner and the group are told");
+		p.forget();
+		stranger.gameMode.destroyBlock(t.abs(hole2));
+		t.check(!p.gotAny("gate.broken"), "told once per broken gate");
+
+		p.give(Items.DIRT, 2);
+		p.hold(s -> s.is(Items.DIRT));
+		p.rightClick(t.abs(hole.below()), Direction.UP);
+		p.rightClick(t.abs(hole2.below()), Direction.UP);
+		helper.startSequence().thenExecuteAfter(3, () -> { // the periodic check takes up to 100 ticks
+			t.state(g, GateStatus.OK, false, 9);
+			t.got(member, "repair.done", g.name(), 9, 9);
 			t.succeed();
 		});
 	}

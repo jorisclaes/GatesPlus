@@ -249,8 +249,10 @@ Met `require-blocks: true` (standaard) kost een poort echte blokken:
 |---|---|---|
 | **OK** | De poort werkt. | – |
 | **Onvolledig** | Nog niet alle blokken betaald. Het betaalde deel staat er, de poort werkt niet. | `/gp repair` |
-| **Kapot** | Er is een poortblok weg (gebroken, explosie, vuur, piston, ...). De poort blijft **staan zoals ze is**, met het gat, en reageert niet meer op redstone. | `/gp repair`, of zet zelf het juiste blok in het gat. |
+| **Kapot** | Er is een poortblok weg (gebroken, explosie, vuur, piston, ...). De poort blijft **staan zoals ze is**, met het gat, en reageert niet meer op redstone. | `/gp repair`, of zet zelf het juiste blok in het gat (telt meteen). |
 | **Trigger ontbreekt** | Het trigger-blok is weg; de poort staat open. | Zet er een blok terug, of kies een nieuw met `/gp edit`. |
+
+Gaat een poort kapot, dan krijgen de eigenaar en alle groepsleden die online zijn een melding in de chat: één keer, tot de poort hersteld is.
 
 `/gp repair` vult de gaten van onder naar boven met blokken uit je inventory. Heb je er te weinig, dan wordt wat je hebt geplaatst en zie je hoeveel er nog ontbreken (`12 / 16`). Zodra alles er weer staat, werkt de poort meteen.
 
@@ -278,7 +280,7 @@ Met een groep deel je poorten met andere spelers.
 
 Tijdens `/gp create` en `/gp edit` toont een **venster rechtsboven** (zonder client-mod: in de **scorebord-zijbalk**) alles over de poort waaraan je werkt: naam en id, blok, trigger-blok, hoeken en grootte, blokken (`12 / 16`, en hoeveel je bij je hebt), status, bescherming, animatie, redstone en groep/eigenaar. Alles wordt meteen bijgewerkt.
 
-**Dev-modus** (`/gp devstats`, admin) toont een tweede venster (zonder client-mod: in de zijbalk, maar alleen als je geen create/edit-sessie hebt – tijdens een sessie toont de zijbalk het info-venster; de cijfers staan ook in de chat bij `/gp devstats`) met live serverstatistieken: aantal poorten (geladen/actief/kapot), tijd per tick, controles per seconde, animaties, sessies, database-wachtrij en fouten. In dev-modus krijg je ook extra meldingen, zoals "poort is onbreekbaar" en "poort is kapot". Nogmaals `/gp devstats` zet het weer uit.
+**Dev-modus** (`/gp devstats`, admin) toont een tweede venster (zonder client-mod: in de zijbalk, maar alleen als je geen create/edit-sessie hebt – tijdens een sessie toont de zijbalk het info-venster; de cijfers staan ook in de chat bij `/gp devstats`) met live serverstatistieken: aantal poorten (geladen/actief/kapot), tijd per tick, controles per seconde, animaties, sessies, database-wachtrij en fouten. In dev-modus krijg je ook extra meldingen, zoals "poort is onbreekbaar", en "poort is kapot" bij elk volgend blok van een poort die al kapot was. Nogmaals `/gp devstats` zet het weer uit.
 
 ## Rechten (permissions)
 

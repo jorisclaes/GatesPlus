@@ -63,7 +63,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - Animatie globaal uit te zetten in config (dan kan niemand ze aanzetten) en per poort.
 
 **Kapot / onvolledig / blokken**
-- Kapot: de poort blijft **staan zoals ze is** (gat blijft gat), werkt niet meer tot herstel. **Geen chatmelding** bij kapot (alleen in dev-modus); `/gp list` toont de naam **groen** (OK) of **rood** (niet OK).
+- Kapot: de poort blijft **staan zoals ze is** (gat blijft gat), werkt niet meer tot herstel. **Chatmelding** bij kapot naar de eigenaar en alle online groepsleden (gevraagd door de gebruiker), één keer tot de poort hersteld is; elk volgend blok alleen in dev-modus. Een gat dat met de hand gevuld wordt, telt **meteen** (`BlockItemMixin`), niet pas bij de controle om de 5 s. `/gp list` toont de naam **groen** (OK) of **rood** (niet OK).
 - Onvolledig (te weinig blokken bij bouwen): het betaalde deel wordt gebouwd (onder → boven), werkt pas als het af is.
 - `/gp repair` instelbaar: `repair.command-enabled` (uit = alleen met de hand herstellen, meldingen/status zeggen dat) en `repair.max-distance` (standaard 32, 0 = overal in dezelfde dimensie; nooit vanuit een andere dimensie; admins en `bypass.limits` altijd).
 - In een sessie werken `/gp info`, `/gp repair` en `/gp remove` **zonder naam** op de poort van de sessie (info: de sessiegegevens; remove: alleen in een edit-sessie, stopt die eerst).

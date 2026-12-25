@@ -249,8 +249,10 @@ With `require-blocks: true` (default) a gate costs real blocks:
 |---|---|---|
 | **OK** | The gate works. | – |
 | **Incomplete** | Not all blocks have been paid yet. The paid part is there, the gate does not work. | `/gp repair` |
-| **Broken** | A gate block is gone (mined, explosion, fire, piston, ...). The gate **stays as it is**, with the hole, and no longer responds to redstone. | `/gp repair`, or put the right block in the hole yourself. |
+| **Broken** | A gate block is gone (mined, explosion, fire, piston, ...). The gate **stays as it is**, with the hole, and no longer responds to redstone. | `/gp repair`, or put the right block in the hole yourself (this counts immediately). |
 | **Trigger missing** | The trigger block is gone; the gate is open. | Put a block back, or pick a new one with `/gp edit`. |
+
+When a gate breaks, the owner and all group members who are online get a message in chat: once, until the gate is repaired.
 
 `/gp repair` fills the holes from bottom to top with blocks from your inventory. If you have too few, what you have is placed and you see how far along it is (`12 / 16`). Once everything is back, the gate works immediately.
 
@@ -278,7 +280,7 @@ A group lets you share gates with other players.
 
 During `/gp create` and `/gp edit` a **window at the top right** (without the client mod: the **scoreboard sidebar**) shows everything about the gate you are working on: name and id, block, trigger block, corners and size, blocks (`12 / 16`, and how many you carry), status, protection, animation, redstone and group/owner. Everything updates immediately.
 
-**Dev mode** (`/gp devstats`, admin) shows a second window with live server statistics: number of gates (loaded/active/broken), time per tick, checks per second, animations, sessions, database queue and errors. Without the client mod it is in the sidebar, but only when you have no create/edit session (during a session the sidebar shows the info window); the figures are also printed in chat on `/gp devstats`. In dev mode you also get extra messages, such as "gate is indestructible" and "gate is broken". Run `/gp devstats` again to turn it off.
+**Dev mode** (`/gp devstats`, admin) shows a second window with live server statistics: number of gates (loaded/active/broken), time per tick, checks per second, animations, sessions, database queue and errors. Without the client mod it is in the sidebar, but only when you have no create/edit session (during a session the sidebar shows the info window); the figures are also printed in chat on `/gp devstats`. In dev mode you also get extra messages, such as "gate is indestructible", and "gate is broken" for every further block of a gate that was already broken. Run `/gp devstats` again to turn it off.
 
 ## Permissions
 

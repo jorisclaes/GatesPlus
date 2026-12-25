@@ -165,6 +165,14 @@ public final class Protection {
 		return false;
 	}
 
+	/** A block was placed by hand: a hole of a broken or incomplete gate may be filled now. */
+	public static void onBlockPlaced(ServerLevel level, BlockPos pos) {
+		GateService s = gates();
+		if (s == null) return;
+		Gate g = s.manager().gateAt(level, pos);
+		if (g != null && !g.isOpen() && !g.status().isFunctional()) scheduleVerify(level, Set.of(g));
+	}
+
 	/** Falling blocks (sand, gravel) that are part of a gate stay in place. */
 	public static boolean lockFalling(Level level, BlockPos pos) {
 		return gateBlock(level, pos) != null;

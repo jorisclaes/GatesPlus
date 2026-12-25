@@ -5,6 +5,7 @@
 	"mixins": [
 		"AbstractContainerMenuMixin",
 		"BlockDisplayAccessor",
+		"BlockItemMixin",
 		"DisplayAccessor",
 		"EntityMixin",
 		"FallingBlockMixin",
