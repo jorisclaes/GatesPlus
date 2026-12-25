@@ -60,10 +60,10 @@ git commit -F - <<'MSG'
 <Nederlandse titel>
 
 - <wat en waarom, kort>
-
-Co-Authored-By: <regel uit de systeeminstructies>
 MSG
 git push origin wip
 ```
+
+Geen `Co-Authored-By`-regel in commits (gevraagd door de gebruiker).
 
 Antwoord daarna kort in het Nederlands: wat er veranderd is, wat de speler merkt, wat (niet) getest is, en eventuele keuzes die de gebruiker nog kan maken.

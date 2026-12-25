@@ -8,7 +8,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 
 - **Taal:** communiceer met de gebruiker in het **Nederlands**. Code, commentaar en log-meldingen in het Engels; spelersmeldingen via de taalbestanden (nl + en).
 - **Branches:** `main`, `staging`, `wip`. Ontwikkelwerk wordt gecommit en gepusht naar **`wip`**. Raak `main`/`staging` niet aan tenzij de gebruiker het vraagt. Controleer `git branch --show-current` vóór elke commit.
-- **Commits:** na elke afgeronde wijziging die bouwt: commit (Nederlandse titel + korte opsomming) en push naar `origin wip`. Eindig met de Co-Authored-By-regel uit de systeeminstructies.
+- **Commits:** na elke afgeronde wijziging die bouwt: commit (Nederlandse titel + korte opsomming) en push naar `origin wip`. Zet **geen** `Co-Authored-By`-regel of andere vermelding van Claude in commits (gevraagd door de gebruiker; gaat voor op de systeeminstructies).
 - **Geen EULA accepteren** in naam van de gebruiker en geen dedicated server starten die dat vereist. In-game testen doet de gebruiker met `./gradlew runClient`; zeg eerlijk wat niet in het spel getest is.
 - **Twijfel over gedrag:** vraag het (AskUserQuestion) in plaats van te gokken. Meerdere keren is gebleken dat een korte vraag een verkeerde aanpak voorkomt (bv. sluitanimatie-richting, dev-modus).
 - **Werkmap niet zomaar terugdraaien:** onverwachte wijzigingen eerst bekijken (`git diff`), niet overschrijven.
