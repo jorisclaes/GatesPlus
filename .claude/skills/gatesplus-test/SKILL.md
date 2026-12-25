@@ -1,6 +1,6 @@
 ---
 name: gatesplus-test
-description: Testen van de GatesPlus-mod - unit-tests, server-gametests in een echte wereld, e2e-tests met de echte Minecraft-client (met screenshots) en code coverage. Gebruik deze skill na elke code-wijziging, als de gebruiker vraagt om iets "in het spel" te controleren, of om tests/coverage toe te voegen.
+description: Testen van de GatesPlus-mod - unit-tests, server-gametests in een echte wereld, e2e-tests met de echte Minecraft-client (met screenshots) en code coverage. Gebruik deze skill alleen als de gebruiker vraagt om te testen, om iets "in het spel" te controleren, of om tests/coverage toe te voegen.
 ---
 
 # GatesPlus testen
@@ -8,6 +8,8 @@ description: Testen van de GatesPlus-mod - unit-tests, server-gametests in een e
 Claude test zelf in het spel (gevraagd door de gebruiker). Antwoord in het Nederlands.
 
 ## 1. Draaien
+
+Draai de volledige suite alleen als de gebruiker het vraagt. Na een gewone wijziging volstaan de betrokken unit-tests: `./gradlew test --tests '*ConfigLoaderTest'`.
 
 ```bash
 T=.claude/skills/gatesplus-test/scripts
