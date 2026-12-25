@@ -1,8 +1,8 @@
-# Builds and tests development work and pull requests; publishes nothing.
+# Builds and tests every development branch; publishes nothing. staging and main have their own workflow.
 name: Build
 on:
   push:
-    branches: [wip]
+    branches-ignore: [staging, main]
   pull_request:
     branches: [staging, main]
 permissions:
@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    # a branch of this repository was already tested by its push; only pull requests from forks still need it
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
