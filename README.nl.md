@@ -188,7 +188,8 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp info [id\|naam]` | Alle details van een poort. Zonder naam in een sessie: de gegevens van je sessie (ook nog niet bevestigde wijzigingen). |
 | `/gp repair [id\|naam]` | Vult ontbrekende blokken aan uit je inventory. Zonder naam: de poort die je nu bewerkt. Kan door de server uitgezet of beperkt zijn (`repair`-config). |
 | `/gp claim` | Haalt bewaarde blokken op (als er bij verwijderen geen plaats was voor kisten): zoveel kisten als hier passen, de rest blijft bewaard. |
-| `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug (een poort van bestaande blokken blijft staan). Zonder naam: de poort die je nu bewerkt (de sessie stopt). |
+| `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug (een poort van bestaande blokken blijft staan). Zonder naam: de poort die je nu bewerkt (de sessie stopt). Je moet in de buurt van de poort zijn (`remove.max-distance`). |
+| `/gp remove <id\|naam> <speler>` | Admin: verwijdert de poort en geeft de blokken aan die speler, waar die ook is. Kies een online speler, of de eigenaar (ook als die offline is: dan wachten de blokken op `/gp claim`). |
 | `/gp config reload` | Herlaadt `config.yml` en de taalbestanden (admin). De gewone `/reload` doet dit ook. |
 | `/gp config export [en\|nl]` | Schrijft `config.yml` opnieuw met uitleg in die taal, met behoud van je waarden (admin). |
 | `/gp devstats` | Zet de dev-modus aan/uit (admin), zie [hieronder](#info-venster-en-dev-modus). |
@@ -237,7 +238,8 @@ Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam
 Met `require-blocks: true` (standaard) kost een poort echte blokken:
 
 - **Bouwen** haalt de blokken uit je inventory. Heb je er te weinig, dan wordt het deel gebouwd dat je hebt (van onder naar boven) en is de poort **onvolledig**: ze werkt pas als ze af is (`/gp repair`).
-- **Verwijderen** geeft de **betaalde** blokken terug. Meer dan 60 blokken (`chest-threshold`)? Dan komen ze in een gewone kist naast je (zo nodig meerdere), die vanzelf verdwijnt zodra ze leeg is. Breek je de kist, dan valt de inhoud er gewoon uit. Is er rond je (3 blokken ver) geen plaats meer voor een kist, dan wordt de rest **bewaard** (ook na een herstart). Ga naar een open plek en typ `/gp claim`: er komen zoveel kisten als er passen, de rest blijft bewaard tot je opnieuw `/gp claim` typt. Bij het inloggen krijg je een herinnering.
+- **Verwijderen** geeft de **betaalde** blokken terug. Meer dan 60 blokken (`chest-threshold`)? Dan komen ze in een gewone kist naast je (zo nodig meerdere), die vanzelf verdwijnt zodra ze leeg is. Breek je de kist, dan valt de inhoud er gewoon uit. Is er rond je (3 blokken ver) geen plaats meer voor een kist, dan wordt de rest **bewaard** (ook na een herstart). Ga naar een open plek en typ `/gp claim`: er komen zoveel kisten als er passen, de rest blijft bewaard tot je opnieuw `/gp claim` typt. `/gp claim` werkt alleen in de dimensie waar de blokken vandaan komen. Bij het inloggen krijg je een herinnering.
+  - **Dichtbij zijn:** je kunt een poort alleen verwijderen in dezelfde dimensie en binnen `remove.max-distance` blokken (standaard 32), zodat niemand er blokken mee teleporteert. Admins (`gatesplus.admin.remove`) kunnen altijd verwijderen. Zijn ze niet in de buurt, dan komen de blokken in kisten bij het trigger-blok; met `/gp remove <poort> <speler>` kiezen ze zelf wie de blokken krijgt.
 - **Creative:** met `creative-free: true` (standaard) bouw je in creative gratis en krijg je bij verwijderen dus ook **niets** terug.
 - Met `require-blocks: false` is alles gratis.
 
@@ -253,7 +255,7 @@ Met `require-blocks: true` (standaard) kost een poort echte blokken:
 `/gp repair` vult de gaten van onder naar boven met blokken uit je inventory. Heb je er te weinig, dan wordt wat je hebt geplaatst en zie je hoeveel er nog ontbreken (`12 / 16`). Zodra alles er weer staat, werkt de poort meteen.
 
 De serverbeheerder kan `/gp repair` beperken:
-- `repair.max-distance` – je moet binnen zoveel blokken van de poort staan (`0` = onbeperkt; `gatesplus.bypass.limits` negeert dit).
+- `repair.max-distance` – je moet in dezelfde dimensie en binnen zoveel blokken van de poort staan (standaard 32; `0` = overal in die dimensie). Admins (`gatesplus.admin.edit`) en `gatesplus.bypass.limits` kunnen altijd herstellen.
 - `repair.command-enabled: false` – het commando staat uit; vul de gaten dan **met de hand** met het juiste blok (meldingen en status zeggen dan "vul met de hand").
 
 ## Bescherming: onbreekbaar en vuurvast
@@ -294,7 +296,7 @@ GatesPlus werkt met [LuckPerms](https://luckperms.net/) (via fabric-permissions-
 | `gatesplus.set.fireproof` | iedereen | `/gp set fireproof` |
 | `gatesplus.bypass.limits` | operator | limieten negeren (aantal, grootte) |
 | `gatesplus.admin.edit` | operator | poorten van anderen bekijken/bewerken, `/gp list all` |
-| `gatesplus.admin.remove` | operator | poorten van anderen verwijderen |
+| `gatesplus.admin.remove` | operator | poorten van anderen verwijderen, van overal, en kiezen wie de blokken krijgt |
 | `gatesplus.admin.break` | operator | onbreekbare poorten breken in creative (met `allow-op-break`) |
 | `gatesplus.admin.reload` | operator | `/gp config reload`, `/gp config export` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
@@ -367,7 +369,10 @@ protection:
 
 repair:
   command-enabled: true      # false = /gp repair uit, poorten alleen met de hand herstellen
-  max-distance: 0            # max afstand speler–poort voor /gp repair (0 = onbeperkt)
+  max-distance: 32           # max afstand speler–poort voor /gp repair (0 = overal in dezelfde dimensie)
+
+remove:
+  max-distance: 32           # hetzelfde voor /gp remove
 
 materials:
   require-blocks: true

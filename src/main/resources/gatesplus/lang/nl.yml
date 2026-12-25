@@ -17,6 +17,7 @@ help: |-
   &e/gp list &7– jouw poorten  &e/gp list all &7– alle poorten (admin)  &e/gp info [id|naam] &7– details (zonder naam: je sessie)
   &e/gp repair [id|naam] &7– herstel met blokken uit je inventory (zonder naam: de poort die je bewerkt)
   &e/gp remove [id|naam] &7– verwijder een poort (zonder naam: de poort die je bewerkt)
+  &e/gp remove <id|naam> <speler> &7– (admin) geef de blokken aan die speler
   &e/gp claim &7– bewaarde blokken ophalen (als er geen plaats was voor kisten)
   &e/gp group create|delete|add|remove|list|members|gates|info &7– groepen
 no_permission: "&cDaar heb je geen rechten voor."
@@ -164,6 +165,13 @@ rm:
   done: "&aPoort {0} (#{1}) verwijderd."
   done_existing: "&aPoort {0} (#{1}) verwijderd. &7De blokken blijven staan."
   blocked: "&cEr staat iets in de opening van poort {0}, waardoor niet alle blokken terug kunnen. Maak de opening vrij en probeer opnieuw."
+  too_far: "&cJe bent te ver van poort {0}: kom binnen {1} blokken om ze te verwijderen."
+  other_dimension: "&cPoort {0} staat in een andere dimensie ({1}): ga erheen om ze te verwijderen."
+  player_not_found: "&c{0} is niet online. Kies een online speler of de eigenaar van de poort."
+  given: "&a{0} blokken gegeven aan {1}."
+  given_kept: "&a{0} blokken worden bewaard voor {1} (offline): op te halen met /gp claim."
+  nothing_given: "&7Er waren geen blokken om terug te geven aan {0}."
+  received: "&aEen admin verwijderde poort {1}: jij krijgt {0} blokken."
   not_owner: "&cAlleen de eigenaar (of een admin) mag poort {0} verwijderen."
   need_gate: "&cGeef een poort op (/gp remove <id|naam>) of start eerst /gp edit <poort>."
   new_gate: "&7Deze poort bestaat nog niet; stop de sessie met /gp cancel."
@@ -179,6 +187,7 @@ repair:
   done: "&aPoort {0} hersteld: {1} / {2} blokken."
   command_disabled: "&c/gp repair staat uit op deze server: vul de gaten van de poort met de hand met het juiste blok."
   too_far: "&cJe staat te ver van poort {0}: kom binnen {1} blokken om ze te herstellen."
+  other_dimension: "&cPoort {0} staat in een andere dimensie ({1}): ga erheen om ze te herstellen."
 
 chest:
   placed: "&eJe blokken liggen in een kist op &f{0} {1} {2}&e. De kist verdwijnt als ze leeg is."
@@ -189,7 +198,8 @@ claim:
   done: "&aAl je {0} bewaarde blokken staan nu in kisten."
   partial: "&e{0} blokken staan in kisten; er was geen plaats voor de overige &f{1}&e. Typ opnieuw &f/gp claim &eop een open plek."
   no_room: "&cHier is geen plaats voor een kist. Er wachten nog &f{0} &cblokken: ga naar een open plek en typ /gp claim."
-  reminder: "&eEr wachten nog &f{0} &eblokken van een verwijderde poort op je: typ &f/gp claim &eop een open plek."
+  other_dimension: "&eEr wachten nog &f{0} &eblokken in: &f{1}&e. Typ &f/gp claim &ein die dimensie."
+  reminder: "&eEr wachten nog &f{0} &eblokken op jou in &f{1}&e: typ daar &f/gp claim &eop een open plek."
 
 storage:
   error: "&cOpslaan mislukt, zie de serverlog."

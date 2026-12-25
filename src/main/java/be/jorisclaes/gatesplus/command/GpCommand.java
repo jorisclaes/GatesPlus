@@ -33,6 +33,7 @@ import be.jorisclaes.gatesplus.gate.GateGeometry;
 import be.jorisclaes.gatesplus.gate.GateManager;
 import be.jorisclaes.gatesplus.gate.GateService;
 import be.jorisclaes.gatesplus.gate.InfoPanel;
+import be.jorisclaes.gatesplus.gate.Materials;
 import be.jorisclaes.gatesplus.marker.MarkerBlocks;
 import be.jorisclaes.gatesplus.group.Group;
 import be.jorisclaes.gatesplus.network.Network;
@@ -97,7 +98,9 @@ public final class GpCommand {
 								.executes(GpCommand::info)))
 				.then(literal("remove").requires(Perms.REMOVE.require())
 						.executes(GpCommand::removeSession)
-						.then(argument("gate", StringArgumentType.word()).suggests(REMOVABLE_GATES).executes(GpCommand::remove)))
+						.then(argument("gate", StringArgumentType.word()).suggests(REMOVABLE_GATES).executes(c -> remove(c, null))
+								.then(argument("player", StringArgumentType.word()).requires(Perms.ADMIN_REMOVE.require())
+										.suggests(RECIPIENTS).executes(c -> remove(c, str(c, "player"))))))
 				.then(literal("repair")
 						.executes(GpCommand::repairSession)
 						.then(argument("gate", StringArgumentType.word()).suggests(EDITABLE_GATES)
@@ -148,6 +151,15 @@ public final class GpCommand {
 	private static final SuggestionProvider<CommandSourceStack> EDITABLE_GATES = VISIBLE_GATES;
 	private static final SuggestionProvider<CommandSourceStack> REMOVABLE_GATES =
 			(c, b) -> SharedSuggestionProvider.suggest(gateNames(c.getSource(), true), b);
+	/** Admins: online players, and the owner of the gate even when offline. */
+	private static final SuggestionProvider<CommandSourceStack> RECIPIENTS = (c, b) -> {
+		java.util.Set<String> names = new java.util.TreeSet<>(List.of(c.getSource().getServer().getPlayerNames()));
+		String arg = str(c.getLastChild(), "gate"); // last child: also behind the /gatesplus redirect
+		for (Gate g : gates().manager().all()) {
+			if (g.name().equals(arg) || String.valueOf(g.id()).equals(arg)) names.add(g.ownerName());
+		}
+		return SharedSuggestionProvider.suggest(names, b);
+	};
 	private static final SuggestionProvider<CommandSourceStack> MY_GROUPS_OR_NONE = (c, b) -> {
 		List<String> names = new ArrayList<>();
 		names.add("none");
@@ -461,20 +473,56 @@ public final class GpCommand {
 	private static int removeSession(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer p = player(c);
 		Gate g = sessionGate(p, "rm.need_gate", "rm.new_gate");
-		return g == null ? 0 : doRemove(p, g);
+		return g == null ? 0 : doRemove(p, g, null);
 	}
 
-	private static int remove(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+	/** @param recipient admins: the player who gets the blocks, or null */
+	private static int remove(CommandContext<CommandSourceStack> c, String recipient) throws CommandSyntaxException {
 		ServerPlayer p = player(c);
 		Gate g = gates().resolve(p, str(c, "gate"), Perms.ADMIN_REMOVE.check(p));
-		return g == null ? 0 : doRemove(p, g);
+		return g == null ? 0 : doRemove(p, g, recipient);
 	}
 
-	private static int doRemove(ServerPlayer p, Gate g) {
+	/**
+	 * Same dimension and within max blocks (0 = any distance), otherwise a message. Keeps players from
+	 * moving blocks across the world with a command.
+	 */
+	private static boolean nearEnough(ServerPlayer p, Gate g, int max, String otherDimensionKey, String tooFarKey) {
+		if (!GateManager.dimensionId(p.level()).equals(g.dimension())) {
+			if (otherDimensionKey != null) Messages.send(p, otherDimensionKey, g.name(), g.dimension());
+			return false;
+		}
+		BlockPos at = p.blockPosition();
+		if (max <= 0 || GateGeometry.distanceToBox(g, at.getX(), at.getY(), at.getZ()) <= max) return true;
+		if (tooFarKey != null) Messages.send(p, tooFarKey, g.name(), max);
+		return false;
+	}
+
+	private static int doRemove(ServerPlayer p, Gate g, String recipient) {
 		boolean admin = Perms.ADMIN_REMOVE.check(p);
 		if (!admin && !gates().groups().canRemove(g, p.getUUID())) {
 			Messages.send(p, "rm.not_owner", g.name());
 			return 0;
+		}
+		int max = GatesPlus.get().config().remove().maxDistance();
+		boolean near = nearEnough(p, g, max, admin ? null : "rm.other_dimension", admin ? null : "rm.too_far");
+		if (!near && !admin) return 0;
+		// the blocks go to the player the admin chose, otherwise to the remover; an admin who isn't
+		// near finds them in chests at the gate
+		Materials.Recipient to;
+		if (recipient != null) {
+			ServerPlayer target = p.level().getServer().getPlayerList().getPlayerByName(recipient);
+			if (target != null) {
+				to = Materials.Recipient.of(target);
+			} else if (g.ownerName().equalsIgnoreCase(recipient)) {
+				to = Materials.Recipient.offlineOwner(g);
+			} else {
+				Messages.send(p, "rm.player_not_found", recipient);
+				return 0;
+			}
+		} else {
+			var level = gates().level(g);
+			to = near || level == null ? Materials.Recipient.of(p) : Materials.Recipient.atGate(p, level, g);
 		}
 		// own edit session of this gate: end it quietly first (markers give gate blocks back)
 		CreateSession own = gates().sessions().get(p);
@@ -482,11 +530,17 @@ public final class GpCommand {
 		if (own != null && own.type() == CreateSession.Type.EDIT && own.gateId() == g.id() && !g.existingBlocks()) {
 			gates().sessions().end(p, false);
 		}
-		if (!gates().remove(p, g, admin)) {
+		int given = gates().remove(g, to, admin);
+		if (given < 0) {
 			Messages.send(p, "rm.blocked", g.name());
 			return 0;
 		}
 		Messages.send(p, g.existingBlocks() ? "rm.done_existing" : "rm.done", g.name(), g.id());
+		if (recipient != null) {
+			if (given == 0) Messages.send(p, "rm.nothing_given", recipient);
+			else Messages.send(p, to.player() == null ? "rm.given_kept" : "rm.given", given, recipient);
+			if (given > 0 && to.player() != null && to.player() != p) Messages.send(to.player(), "rm.received", given, g.name());
+		}
 		return 1;
 	}
 
@@ -543,15 +597,9 @@ public final class GpCommand {
 			Messages.send(p, "edit.in_use", g.name());
 			return 0;
 		}
-		// config repair.max-distance (0 = unlimited); gatesplus.bypass.limits ignores it
-		int max = GatesPlus.get().config().repair().maxDistance();
-		if (max > 0 && !Perms.BYPASS_LIMITS.check(p)) {
-			BlockPos at = p.blockPosition();
-			boolean sameDim = GateManager.dimensionId(p.level()).equals(g.dimension());
-			if (!sameDim || GateGeometry.distanceToBox(g, at.getX(), at.getY(), at.getZ()) > max) {
-				Messages.send(p, "repair.too_far", g.name(), max);
-				return 0;
-			}
+		if (!Perms.ADMIN_EDIT.check(p) && !Perms.BYPASS_LIMITS.check(p)
+				&& !nearEnough(p, g, GatesPlus.get().config().repair().maxDistance(), "repair.other_dimension", "repair.too_far")) {
+			return 0;
 		}
 		gates().repair(p, g);
 		if (own != null) gates().sessions().sync(p); // refresh "blocks x / y" in the info panel

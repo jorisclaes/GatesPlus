@@ -72,7 +72,8 @@ class ConfigLoaderTest {
 		GatesPlusConfig def = ConfigLoader.parse(new StringReader(""), new ArrayList<>());
 		assertEquals(GatesPlusConfig.SelectionTool.BOTH, def.session().selectionTool());
 		assertTrue(def.repair().commandEnabled());
-		assertEquals(0, def.repair().maxDistance());
+		assertEquals(32, def.repair().maxDistance());
+		assertEquals(32, def.remove().maxDistance());
 
 		GatesPlusConfig cfg = ConfigLoader.parse(new StringReader("""
 				session:

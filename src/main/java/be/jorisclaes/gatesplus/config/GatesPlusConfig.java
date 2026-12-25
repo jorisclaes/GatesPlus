@@ -20,7 +20,8 @@ public record GatesPlusConfig(
 		Protection protection,
 		Materials materials,
 		Repair repair,
-		ExistingBlocks existingBlocks) {
+		ExistingBlocks existingBlocks,
+		Remove remove) {
 
 	public enum StorageType { SQLITE, MYSQL }
 
@@ -75,9 +76,13 @@ public record GatesPlusConfig(
 
 	/**
 	 * @param commandEnabled false = /gp repair is off; holes must be filled by hand with the right block
-	 * @param maxDistance    max distance (blocks) between the player and the gate for /gp repair; 0 = unlimited
+	 * @param maxDistance    max distance (blocks) between the player and the gate for /gp repair; 0 = anywhere in
+	 *                       the same dimension
 	 */
 	public record Repair(boolean commandEnabled, int maxDistance) {}
+
+	/** @param maxDistance like {@link Repair#maxDistance}, for /gp remove */
+	public record Remove(int maxDistance) {}
 
 	/**
 	 * Gates made of blocks that are already in the world.

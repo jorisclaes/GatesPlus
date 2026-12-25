@@ -315,14 +315,14 @@ public final class SqlGateStorage implements GateStorage {
 	// ------------------------------------------------------------------ pending returns
 
 	@Override
-	public java.util.Map<UUID, java.util.Map<String, Integer>> loadPendingReturns() throws StorageException {
-		java.util.Map<UUID, java.util.Map<String, Integer>> out = new java.util.HashMap<>();
+	public java.util.Map<UUID, java.util.Map<PendingItem, Integer>> loadPendingReturns() throws StorageException {
+		java.util.Map<UUID, java.util.Map<PendingItem, Integer>> out = new java.util.HashMap<>();
 		try (Connection c = dataSource.getConnection();
 				Statement st = c.createStatement();
-				ResultSet rs = st.executeQuery("SELECT owner_uuid, item, amount FROM gp_pending_returns")) {
+				ResultSet rs = st.executeQuery("SELECT owner_uuid, dimension, item, amount FROM gp_pending_returns")) {
 			while (rs.next()) {
 				out.computeIfAbsent(UUID.fromString(rs.getString(1)), k -> new java.util.LinkedHashMap<>())
-						.put(rs.getString(2), rs.getInt(3));
+						.put(new PendingItem(rs.getString(2), rs.getString(3)), rs.getInt(4));
 			}
 		} catch (SQLException | IllegalArgumentException e) {
 			throw new StorageException("Loading pending returns failed: " + e.getMessage(), e);
@@ -331,21 +331,23 @@ public final class SqlGateStorage implements GateStorage {
 	}
 
 	@Override
-	public void setPendingReturn(UUID owner, String item, int amount) throws StorageException {
+	public void setPendingReturn(UUID owner, PendingItem item, int amount) throws StorageException {
 		// delete + insert works the same on SQLite and MySQL (no dialect-specific upsert)
 		try (Connection c = dataSource.getConnection()) {
 			boolean auto = c.getAutoCommit();
 			c.setAutoCommit(false);
-			try (PreparedStatement del = c.prepareStatement("DELETE FROM gp_pending_returns WHERE owner_uuid = ? AND item = ?")) {
+			try (PreparedStatement del = c.prepareStatement("DELETE FROM gp_pending_returns WHERE owner_uuid = ? AND dimension = ? AND item = ?")) {
 				del.setString(1, owner.toString());
-				del.setString(2, item);
+				del.setString(2, item.dimension());
+				del.setString(3, item.item());
 				del.executeUpdate();
 				if (amount > 0) {
 					try (PreparedStatement ins = c.prepareStatement(
-							"INSERT INTO gp_pending_returns (owner_uuid, item, amount) VALUES (?, ?, ?)")) {
+							"INSERT INTO gp_pending_returns (owner_uuid, dimension, item, amount) VALUES (?, ?, ?, ?)")) {
 						ins.setString(1, owner.toString());
-						ins.setString(2, item);
-						ins.setInt(3, amount);
+						ins.setString(2, item.dimension());
+						ins.setString(3, item.item());
+						ins.setInt(4, amount);
 						ins.executeUpdate();
 					}
 				}

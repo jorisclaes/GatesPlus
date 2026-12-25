@@ -107,12 +107,16 @@ class SqlGateStorageTest {
 		UUID owner = UUID.randomUUID();
 		try (SqlGateStorage s = SqlGateStorage.sqlite(dir.resolve("p.db"))) {
 			s.init();
-			s.setPendingReturn(owner, "minecraft:stone", 500);
-			s.setPendingReturn(owner, "minecraft:dirt", 64);
-			s.setPendingReturn(owner, "minecraft:stone", 200);
-			s.setPendingReturn(owner, "minecraft:dirt", 0);
+			PendingItem stone = new PendingItem("minecraft:overworld", "minecraft:stone");
+			PendingItem netherStone = new PendingItem("minecraft:the_nether", "minecraft:stone");
+			PendingItem dirt = new PendingItem("minecraft:overworld", "minecraft:dirt");
+			s.setPendingReturn(owner, stone, 500);
+			s.setPendingReturn(owner, dirt, 64);
+			s.setPendingReturn(owner, netherStone, 30); // kept apart: only claimable in the nether
+			s.setPendingReturn(owner, stone, 200);
+			s.setPendingReturn(owner, dirt, 0);
 			var pending = s.loadPendingReturns();
-			assertEquals(java.util.Map.of("minecraft:stone", 200), pending.get(owner));
+			assertEquals(java.util.Map.of(stone, 200, netherStone, 30), pending.get(owner));
 		}
 	}
 

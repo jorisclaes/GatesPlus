@@ -131,8 +131,13 @@ repair:
   # false = /gp repair staat uit: een kapotte of onvolledige poort moet met de hand
   #         hersteld worden (de gaten vullen met het juiste blok)
   command-enabled: true
-  # maximale afstand (in blokken) tussen speler en poort voor /gp repair; 0 = onbeperkt
-  max-distance: 0
+  # maximale afstand (in blokken) tussen speler en poort voor /gp repair; 0 = overal in
+  # dezelfde dimensie. Nooit vanuit een andere dimensie; admins kunnen altijd herstellen.
+  max-distance: 32
+
+remove:
+  # hetzelfde voor /gp remove, zodat je er de blokken van een poort niet mee kan teleporteren
+  max-distance: 32
 
 materials:
   # false = bouwen/repareren is gratis

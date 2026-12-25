@@ -188,7 +188,8 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp info [id\|name]` | All details of a gate. Without a name in a session: your session's data (including unconfirmed changes). |
 | `/gp repair [id\|name]` | Fills in missing blocks from your inventory. Without a name: the gate you are editing. The server may disable or restrict this (`repair` config). |
 | `/gp claim` | Collects stored blocks (when there was no room for chests on removal): as many chests as fit here, the rest stays stored. |
-| `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back (a gate of existing blocks stays standing). Without a name: the gate you are editing (the session ends). |
+| `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back (a gate of existing blocks stays standing). Without a name: the gate you are editing (the session ends). You have to be near the gate (`remove.max-distance`). |
+| `/gp remove <id\|name> <player>` | Admin: removes the gate and gives the blocks to that player, wherever they are. Choose an online player, or the owner (even when offline: the blocks then wait for `/gp claim`). |
 | `/gp config reload` | Reloads `config.yml` and the language files (admin). Vanilla `/reload` does this too. |
 | `/gp config export [en\|nl]` | Writes `config.yml` again with explanations in that language, keeping your values (admin). |
 | `/gp devstats` | Turns dev mode on/off (admin), see [below](#info-window-and-dev-mode). |
@@ -237,7 +238,8 @@ Every gate has an **id** that is unique on the whole server (`#12`) and a **name
 With `require-blocks: true` (default) a gate costs real blocks:
 
 - **Building** takes the blocks from your inventory. If you have too few, the part you can pay for is built (from bottom to top) and the gate is **incomplete**: it only works once it is finished (`/gp repair`).
-- **Removing** returns the blocks you **paid**. More than 60 blocks (`chest-threshold`)? They then go into a normal chest next to you (several if needed) that disappears by itself once it is empty. If you break the chest, its contents simply drop. If there is no more room for a chest around you (within 3 blocks), the rest is **stored** (also after a restart). Go to an open spot and type `/gp claim`: as many chests appear as fit, and the rest stays stored until you type `/gp claim` again. You get a reminder when you log in.
+- **Removing** returns the blocks you **paid**. More than 60 blocks (`chest-threshold`)? They then go into a normal chest next to you (several if needed) that disappears by itself once it is empty. If you break the chest, its contents simply drop. If there is no more room for a chest around you (within 3 blocks), the rest is **stored** (also after a restart). Go to an open spot and type `/gp claim`: as many chests appear as fit, and the rest stays stored until you type `/gp claim` again. `/gp claim` only works in the dimension the blocks came from. You get a reminder when you log in.
+  - **Being near:** you can only remove a gate in the same dimension and within `remove.max-distance` blocks (32 by default), so nobody can teleport blocks with it. Admins (`gatesplus.admin.remove`) can always remove gates. When they are not near, the blocks go into chests at the trigger block; with `/gp remove <gate> <player>` they choose who gets the blocks.
 - **Creative:** with `creative-free: true` (default) you build for free in creative and therefore also get **nothing** back on removal.
 - With `require-blocks: false` everything is free.
 
@@ -253,7 +255,7 @@ With `require-blocks: true` (default) a gate costs real blocks:
 `/gp repair` fills the holes from bottom to top with blocks from your inventory. If you have too few, what you have is placed and you see how far along it is (`12 / 16`). Once everything is back, the gate works immediately.
 
 The server admin can restrict `/gp repair`:
-- `repair.max-distance` – you must be within this many blocks of the gate (`0` = unlimited; `gatesplus.bypass.limits` ignores this).
+- `repair.max-distance` – you must be in the same dimension and within this many blocks of the gate (32 by default; `0` = anywhere in that dimension). Admins (`gatesplus.admin.edit`) and `gatesplus.bypass.limits` can always repair.
 - `repair.command-enabled: false` – the command is disabled; fill the holes **by hand** with the right block (messages and status then say so).
 
 ## Protection: indestructible and fireproof
@@ -294,7 +296,7 @@ GatesPlus works with [LuckPerms](https://luckperms.net/) (through fabric-permiss
 | `gatesplus.set.fireproof` | everyone | `/gp set fireproof` |
 | `gatesplus.bypass.limits` | operator | ignoring limits (number, size) |
 | `gatesplus.admin.edit` | operator | viewing/editing other players' gates, `/gp list all` |
-| `gatesplus.admin.remove` | operator | removing other players' gates |
+| `gatesplus.admin.remove` | operator | removing other players' gates, from anywhere, and choosing who gets the blocks |
 | `gatesplus.admin.break` | operator | breaking indestructible gates in creative (with `allow-op-break`) |
 | `gatesplus.admin.reload` | operator | `/gp config reload`, `/gp config export` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
@@ -367,7 +369,10 @@ protection:
 
 repair:
   command-enabled: true      # false = /gp repair disabled, repair gates by hand only
-  max-distance: 0            # max distance player–gate for /gp repair (0 = unlimited)
+  max-distance: 32           # max distance player–gate for /gp repair (0 = anywhere in the same dimension)
+
+remove:
+  max-distance: 32           # the same for /gp remove
 
 materials:
   require-blocks: true

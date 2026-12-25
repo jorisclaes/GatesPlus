@@ -152,8 +152,9 @@ public final class SchemaMigrator {
 				// blocks that didn't fit in return chests, waiting for /gp claim
 				"CREATE TABLE gp_pending_returns ("
 						+ "owner_uuid CHAR(36) NOT NULL, "
+						+ "dimension VARCHAR(128) NOT NULL, "
 						+ "item VARCHAR(128) NOT NULL, "
 						+ "amount INT NOT NULL, "
-						+ "PRIMARY KEY (owner_uuid, item))" + d.tableSuffix);
+						+ "PRIMARY KEY (owner_uuid, dimension, item))" + d.tableSuffix);
 	}
 }

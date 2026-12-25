@@ -218,9 +218,10 @@ public final class ConfigLoader {
 				new Materials(m.bool("require-blocks", true), m.bool("creative-free", true),
 						m.bool("return-on-remove", true), m.integer("chest-threshold", 60, 0, Integer.MAX_VALUE)),
 				new Repair(n.child("repair").bool("command-enabled", true),
-						n.child("repair").integer("max-distance", 0, 0, 100_000)),
+						n.child("repair").integer("max-distance", 32, 0, 100_000)),
 				new GatesPlusConfig.ExistingBlocks(n.child("existing-blocks").bool("enabled", true),
-						n.child("existing-blocks").bool("allow-indestructible", false)));
+						n.child("existing-blocks").bool("allow-indestructible", false)),
+				new GatesPlusConfig.Remove(n.child("remove").integer("max-distance", 32, 0, 100_000)));
 	}
 
 	/** Small typed view over a YAML map that records warnings instead of throwing. */

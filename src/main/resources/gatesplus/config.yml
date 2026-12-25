@@ -131,8 +131,13 @@ repair:
   # false = /gp repair is disabled: a broken or incomplete gate must be repaired
   #         by hand (fill the holes with the right block)
   command-enabled: true
-  # maximum distance (in blocks) between player and gate for /gp repair; 0 = unlimited
-  max-distance: 0
+  # maximum distance (in blocks) between player and gate for /gp repair; 0 = anywhere in the
+  # same dimension. Never from another dimension; admins can always repair.
+  max-distance: 32
+
+remove:
+  # the same for /gp remove, so removing a gate can't be used to teleport its blocks
+  max-distance: 32
 
 materials:
   # false = building/repairing is free

@@ -668,7 +668,7 @@ public final class GateService {
 			id = GatesPlus.get().storage().call(s -> s.insertGate(cand)).get(10, TimeUnit.SECONDS);
 		} catch (Exception e) {
 			GatesPlus.LOGGER.error("Could not save gate {}", cand.name(), e);
-			Materials.refund(level, player, block, inv.paid());
+			Materials.refund(Materials.Recipient.of(player), block, inv.paid());
 			return fail(player, "storage.error");
 		}
 		cand.setId(id);
@@ -696,7 +696,7 @@ public final class GateService {
 			// (not for creative players, who don't pay for the new ones either)
 			boolean free = player.isCreative() && cfg().materials().creativeFree();
 			int back = !gate.existingBlocks() ? gate.paidCount() : free ? 0 : gate.placedCount();
-			Materials.refund(level, player, oldBlock, back);
+			Materials.refund(Materials.Recipient.of(player), oldBlock, back);
 			cand.setPlacedCount(0);
 			cand.setPaidCount(0);
 			Materials.Investment inv = Materials.invest(player, newBlock, cand.totalCount(), gate.existingBlocks());
@@ -704,7 +704,7 @@ public final class GateService {
 		} else if (cand.placedCount() > cand.totalCount()) {
 			int paidBefore = cand.paidCount();
 			cand.lose(cand.placedCount() - cand.totalCount());
-			Materials.refund(level, player, newBlock, paidBefore - cand.paidCount());
+			Materials.refund(Materials.Recipient.of(player), newBlock, paidBefore - cand.paidCount());
 		} else if (cand.placedCount() < cand.totalCount() && boxChanged) {
 			Materials.Investment inv = Materials.invest(player, newBlock, cand.totalCount() - cand.placedCount());
 			cand.invest(inv.placed(), inv.paid());
@@ -740,21 +740,24 @@ public final class GateService {
 
 	/**
 	 * Removes a gate. The blocks of a gate of existing blocks stay in (or return to) the world.
-	 * @param admin remove it even when something in the opening keeps blocks from returning; the
-	 *              remover then gets those blocks
-	 * @return false when blocks can't return to the world (not for admins); nothing changed then
+	 * @param to    who gets the blocks that come back
+	 * @param admin remove it even when something in the opening keeps blocks from returning;
+	 *              {@code to} then gets those blocks
+	 * @return number of blocks given to {@code to}, or -1 when blocks can't return to the world (not for
+	 *         admins); nothing changed then
 	 */
-	public boolean remove(ServerPlayer remover, Gate gate, boolean admin) {
+	public int remove(Gate gate, Materials.Recipient to, boolean admin) {
 		ServerLevel level = level(gate);
+		int given = 0;
 		if (gate.existingBlocks()) {
-			if (!leaveBlocks(level, remover, gate, admin)) return false;
+			given = leaveBlocks(level, to, gate, admin);
+			if (given < 0) return -1;
 			sessions.cancelEditsOf(gate);
 		} else {
 			sessions.cancelEditsOf(gate);
 			if (level != null) {
 				forceOpen(level, gate);
-				// chests stay in the gate's dimension on purpose: no teleporting items between dimensions
-				Materials.refund(level, remover, manager.blockOf(gate), gate.paidCount());
+				given = Materials.refund(to, manager.blockOf(gate), gate.paidCount());
 			}
 		}
 		manager.remove(gate);
@@ -764,11 +767,11 @@ public final class GateService {
 		lastVerify.remove(gate.id());
 		int id = gate.id();
 		GatesPlus.get().storage().run(s -> s.deleteGate(id));
-		return true;
+		return given;
 	}
 
-	/** Puts every block of a gate of existing blocks that isn't in the world back in its place. */
-	private boolean leaveBlocks(ServerLevel level, ServerPlayer remover, Gate gate, boolean admin) {
+	/** Puts every block of a gate of existing blocks that isn't in the world back in its place; result as {@link #remove}. */
+	private int leaveBlocks(ServerLevel level, Materials.Recipient to, Gate gate, boolean admin) {
 		List<BlockPos> free = new ArrayList<>();
 		int missing = gate.isOpen() ? gate.placedCount() : 0;
 		if (level != null) {
@@ -776,15 +779,14 @@ public final class GateService {
 			if (!gate.isOpen()) missing = Math.max(0, gate.placedCount() - (gate.totalCount() - countMissing(level, gate)));
 			for (BlockPos pos : GateGeometry.positions(gate)) if (level.getBlockState(pos).isAir()) free.add(pos);
 		}
-		if (missing > free.size() && !admin) return false;
+		if (missing > free.size() && !admin) return -1;
 		List<BlockPos> place = free.subList(0, Math.min(missing, free.size()));
 		if (!place.isEmpty()) {
 			BlockState state = stateOf(gate);
 			pushOut(level, gate, place);
 			for (BlockPos pos : place) placeBlock(level, pos, state);
 		}
-		Materials.giveBack(level != null ? level : remover.level(), remover, manager.blockOf(gate), missing - place.size());
-		return true;
+		return Materials.giveBack(to, manager.blockOf(gate), missing - place.size());
 	}
 
 	/**

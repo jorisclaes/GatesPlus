@@ -17,6 +17,7 @@ help: |-
   &e/gp list &7– your gates  &e/gp list all &7– all gates (admin)  &e/gp info [id|name] &7– details (no name: your session)
   &e/gp repair [id|name] &7– repair using blocks from your inventory (no name: the gate you are editing)
   &e/gp remove [id|name] &7– remove a gate (no name: the gate you are editing)
+  &e/gp remove <id|name> <player> &7– (admin) give the blocks to that player
   &e/gp claim &7– collect kept blocks (when there was no room for chests)
   &e/gp group create|delete|add|remove|list|members|gates|info &7– groups
 no_permission: "&cYou don't have permission to do that."
@@ -164,6 +165,13 @@ rm:
   done: "&aGate {0} (#{1}) removed."
   done_existing: "&aGate {0} (#{1}) removed. &7The blocks stay."
   blocked: "&cSomething is in the opening of gate {0}, so not all blocks can return. Clear the opening and try again."
+  too_far: "&cYou are too far from gate {0}: come within {1} blocks to remove it."
+  other_dimension: "&cGate {0} is in another dimension ({1}): go there to remove it."
+  player_not_found: "&c{0} is not online. Choose an online player or the owner of the gate."
+  given: "&aGave {0} blocks to {1}."
+  given_kept: "&a{0} blocks are kept for {1} (offline): they can collect them with /gp claim."
+  nothing_given: "&7There were no blocks to give back to {0}."
+  received: "&aAn admin removed gate {1}: you get {0} blocks."
   not_owner: "&cOnly the owner (or an admin) may remove gate {0}."
   need_gate: "&cName a gate (/gp remove <id|name>) or start /gp edit <gate> first."
   new_gate: "&7This gate doesn't exist yet; stop the session with /gp cancel."
@@ -179,6 +187,7 @@ repair:
   done: "&aGate {0} repaired: {1} / {2} blocks."
   command_disabled: "&c/gp repair is turned off on this server: fill the holes of the gate by hand with the right block."
   too_far: "&cYou are too far from gate {0}: come within {1} blocks to repair it."
+  other_dimension: "&cGate {0} is in another dimension ({1}): go there to repair it."
 
 chest:
   placed: "&eYour blocks are in a chest at &f{0} {1} {2}&e. The chest disappears once it is empty."
@@ -189,7 +198,8 @@ claim:
   done: "&aAll your {0} kept blocks are now in chests."
   partial: "&e{0} blocks are in chests; there was no room for the other &f{1}&e. Type &f/gp claim &eagain at an open spot."
   no_room: "&cThere is no room for a chest here. &f{0} &cblocks are still waiting: go to an open spot and type /gp claim."
-  reminder: "&e&f{0} &eblocks of a removed gate are waiting for you: type &f/gp claim &eat an open spot."
+  other_dimension: "&e&f{0} &eblocks are still waiting in: &f{1}&e. Type &f/gp claim &ein that dimension."
+  reminder: "&e&f{0} &eblocks are waiting for you in &f{1}&e: type &f/gp claim &ethere at an open spot."
 
 storage:
   error: "&cSaving failed, see the server log."

@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import be.jorisclaes.gatesplus.GatesPlus;
+import be.jorisclaes.gatesplus.storage.PendingItem;
 import be.jorisclaes.gatesplus.storage.ReturnChestRecord;
 import be.jorisclaes.gatesplus.util.Messages;
 
@@ -37,88 +38,103 @@ import be.jorisclaes.gatesplus.util.Messages;
 public final class ReturnChestTracker {
 	private static final int SEARCH_RADIUS = 3;
 	private final List<ReturnChestRecord> chests = new ArrayList<>();
-	/** Blocks that found no room in a chest, waiting for /gp claim: owner -> (item id -> amount). */
-	private final Map<UUID, Map<String, Integer>> pending = new HashMap<>();
+	/** Blocks that found no room in a chest, waiting for /gp claim: owner -> (dimension + item -> amount). */
+	private final Map<UUID, Map<PendingItem, Integer>> pending = new HashMap<>();
 
-	public void load(List<ReturnChestRecord> records, Map<UUID, Map<String, Integer>> pendingReturns) {
+	public void load(List<ReturnChestRecord> records, Map<UUID, Map<PendingItem, Integer>> pendingReturns) {
 		chests.clear();
 		chests.addAll(records);
 		pending.clear();
 		pendingReturns.forEach((owner, items) -> pending.put(owner, new LinkedHashMap<>(items)));
 	}
 
-	/** Total number of blocks waiting for this player. */
+	/** Total number of blocks waiting for this player, in every dimension. */
 	public int pendingCount(UUID owner) {
-		Map<String, Integer> items = pending.get(owner);
 		int n = 0;
-		if (items != null) for (int amount : items.values()) n += amount;
+		for (int amount : pending.getOrDefault(owner, Map.of()).values()) n += amount;
 		return n;
 	}
 
-	/**
-	 * Hands back blocks in chests; whatever finds no room is kept (memory + database) until the
-	 * player runs /gp claim at a spot with more room.
-	 */
-	public void give(ServerLevel level, ServerPlayer player, List<ItemStack> stacks) {
-		List<ItemStack> left = spawn(level, player, stacks);
-		if (left.isEmpty()) return;
-		int n = 0;
-		for (ItemStack s : left) {
-			addPending(player.getUUID(), BuiltInRegistries.ITEM.getKey(s.getItem()).toString(), s.getCount());
-			n += s.getCount();
-		}
-		Messages.send(player, "chest.pending", n);
+	/** Dimensions where blocks wait for this player, e.g. "minecraft:overworld, minecraft:the_nether". */
+	public String pendingDimensions(UUID owner) {
+		return pending.getOrDefault(owner, Map.of()).keySet().stream().map(PendingItem::dimension).distinct()
+				.collect(java.util.stream.Collectors.joining(", "));
 	}
 
 	/**
-	 * /gp claim: places chests with the waiting blocks, as many as fit here; the rest keeps waiting.
+	 * Hands back blocks in chests; whatever finds no room (or everything, for an offline player) is kept
+	 * (memory + database) until the player runs /gp claim in that dimension.
+	 */
+	public void give(Materials.Recipient to, List<ItemStack> stacks) {
+		List<ItemStack> left = to.level() == null ? stacks : spawn(to.level(), to.center(), to.uuid(), to.player(), stacks);
+		if (left.isEmpty()) return;
+		int n = 0;
+		for (ItemStack s : left) {
+			addPending(to.uuid(), new PendingItem(to.dimension(), itemId(s)), s.getCount());
+			n += s.getCount();
+		}
+		if (to.player() != null) Messages.send(to.player(), "chest.pending", n);
+	}
+
+	private static String itemId(ItemStack s) {
+		return BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+	}
+
+	private static ServerLevel levelOf(MinecraftServer server, String dimension) {
+		Identifier id = Identifier.tryParse(dimension);
+		return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+	}
+
+	/**
+	 * /gp claim: places chests with the waiting blocks of this dimension, as many as fit here; the rest
+	 * keeps waiting. Blocks never move to another dimension (unless theirs no longer exists).
 	 * @return number of blocks handed out
 	 */
 	public int claim(ServerLevel level, ServerPlayer player) {
 		UUID owner = player.getUUID();
-		Map<String, Integer> items = pending.get(owner);
-		if (items == null || items.isEmpty()) {
+		if (pendingCount(owner) == 0) {
 			Messages.send(player, "claim.none");
 			return 0;
 		}
+		String here = GateManager.dimensionId(level);
 		List<ItemStack> stacks = new ArrayList<>();
 		int total = 0;
-		for (var e : List.copyOf(items.entrySet())) {
-			Identifier id = Identifier.tryParse(e.getKey());
+		for (var e : List.copyOf(pending.get(owner).entrySet())) {
+			PendingItem kept = e.getKey();
+			if (!kept.dimension().equals(here) && levelOf(level.getServer(), kept.dimension()) != null) continue;
+			Identifier id = Identifier.tryParse(kept.item());
 			Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
-			if (item == null || item == Items.AIR) {
-				// unknown item (mod removed?): nothing to give, forget it
-				setPending(owner, e.getKey(), 0);
-				continue;
-			}
+			int amount = e.getValue();
+			setPending(owner, kept, 0);
+			if (item == null || item == Items.AIR) continue; // unknown item (mod removed?): nothing to give, forget it
 			int max = new ItemStack(item).getMaxStackSize();
-			for (int left = e.getValue(); left > 0; left -= max) stacks.add(new ItemStack(item, Math.min(max, left)));
-			total += e.getValue();
-			setPending(owner, e.getKey(), 0);
+			for (int left = amount; left > 0; left -= max) stacks.add(new ItemStack(item, Math.min(max, left)));
+			total += amount;
 		}
-		List<ItemStack> left = spawn(level, player, stacks);
 		int rest = 0;
-		for (ItemStack s : left) {
-			addPending(owner, BuiltInRegistries.ITEM.getKey(s.getItem()).toString(), s.getCount());
+		for (ItemStack s : spawn(level, player.blockPosition(), owner, player, stacks)) {
+			addPending(owner, new PendingItem(here, itemId(s)), s.getCount());
 			rest += s.getCount();
 		}
-		if (rest == 0) Messages.send(player, "claim.done", total);
-		else if (rest == total) Messages.send(player, "claim.no_room", rest);
-		else Messages.send(player, "claim.partial", total - rest, rest);
+		if (total > 0) {
+			if (rest == 0) Messages.send(player, "claim.done", total);
+			else if (rest == total) Messages.send(player, "claim.no_room", rest);
+			else Messages.send(player, "claim.partial", total - rest, rest);
+		}
+		int elsewhere = pendingCount(owner) - rest;
+		if (elsewhere > 0) Messages.send(player, "claim.other_dimension", elsewhere, pendingDimensions(owner));
 		return total - rest;
 	}
 
-	private void addPending(UUID owner, String item, int amount) {
-		Map<String, Integer> items = pending.get(owner);
-		int now = (items == null ? 0 : items.getOrDefault(item, 0)) + amount;
-		setPending(owner, item, now);
+	private void addPending(UUID owner, PendingItem item, int amount) {
+		setPending(owner, item, pending.getOrDefault(owner, Map.of()).getOrDefault(item, 0) + amount);
 	}
 
-	private void setPending(UUID owner, String item, int amount) {
+	private void setPending(UUID owner, PendingItem item, int amount) {
 		if (amount > 0) {
 			pending.computeIfAbsent(owner, k -> new LinkedHashMap<>()).put(item, amount);
 		} else {
-			Map<String, Integer> items = pending.get(owner);
+			Map<PendingItem, Integer> items = pending.get(owner);
 			if (items != null) {
 				items.remove(item);
 				if (items.isEmpty()) pending.remove(owner);
@@ -132,14 +148,14 @@ public final class ReturnChestTracker {
 	}
 
 	/**
-	 * Puts {@code stacks} into new chests near the player.
+	 * Puts {@code stacks} into new chests around {@code center}; {@code notify} (may be null) hears where.
 	 * @return the stacks that found no room (no free spot left)
 	 */
-	private List<ItemStack> spawn(ServerLevel level, ServerPlayer player, List<ItemStack> stacks) {
+	private List<ItemStack> spawn(ServerLevel level, BlockPos center, UUID owner, ServerPlayer notify, List<ItemStack> stacks) {
 		List<BlockPos> placed = new ArrayList<>();
 		int index = 0;
 		while (index < stacks.size()) {
-			BlockPos pos = findFreeSpot(level, player.blockPosition(), placed);
+			BlockPos pos = findFreeSpot(level, center, placed);
 			if (pos == null) break;
 			level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
 			BlockEntity be = level.getBlockEntity(pos);
@@ -149,10 +165,10 @@ public final class ReturnChestTracker {
 			}
 			placed.add(pos);
 			ReturnChestRecord rec = new ReturnChestRecord(GateManager.dimensionId(level), pos.getX(), pos.getY(),
-					pos.getZ(), player.getUUID(), System.currentTimeMillis());
+					pos.getZ(), owner, System.currentTimeMillis());
 			chests.add(rec);
 			GatesPlus.get().storage().run(s -> s.insertReturnChest(rec));
-			Messages.send(player, "chest.placed", pos.getX(), pos.getY(), pos.getZ());
+			if (notify != null) Messages.send(notify, "chest.placed", pos.getX(), pos.getY(), pos.getZ());
 		}
 		return new ArrayList<>(stacks.subList(index, stacks.size()));
 	}
