@@ -48,6 +48,11 @@ public final class GpCommand {
 		return GatesPlus.get().gates();
 	}
 
+	/** Without the "minecraft:" prefix, unless the player is typing it. */
+	private static final SuggestionProvider<CommandSourceStack> ALLOWED_BLOCKS = (c, b) ->
+			SharedSuggestionProvider.suggest(BlockFilter.allowedIds().stream()
+					.map(id -> b.getRemaining().startsWith("minecraft:") ? id : shortId(id)), b);
+
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralCommandNode<CommandSourceStack> root = dispatcher.register(literal("gp")
 				.requires(Perms.USE.require())
@@ -62,7 +67,7 @@ public final class GpCommand {
 						.executes(GpCommand::edit)))
 				.then(literal("set")
 						.then(literal("block").then(argument("block", StringArgumentType.greedyString())
-								.suggests((c, b) -> SharedSuggestionProvider.suggest(BlockFilter.allowedIds(), b))
+								.suggests(ALLOWED_BLOCKS)
 								.executes(GpCommand::setBlock)))
 						.then(literal("animation")
 								.then(literal("enabled").executes(c -> setAnimation(c, true)))
@@ -220,17 +225,22 @@ public final class GpCommand {
 		return 1;
 	}
 
+	/** Block ids without "minecraft:"; ids of other mods keep their prefix. */
+	private static String shortId(String id) {
+		return id.startsWith("minecraft:") ? id.substring("minecraft:".length()) : id;
+	}
+
 	private static int setBlock(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer p = player(c);
 		CreateSession s = session(p);
 		if (s == null) return 0;
 		String id = BlockFilter.normalize(str(c, "block"));
 		if (BlockFilter.allowedBlock(id) == null) {
-			Messages.send(p, "set.block.not_allowed", id);
+			Messages.send(p, "set.block.not_allowed", shortId(id));
 			return 0;
 		}
 		s.block = id;
-		Messages.send(p, "set.block.done", id);
+		Messages.send(p, "set.block.done", shortId(id));
 		gates().sessions().sync(p);
 		return 1;
 	}
