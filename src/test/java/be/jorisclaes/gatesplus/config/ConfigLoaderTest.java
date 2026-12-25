@@ -174,6 +174,55 @@ class ConfigLoaderTest {
 		assertEquals(before, ConfigLoader.load(dir, new ArrayList<>())); // "language: nl" is a setting: kept
 	}
 
+	/** Every option of the bundled config, as "section.option" (lists count as one option). */
+	private static java.util.Set<String> options(String yaml) {
+		java.util.Set<String> out = new java.util.TreeSet<>();
+		collect("", new org.yaml.snakeyaml.Yaml().load(yaml), out);
+		return out;
+	}
+
+	private static void collect(String path, Object node, java.util.Set<String> out) {
+		if (node instanceof java.util.Map<?, ?> m) m.forEach((k, v) -> collect(path + "." + k, v, out));
+		else out.add(path);
+	}
+
+	@Test
+	void everyMissingOptionIsAddedOnLoadAndByExport(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("config.yml");
+		for (String lang : List.of("en", "nl")) {
+			String template = ConfigLoader.template(lang);
+			var all = options(template);
+			assertTrue(all.containsAll(List.of(".existing-blocks.enabled", ".existing-blocks.allow-indestructible",
+					".repair.max-distance", ".remove.max-distance", ".edit.max-distance")), all.toString());
+			GatesPlusConfig defaults = ConfigLoader.parse(new StringReader(template), new ArrayList<>());
+			List<String> lines = template.lines().toList();
+			// a config without one of its lines (an option or a whole section), and a nearly empty one
+			List<String> old = new ArrayList<>(List.of("language: " + defaults.language() + "\n"));
+			for (int i = 0; i < lines.size(); i++) {
+				String l = lines.get(i);
+				if (!l.matches(" *[a-z-]+:.*")) continue;
+				int indent = l.length() - l.stripLeading().length(), end = i + 1;
+				while (end < lines.size() && (lines.get(end).isBlank()
+						|| lines.get(end).length() - lines.get(end).stripLeading().length() > indent)) end++;
+				List<String> rest = new ArrayList<>(lines.subList(0, i));
+				rest.addAll(lines.subList(end, lines.size()));
+				old.add(String.join("\n", rest) + "\n");
+			}
+			assertTrue(old.size() > 40, "options tried: " + old.size());
+			for (String text : old) {
+				Files.writeString(file, text);
+				assertEquals(defaults, ConfigLoader.load(dir, new ArrayList<>()));
+				assertEquals(all, options(Files.readString(file)), "load of:\n" + text);
+
+				Files.writeString(file, text);
+				ConfigLoader.export(dir, lang, "en");
+				assertEquals(all, options(Files.readString(file)), "export of:\n" + text);
+				assertEquals(defaults, ConfigLoader.load(dir, new ArrayList<>()));
+			}
+		}
+	}
+
+
 	@Test
 	void exportRefusesBrokenYaml(@TempDir Path dir) throws Exception {
 		Files.writeString(dir.resolve("config.yml"), "limits: [oops\n");
