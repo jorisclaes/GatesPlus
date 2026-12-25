@@ -398,9 +398,9 @@ materials:
 - **SQLite** (default): a file `config/gatesplus/gatesplus.db`, nothing to set up.
 - **MySQL**: set `storage.type: mysql`, fill in the details and restart the server. The tables are created automatically.
 
-The database remembers the GatesPlus release that introduced its structure (e.g. `beta-1.0.0`) and is upgraded automatically on an update when needed (with SQLite a backup is made first).
+The database remembers the GatesPlus release that introduced its structure (e.g. `1.0.0-beta`) and is upgraded automatically on an update when needed (with SQLite a backup is made first).
 
-**Coming from a test build from before `beta-1.0.0`:** that database is refused (and not deleted). Remove your gates with the old version first if you still need the blocks, then delete `gatesplus.db` and restart.
+**Coming from a test build from before `1.0.0-beta`:** that database is refused (and not deleted). Remove your gates with the old version first if you still need the blocks, then delete `gatesplus.db` and restart.
 
 ## Languages and custom messages
 

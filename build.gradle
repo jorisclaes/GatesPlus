@@ -4,6 +4,11 @@ plugins {
 	id 'jacoco'
 }
 
+// Test builds of the staging branch: -Pbuild_metadata=staging.3 -> 1.0.0-beta+staging.3
+if (project.hasProperty("build_metadata")) {
+	version = "${project.version}+${project.property("build_metadata")}"
+}
+
 repositories {
 	mavenCentral()
 }
@@ -109,6 +114,15 @@ tasks.register("coverage", JacocoReport) {
 	reports {
 		csv.required = true
 		html.required = true
+	}
+}
+
+tasks.named("processGametestResources") {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
 	}
 }
 

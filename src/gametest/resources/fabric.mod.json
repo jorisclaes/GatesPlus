@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "gatesplus-gametest",
-	"version": "1.0.0",
+	"version": "${version}",
 	"name": "GatesPlus game tests",
 	"environment": "*",
 	"entrypoints": {

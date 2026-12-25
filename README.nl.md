@@ -398,9 +398,9 @@ materials:
 - **SQLite** (standaard): een bestand `config/gatesplus/gatesplus.db`, niets in te stellen.
 - **MySQL**: zet `storage.type: mysql`, vul de gegevens in en herstart de server. De tabellen worden automatisch aangemaakt.
 
-De database onthoudt de GatesPlus-release die haar structuur bepaalde (bv. `beta-1.0.0`) en wordt bij een update automatisch bijgewerkt als dat nodig is (bij SQLite wordt eerst een back-up gemaakt).
+De database onthoudt de GatesPlus-release die haar structuur bepaalde (bv. `1.0.0-beta`) en wordt bij een update automatisch bijgewerkt als dat nodig is (bij SQLite wordt eerst een back-up gemaakt).
 
-**Van een testversie van vóór `beta-1.0.0`:** die database wordt geweigerd (en niet gewist). Verwijder eerst je poorten met de oude versie als je de blokken nog nodig hebt, wis dan `gatesplus.db` en herstart.
+**Van een testversie van vóór `1.0.0-beta`:** die database wordt geweigerd (en niet gewist). Verwijder eerst je poorten met de oude versie als je de blokken nog nodig hebt, wis dan `gatesplus.db` en herstart.
 
 ## Talen en meldingen aanpassen
 

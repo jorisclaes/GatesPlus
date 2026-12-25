@@ -41,7 +41,7 @@ Bekende 26.3-namen: `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, 
 - Keuzes in commando-uitleg altijd met spaties rond de streep: `<on | off>`, niet `<on|off>` (gevraagd door de gebruiker, leesbaarder); in meldingen, config en README's.
 - Nieuw commando / permissie / config-optie → ook `README.md` (Engels) en `README.nl.md` (gebruikershandleiding) bijwerken; nieuwe gebruikersbeslissing → lijst in `CLAUDE.md`.
 - Nieuwe permissie: enum in `util/Perms.java` + tabel in `README.md` en `README.nl.md`.
-- Schema-wijziging: nieuwe migratie met het releasenummer toevoegen aan `SchemaMigrator.MIGRATIONS`; het schema van een uitgebrachte release nooit aanpassen (`beta-1.0.0` mag nog tot die release uit is).
+- Schema-wijziging: nieuwe migratie met het releasenummer toevoegen aan `SchemaMigrator.MIGRATIONS`; het schema van een uitgebrachte release nooit aanpassen (`1.0.0-beta` mag nog tot die release uit is).
 
 ## 4. Bouwen en testen
 

@@ -136,13 +136,32 @@ class SqlGateStorageTest {
 				var st = c.createStatement()) {
 			try (var rs = st.executeQuery("SELECT version FROM gp_schema_version")) {
 				assertTrue(rs.next());
-				assertEquals("beta-1.0.0", rs.getString(1)); // = the release that introduced the schema
+				assertEquals("1.0.0-beta", rs.getString(1)); // = the release that introduced the schema
 			}
 			st.executeUpdate("UPDATE gp_schema_version SET version = 'release-9.0.0'");
 		}
 		try (SqlGateStorage s = SqlGateStorage.sqlite(db)) {
 			StorageException e = assertThrows(StorageException.class, s::init);
 			assertTrue(e.getMessage().contains("newer"), e.getMessage());
+		}
+	}
+
+	@Test
+	void oldSpellingOfTheFirstReleaseIsRenamed(@TempDir Path dir) throws Exception {
+		Path db = dir.resolve("t.db");
+		try (SqlGateStorage s = SqlGateStorage.sqlite(db)) {
+			s.init();
+			s.insertReturnChest(new ReturnChestRecord("minecraft:overworld", 1, 2, 3, UUID.randomUUID(), 5L));
+		}
+		try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + db); var st = c.createStatement()) {
+			st.executeUpdate("UPDATE gp_schema_version SET version = 'beta-1.0.0'");
+		}
+		try (SqlGateStorage s = SqlGateStorage.sqlite(db)) {
+			s.init();
+			assertEquals(1, s.loadReturnChests().size());
+		}
+		try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + db)) {
+			assertEquals("1.0.0-beta", SchemaMigrator.currentVersion(c));
 		}
 	}
 

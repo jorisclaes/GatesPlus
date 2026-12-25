@@ -29,6 +29,13 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - Testlogs komen in `logs/` (genegeerd door git). Dev-data: `run/config/gatesplus/` (database read-only bekijken mag, met `sqlite3 'file:...?mode=ro'` via Python).
 - Minecraft 26.x is **niet geobfusceerd**: API opzoeken met `javap` op de jars in `~/.gradle/caches/fabric-loom/26.3/` – zie het script in de skill. Namen wijken af van oudere versies (bv. `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, `GuiGraphicsExtractor`, gizmos voor wereld-overlays, `ContainerInput` i.p.v. `ClickType`).
 
+## Releasen (werkwijze van de gebruiker)
+
+- `wip` → pull request + review → `staging` → `main`. Gewone merges, geen squash; fixes op `staging` ook terug mergen naar `wip`.
+- Push naar `staging` = GitHub-prerelease `<versie>+staging.<nr>` (`staging.yml`), niet op CurseForge. Push naar `main` = de echte release: tag `<versie>`, GitHub-release en CurseForge-bestand (`release.yml`); bestaat de tag al, dan wordt er niets gepubliceerd. `build.yml` bouwt en test `wip` en pull requests. De client-test draait alleen lokaal.
+- Voor een release: `version` in `gradle.properties` en een sectie `## <versie>` in `CHANGELOG.md` (Engels, voor spelers; dit is de releasetekst). Lokaal nakijken: `python3 .github/scripts/release.py notes`.
+- CurseForge: secret `CURSEFORGE_TOKEN` en variabele `CURSEFORGE_PROJECT_ID` in GitHub. Een versie met `-beta` of `-alpha` krijgt vanzelf dat type. De projectbeschrijving staat in `docs/curseforge.md` en wordt met de hand op CurseForge geplakt; bij gewijzigd gedrag mee bijwerken.
+
 ## Ontwerpbeslissingen van de gebruiker (niet zonder overleg wijzigen)
 
 **Aanmaken en selecteren**
@@ -94,6 +101,6 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - Herladen: `/gp config reload` (niet `/gp reload`); de gewone `/reload` herlaadt GatesPlus mee (`END_DATA_PACK_RELOAD`), resultaat naar de online admins.
 - `config.yml` wordt standaard in het **Engels** geschreven (configmeldingen ook). `/gp config export [en|nl]` schrijft hem opnieuw in de gekozen taal met behoud van de waarden. Nieuwe/gewijzigde optie → **zowel** `config.yml` als `config_nl.yml` aanpassen (een test vergelijkt ze); verplaatste optie → `ConfigUpdater.MOVED`.
 - Taalbestanden bij een update (`LangUpdater`): niet aangepast door de admin = **overschrijven**; wel aangepast = nooit overschrijven, nieuwe versie klaarzetten als `<taal>.new.yml` en in de log een **manuele actie** melden tot het `.new.yml`-bestand weg is. Herkend aan de hash in `lang/.shipped.properties`.
-- De eerste publieke release wordt **beta-1.0.0**; versienummer van de mod (`gradle.properties`) pas wijzigen als de gebruiker het vraagt.
-- Config in YAML, opslag SQLite of MySQL. De databaseversie = de app-release die de structuur invoerde (`beta-1.0.0`); een release zonder databasewijziging krijgt geen migratie; databases van testbuilds (1/2/3) worden geweigerd, nooit gewist. Standaardtaal van de meldingen is **Engels** (`language: en`); `nl` en `auto` instelbaar.
+- De eerste publieke release wordt **`1.0.0-beta`** (nog niet stable). Overal exact dezelfde schrijfwijze: `gradle.properties` (enige bron), jar, git-tag, releasenaam, `CHANGELOG.md`, databaseversie. Versienummer pas wijzigen als de gebruiker het vraagt.
+- Config in YAML, opslag SQLite of MySQL. De databaseversie = de app-release die de structuur invoerde (`1.0.0-beta`); een release zonder databasewijziging krijgt geen migratie; databases van testbuilds (1/2/3) worden geweigerd, nooit gewist. Standaardtaal van de meldingen is **Engels** (`language: en`); `nl` en `auto` instelbaar.
 - `runClient` gebruikt een vaste naam `Dev` en `-Xmx5G` (gekozen door de gebruiker, 15 GB RAM in de pc).

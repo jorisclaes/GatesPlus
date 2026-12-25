@@ -23,11 +23,14 @@ import org.slf4j.LoggerFactory;
 public final class SchemaMigrator {
 	private static final Logger LOGGER = LoggerFactory.getLogger("gatesplus/storage");
 
-	/** @param release the GatesPlus release this schema belongs to, e.g. "beta-1.0.0" */
+	/** @param release the GatesPlus release this schema belongs to, e.g. "1.0.0-beta" */
 	record Migration(String release, Function<SqlDialect, List<String>> statements) {}
 
 	/** In release order; never change the migration of a published release, add a new one. */
-	static final List<Migration> MIGRATIONS = List.of(new Migration("beta-1.0.0", SchemaMigrator::beta100));
+	static final List<Migration> MIGRATIONS = List.of(new Migration("1.0.0-beta", SchemaMigrator::beta100));
+
+	/** Test builds just before the first release wrote its name this way; the tables are the same. */
+	private static final String OLD_FIRST_NAME = "beta-1.0.0";
 
 	public static String latestVersion() {
 		return MIGRATIONS.getLast().release();
@@ -44,6 +47,12 @@ public final class SchemaMigrator {
 				st.executeUpdate("CREATE TABLE IF NOT EXISTS gp_schema_version (version VARCHAR(32) NOT NULL)" + dialect.tableSuffix);
 			}
 			String current = currentVersion(c);
+			if (OLD_FIRST_NAME.equals(current)) {
+				current = MIGRATIONS.getFirst().release();
+				try (Statement st = c.createStatement()) {
+					st.executeUpdate("UPDATE gp_schema_version SET version = '" + current + "'");
+				}
+			}
 			int done = 0; // number of migrations this database already has
 			if (current != null) {
 				while (done < MIGRATIONS.size() && !MIGRATIONS.get(done).release().equals(current)) done++;
