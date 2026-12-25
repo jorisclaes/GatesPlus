@@ -22,7 +22,7 @@ import be.jorisclaes.gatesplus.GatesPlus;
 
 /**
  * Translated chat messages from lang/nl.yml and lang/en.yml. The files are copied to
- * config/gatesplus/lang/ so admins can change the wording; missing keys fall back to the bundled text.
+ * config/gatesplus/lang/ so admins can change the wording (updates: {@link LangUpdater}); missing keys fall back to the bundled text.
  * Placeholders are {0}, {1}, ... and '&' colour codes are supported.
  */
 public final class Messages {
@@ -38,20 +38,32 @@ public final class Messages {
 			Map<String, String> table = new HashMap<>(readBundled(lang));
 			Path file = langDir.resolve(lang + ".yml");
 			try {
-				Files.createDirectories(langDir);
-				if (Files.notExists(file)) {
-					try (InputStream in = Messages.class.getResourceAsStream("/gatesplus/lang/" + lang + ".yml")) {
-						if (in != null) Files.copy(in, file);
-					}
-				} else {
-					try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-						flatten("", new Yaml(new SafeConstructor(new LoaderOptions())).load(r), table);
-					}
-				}
+				updateFile(langDir, lang);
+			} catch (IOException | RuntimeException e) {
+				GatesPlus.LOGGER.warn("Could not update {}: {}", file, e.getMessage());
+			}
+			try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+				flatten("", new Yaml(new SafeConstructor(new LoaderOptions())).load(r), table);
 			} catch (IOException | RuntimeException e) {
 				GatesPlus.LOGGER.warn("Could not read {}: {}", file, e.getMessage());
 			}
 			TABLES.put(lang, table);
+		}
+	}
+
+	private static void updateFile(Path langDir, String lang) throws IOException {
+		String bundled;
+		try (InputStream in = Messages.class.getResourceAsStream("/gatesplus/lang/" + lang + ".yml")) {
+			if (in == null) return;
+			bundled = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		}
+		switch (LangUpdater.update(langDir, lang, bundled)) {
+			case UPDATED -> GatesPlus.LOGGER.info("lang/{}.yml updated to the texts of this version", lang);
+			case MANUAL_ACTION -> GatesPlus.LOGGER.warn("MANUAL ACTION REQUIRED: lang/{}.yml has your own changes and was not "
+					+ "updated. The new texts are in {}: copy what you need into {}.yml, then delete {}.new.yml "
+					+ "(or replace {}.yml with it to drop your changes).",
+					lang, LangUpdater.newFile(langDir, lang), lang, lang, lang);
+			default -> {}
 		}
 	}
 

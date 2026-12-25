@@ -399,6 +399,8 @@ The database remembers the GatesPlus release that introduced its structure (e.g.
 
 All messages are in `config/gatesplus/lang/nl.yml` and `en.yml`. You can change the texts (`&a`, `&c`, ... are colours; `{0}`, `{1}` are values) and then run `/gp config reload`. Missing texts fall back to the built-in version.
 
+**After updating GatesPlus**, language files you never changed are overwritten with the new texts automatically. A file with your own changes is never overwritten: the new version is put next to it as `en.new.yml` or `nl.new.yml`, and the server log says **MANUAL ACTION REQUIRED** at every start or reload. Copy the texts you need into your own file and delete the `.new.yml` file, or replace your file with it to drop your changes. Leave `.shipped.properties` in place: GatesPlus uses it to see whether you changed a file.
+
 ## Frequently asked questions
 
 **I don't get my blocks back with `/gp remove`.**

@@ -399,6 +399,8 @@ De database onthoudt de GatesPlus-release die haar structuur bepaalde (bv. `beta
 
 Alle meldingen staan in `config/gatesplus/lang/nl.yml` en `en.yml`. Je mag de teksten aanpassen (`&a`, `&c`, ... zijn kleuren; `{0}`, `{1}` zijn waarden) en daarna `/gp config reload` doen. Ontbrekende teksten vallen terug op de ingebouwde versie.
 
+**Na een update van GatesPlus** worden taalbestanden die je nooit hebt aangepast, automatisch overschreven met de nieuwe teksten. Een bestand met eigen wijzigingen wordt nooit overschreven: de nieuwe versie komt ernaast te staan als `en.new.yml` of `nl.new.yml`, en de serverlog meldt **MANUAL ACTION REQUIRED** bij elke start of herlaadbeurt. Neem de teksten die je nodig hebt over in je eigen bestand en verwijder het `.new.yml`-bestand, of vervang je bestand erdoor om je wijzigingen te laten vallen. Laat `.shipped.properties` staan: daaraan ziet GatesPlus of je een bestand hebt aangepast.
+
 ## Veelgestelde vragen
 
 **Ik krijg mijn blokken niet terug bij `/gp remove`.**
