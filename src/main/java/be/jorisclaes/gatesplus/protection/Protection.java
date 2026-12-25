@@ -208,8 +208,13 @@ public final class Protection {
 		}
 	}
 
+	/**
+	 * Checks these gates once the blocks are really gone. Always queued: execute() would run it right
+	 * away on the server thread, before the explosion, fire or piston has changed anything.
+	 */
 	private static void scheduleVerify(ServerLevel level, Set<Gate> gates) {
-		level.getServer().execute(() -> {
+		var server = level.getServer();
+		server.schedule(server.wrapRunnable(() -> {
 			GateService s = gates();
 			if (s == null) return;
 			for (Gate g : gates) {
@@ -219,6 +224,6 @@ public final class Protection {
 					s.markNoTrigger(level, g);
 				}
 			}
-		});
+		}));
 	}
 }
