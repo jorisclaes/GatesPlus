@@ -70,6 +70,9 @@ edit:
   in_use: "&cPoort {0} wordt al bewerkt door iemand anders."
   gone: "&cDeze poort bestaat niet meer."
   box_fixed: "&cDe hoeken van een poort van bestaande blokken liggen vast. Andere maat: verwijder de poort (de blokken blijven staan) en maak ze opnieuw."
+  too_far: "&cJe bent te ver van poort {0}: kom binnen {1} blokken om de wijziging te bevestigen."
+  too_far_new: "&cDe nieuwe plaats van poort {0} is te ver: blijf binnen {1} blokken van de oude én de nieuwe plaats."
+  other_dimension: "&cPoort {0} staat in een andere dimensie ({1}): ga erheen om de wijziging te bevestigen."
 
 set:
   block:

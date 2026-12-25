@@ -231,7 +231,7 @@ Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam
   - De totale duur stel je in met `animation-ticks` (20 ticks = 1 seconde). Een server-admin kan animaties volledig uitzetten; dan kan niemand ze aanzetten.
 - **Trigger vernietigd.** De poort gaat open. Zet je er weer een blok neer, dan werkt ze meteen opnieuw.
 - **Zand en grind** blijven gewoon hangen als ze deel zijn van een poort.
-- **Poorten aanpassen** kan altijd met `/gp edit`. Een groter of kleiner gat, ander blok of andere trigger: de poort wordt netjes opnieuw gebouwd en je betaalt/krijgt het verschil.
+- **Poorten aanpassen** kan altijd met `/gp edit`. Bevestigen kan alleen in dezelfde dimensie en binnen `edit.max-distance` blokken (standaard 32) van de poort én van haar nieuwe plaats; admins (`gatesplus.admin.edit`) en `gatesplus.bypass.limits` kunnen dat overal. Een groter of kleiner gat, ander blok of andere trigger: de poort wordt netjes opnieuw gebouwd en je betaalt/krijgt het verschil.
 
 ## Blokken betalen en terugkrijgen
 
@@ -373,6 +373,9 @@ repair:
 
 remove:
   max-distance: 32           # hetzelfde voor /gp remove
+
+edit:
+  max-distance: 32           # hetzelfde voor /gp confirm bij /gp edit
 
 materials:
   require-blocks: true

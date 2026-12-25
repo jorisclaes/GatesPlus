@@ -139,6 +139,10 @@ remove:
   # hetzelfde voor /gp remove, zodat je er de blokken van een poort niet mee kan teleporteren
   max-distance: 32
 
+edit:
+  # hetzelfde voor /gp confirm bij /gp edit; de speler moet dicht bij de poort en haar nieuwe plaats zijn
+  max-distance: 32
+
 materials:
   # false = bouwen/repareren is gratis
   require-blocks: true

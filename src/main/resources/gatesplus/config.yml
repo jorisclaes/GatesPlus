@@ -139,6 +139,10 @@ remove:
   # the same for /gp remove, so removing a gate can't be used to teleport its blocks
   max-distance: 32
 
+edit:
+  # the same for confirming /gp edit; the player must be near the gate and near its new place
+  max-distance: 32
+
 materials:
   # false = building/repairing is free
   require-blocks: true

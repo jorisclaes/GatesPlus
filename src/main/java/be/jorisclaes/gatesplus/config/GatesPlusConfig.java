@@ -21,7 +21,8 @@ public record GatesPlusConfig(
 		Materials materials,
 		Repair repair,
 		ExistingBlocks existingBlocks,
-		Remove remove) {
+		Remove remove,
+		Edit edit) {
 
 	public enum StorageType { SQLITE, MYSQL }
 
@@ -83,6 +84,9 @@ public record GatesPlusConfig(
 
 	/** @param maxDistance like {@link Repair#maxDistance}, for /gp remove */
 	public record Remove(int maxDistance) {}
+
+	/** @param maxDistance like {@link Repair#maxDistance}, for confirming /gp edit */
+	public record Edit(int maxDistance) {}
 
 	/**
 	 * Gates made of blocks that are already in the world.

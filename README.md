@@ -231,7 +231,7 @@ Every gate has an **id** that is unique on the whole server (`#12`) and a **name
   - Set the total duration with `animation-ticks` (20 ticks = 1 second). A server admin can turn animations off completely; nobody can then turn them on.
 - **Trigger destroyed.** The gate opens. Put a block back and it works again immediately.
 - **Sand and gravel** simply stay in place when they are part of a gate.
-- **Changing gates** is always possible with `/gp edit`. A larger or smaller opening, another block or another trigger: the gate is rebuilt neatly and you pay/get back the difference.
+- **Changing gates** is always possible with `/gp edit`. Confirming only works in the same dimension and within `edit.max-distance` blocks (32 by default) of the gate and of its new place; admins (`gatesplus.admin.edit`) and `gatesplus.bypass.limits` can do so anywhere. A larger or smaller opening, another block or another trigger: the gate is rebuilt neatly and you pay/get back the difference.
 
 ## Paying blocks and getting them back
 
@@ -373,6 +373,9 @@ repair:
 
 remove:
   max-distance: 32           # the same for /gp remove
+
+edit:
+  max-distance: 32           # the same for /gp confirm in /gp edit
 
 materials:
   require-blocks: true

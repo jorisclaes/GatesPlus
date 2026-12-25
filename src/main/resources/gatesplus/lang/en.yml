@@ -70,6 +70,9 @@ edit:
   in_use: "&cGate {0} is already being edited by someone else."
   gone: "&cThis gate no longer exists."
   box_fixed: "&cThe corners of a gate of existing blocks can't change. Another size: remove the gate (the blocks stay) and create it again."
+  too_far: "&cYou are too far from gate {0}: come within {1} blocks to confirm the change."
+  too_far_new: "&cThe new place of gate {0} is too far away: stay within {1} blocks of both the old and the new place."
+  other_dimension: "&cGate {0} is in another dimension ({1}): go there to confirm the change."
 
 set:
   block:

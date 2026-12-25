@@ -221,7 +221,8 @@ public final class ConfigLoader {
 						n.child("repair").integer("max-distance", 32, 0, 100_000)),
 				new GatesPlusConfig.ExistingBlocks(n.child("existing-blocks").bool("enabled", true),
 						n.child("existing-blocks").bool("allow-indestructible", false)),
-				new GatesPlusConfig.Remove(n.child("remove").integer("max-distance", 32, 0, 100_000)));
+				new GatesPlusConfig.Remove(n.child("remove").integer("max-distance", 32, 0, 100_000)),
+				new GatesPlusConfig.Edit(n.child("edit").integer("max-distance", 32, 0, 100_000)));
 	}
 
 	/** Small typed view over a YAML map that records warnings instead of throwing. */

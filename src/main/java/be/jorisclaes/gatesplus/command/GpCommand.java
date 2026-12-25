@@ -211,7 +211,7 @@ public final class GpCommand {
 		ServerPlayer p = player(c);
 		CreateSession s = session(p);
 		if (s == null) return 0;
-		if (gates().confirm(p, s, name)) {
+		if (editNearEnough(p, s) && gates().confirm(p, s, name)) {
 			gates().sessions().end(p, false);
 			return 1;
 		}
@@ -496,6 +496,22 @@ public final class GpCommand {
 		if (max <= 0 || GateGeometry.distanceToBox(g, at.getX(), at.getY(), at.getZ()) <= max) return true;
 		if (tooFarKey != null) Messages.send(p, tooFarKey, g.name(), max);
 		return false;
+	}
+
+	/**
+	 * Confirming an edit gives back and takes blocks, and can move the gate: the player must be near the
+	 * gate as it is and near its new place (config edit.max-distance; admins always may).
+	 */
+	private static boolean editNearEnough(ServerPlayer p, CreateSession s) {
+		Gate g = s.type() == CreateSession.Type.EDIT ? gates().manager().byId(s.gateId()) : null;
+		if (g == null || Perms.ADMIN_EDIT.check(p) || Perms.BYPASS_LIMITS.check(p)) return true;
+		int max = GatesPlus.get().config().edit().maxDistance();
+		if (!nearEnough(p, g, max, "edit.other_dimension", "edit.too_far")) return false;
+		if (!s.hasBox()) return true; // confirm reports the missing corners
+		Gate target = be.jorisclaes.gatesplus.session.SessionManager.boxOf(s);
+		target.setName(g.name());
+		target.setDimension(s.dimension());
+		return nearEnough(p, target, max, "edit.other_dimension", "edit.too_far_new");
 	}
 
 	private static int doRemove(ServerPlayer p, Gate g, String recipient) {

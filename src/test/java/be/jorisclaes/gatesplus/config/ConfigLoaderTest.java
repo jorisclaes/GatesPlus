@@ -74,6 +74,7 @@ class ConfigLoaderTest {
 		assertTrue(def.repair().commandEnabled());
 		assertEquals(32, def.repair().maxDistance());
 		assertEquals(32, def.remove().maxDistance());
+		assertEquals(32, def.edit().maxDistance());
 
 		GatesPlusConfig cfg = ConfigLoader.parse(new StringReader("""
 				session:
