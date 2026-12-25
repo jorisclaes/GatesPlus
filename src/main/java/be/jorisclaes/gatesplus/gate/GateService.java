@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -222,7 +223,7 @@ public final class GateService {
 		}
 		BlockState state = stateOf(gate);
 		pushOut(level, gate, place);
-		for (BlockPos pos : place) level.setBlock(pos, state, Block.UPDATE_ALL);
+		for (BlockPos pos : place) placeBlock(level, pos, state);
 		heldBack.put(gate.id(), stillHeld);
 		if (stillHeld.isEmpty()) blockedNotified.remove(gate.id());
 	}
@@ -251,19 +252,36 @@ public final class GateService {
 		save(gate);
 	}
 
-	/** What the gate will look like once it is closed: bars, panes and fences connect to each other (like the placed blocks, not to the walls). */
+	/** Bars, panes, fences and walls: their shape depends on the blocks next to them. */
+	private static boolean connects(BlockState state) {
+		return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock;
+	}
+
+	/**
+	 * Places one gate block. setBlock only updates the neighbours, not the block itself, so blocks
+	 * that connect get their shape from the blocks around them first (like when a player places them).
+	 */
+	private static void placeBlock(ServerLevel level, BlockPos pos, BlockState state) {
+		level.setBlock(pos, connects(state) ? Block.updateFromNeighbourShapes(state, level, pos) : state, Block.UPDATE_ALL);
+	}
+
+	/** What the gate will look like once it is closed: bars, panes, fences and walls connect to each other and to the blocks around the gate. */
 	private Map<BlockPos, BlockState> closedStates(ServerLevel level, Gate gate, Set<BlockPos> held) {
 		BlockState base = stateOf(gate);
-		Set<BlockPos> filled = new HashSet<>(GateGeometry.positions(gate));
+		List<BlockPos> filled = new ArrayList<>(GateGeometry.positions(gate));
 		filled.removeAll(held);
 		Map<BlockPos, BlockState> out = new HashMap<>();
-		for (BlockPos pos : filled) {
+		for (BlockPos pos : filled) out.put(pos, base);
+		if (!connects(base)) return out;
+		// top row first: the shape of a wall depends on the wall above it
+		for (int i = filled.size() - 1; i >= 0; i--) {
+			BlockPos pos = filled.get(i);
 			BlockState s = base;
-			if (base.getBlock() instanceof CrossCollisionBlock) {
-				for (Direction side : Direction.Plane.HORIZONTAL) {
-					BlockPos next = pos.relative(side);
-					if (filled.contains(next)) s = s.updateShape(level, level, pos, side, next, base, level.getRandom());
-				}
+			for (Direction side : Direction.values()) {
+				BlockPos next = pos.relative(side);
+				BlockState neighbour = out.get(next);
+				if (neighbour == null) neighbour = level.getBlockState(next);
+				s = s.updateShape(level, level, pos, side, next, neighbour, level.getRandom());
 			}
 			out.put(pos, s);
 		}
@@ -299,7 +317,7 @@ public final class GateService {
 			if (!held.contains(pos) && level.getBlockState(pos).isAir()) place.add(pos);
 		}
 		pushOut(level, gate, place);
-		for (BlockPos pos : place) level.setBlock(pos, state, Block.UPDATE_ALL);
+		for (BlockPos pos : place) placeBlock(level, pos, state);
 	}
 
 	/** Instantly opens (no animation), e.g. when broken or before an edit is applied. */
@@ -401,7 +419,7 @@ public final class GateService {
 			if (level.getBlockState(pos).is(state.getBlock())) {
 				placed++;
 			} else if (level.getBlockState(pos).isAir()) {
-				level.setBlock(pos, state, Block.UPDATE_ALL);
+				placeBlock(level, pos, state);
 				placed++;
 			}
 		}
@@ -719,7 +737,7 @@ public final class GateService {
 			return;
 		}
 		BlockState state = block.defaultBlockState();
-		for (int i = 0; i < inv.placed() && i < holes.size(); i++) level.setBlock(holes.get(i), state, Block.UPDATE_ALL);
+		for (int i = 0; i < inv.placed() && i < holes.size(); i++) placeBlock(level, holes.get(i), state);
 		gate.invest(inv.placed(), inv.paid());
 		lastVerify.put(gate.id(), level.getGameTime());
 		if (gate.missingCount() == 0 && gate.status() == GateStatus.NO_TRIGGER) {
