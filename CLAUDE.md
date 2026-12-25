@@ -101,6 +101,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 **Overig**
 - Licentie: **LGPL-3.0-only** (`LICENSE` = LGPL, `COPYING` = GPL; gekozen door de gebruiker).
 - Bibliotheek in `gradle.properties` bijgewerkt → ook `THIRD-PARTY-LICENSES.md` en `licenses/` nakijken (zitten in de jar).
+- `config.dist.yml` = altijd de standaardconfig van de geïnstalleerde versie (alleen ter info, nooit gelezen, automatisch overschreven bij start/herladen; taal volgt `language`).
 - Herladen: `/gp config reload` (niet `/gp reload`); de gewone `/reload` herlaadt GatesPlus mee (`END_DATA_PACK_RELOAD`), resultaat naar de online admins.
 - `config.yml` wordt standaard in het **Engels** geschreven (configmeldingen ook). `/gp config export [en|nl]` schrijft hem opnieuw in de gekozen taal met behoud van de waarden. Nieuwe/gewijzigde optie → **zowel** `config.yml` als `config_nl.yml` aanpassen (een test vergelijkt ze); verplaatste optie → `ConfigUpdater.MOVED`.
 - De eerste publieke release wordt een **alpha**; versienummer pas wijzigen als de gebruiker het vraagt.

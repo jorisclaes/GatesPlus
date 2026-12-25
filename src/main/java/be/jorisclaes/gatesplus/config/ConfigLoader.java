@@ -27,6 +27,19 @@ public final class ConfigLoader {
 	/** Same options and values, comments in Dutch. */
 	public static final String DUTCH_RESOURCE = "/gatesplus/config_nl.yml";
 
+	/** Default config of the installed version, see {@link #writeDist}. */
+	public static final String DIST_FILE = "config.dist.yml";
+	private static final String DIST_HEADER_EN = """
+			# REFERENCE ONLY: the default config.yml of the installed GatesPlus version.
+			# This file is not read and is overwritten automatically; make your changes in config.yml.
+
+			""";
+	private static final String DIST_HEADER_NL = """
+			# ALLEEN TER INFO: de standaard-config.yml van de geïnstalleerde GatesPlus-versie.
+			# Dit bestand wordt niet gelezen en automatisch overschreven; pas config.yml aan.
+
+			""";
+
 	private ConfigLoader() {}
 
 	public static GatesPlusConfig load(Path configDir, List<String> warnings) throws IOException {
@@ -36,8 +49,28 @@ public final class ConfigLoader {
 			Files.writeString(file, template("en"), StandardCharsets.UTF_8);
 		}
 		addMissingOptions(file, warnings);
+		writeDist(file, warnings);
 		try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
 			return parse(reader, warnings);
+		}
+	}
+
+	/**
+	 * Keeps config.dist.yml next to config.yml: the default config of the installed version, for
+	 * reference only. Never read; written again whenever it differs (update, edited, other language).
+	 */
+	private static void writeDist(Path file, List<String> warnings) {
+		try {
+			Map<?, ?> tree = tree(Files.readString(file, StandardCharsets.UTF_8));
+			String lang = tree == null ? "en" : languageOf(tree, "en");
+			String text = (lang.equals("nl") ? DIST_HEADER_NL : DIST_HEADER_EN) + template(lang);
+			Path dist = file.resolveSibling(DIST_FILE);
+			// compare bytes: an edited file may not even be valid UTF-8
+			byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+			if (Files.exists(dist) && java.util.Arrays.equals(Files.readAllBytes(dist), bytes)) return;
+			Files.write(dist, bytes);
+		} catch (IOException e) {
+			warnings.add(DIST_FILE + " could not be written: " + e.getMessage());
 		}
 	}
 

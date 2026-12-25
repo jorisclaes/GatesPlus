@@ -73,6 +73,27 @@ class ConfigUpdaterTest {
 	}
 
 	@Test
+	void distFileIsAlwaysTheBundledDefault(@TempDir Path dir) throws Exception {
+		Path dist = dir.resolve(ConfigLoader.DIST_FILE);
+		Files.writeString(dir.resolve("config.yml"), "language: en\nredstone:\n  check-interval-ticks: 8\n");
+		ConfigLoader.load(dir, new ArrayList<>());
+		String en = Files.readString(dist);
+		assertTrue(en.endsWith(ConfigLoader.template("en")));
+		assertEquals(yaml(ConfigLoader.template("en")), yaml(en)); // defaults, not the user's values
+
+		// edited by hand: restored, and never used as config
+		Files.writeString(dist, "redstone:\n  check-interval-ticks: 3\n");
+		assertEquals(8, ConfigLoader.load(dir, new ArrayList<>()).redstone().checkIntervalTicks());
+		assertEquals(en, Files.readString(dist));
+
+		// follows the language option
+		Path file = dir.resolve("config.yml");
+		Files.writeString(file, Files.readString(file).replace("language: en", "language: nl"));
+		ConfigLoader.load(dir, new ArrayList<>());
+		assertTrue(Files.readString(dist).endsWith(ConfigLoader.template("nl")));
+	}
+
+	@Test
 	void oldFileOnDiskGetsNewOptionsAndBackup(@TempDir Path dir) throws Exception {
 		Files.writeString(dir.resolve("config.yml"), """
 				language: en

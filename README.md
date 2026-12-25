@@ -62,6 +62,7 @@ SQLite, MySQL, YAML and the LuckPerms integration are included in the jar; there
 2. Put `gatesplus-<version>.jar` and Fabric API in the server's `mods` folder. Players may put the same jar (with Fabric API) in their own `mods` folder for the extras, but they don't have to.
 3. Start the server. The first start creates `config/gatesplus/` with:
    - `config.yml` – all settings (with explanations),
+   - `config.dist.yml` – the default config of the installed version, for reference only,
    - `gatesplus.db` – the database (when using SQLite),
    - `lang/nl.yml` and `lang/en.yml` – all messages.
 
@@ -285,6 +286,8 @@ GatesPlus works with [LuckPerms](https://luckperms.net/) (through fabric-permiss
 Everything is in `config/gatesplus/config.yml`. After a change: `/gp config reload` or `/reload` (except for `storage`, which needs a server restart).
 
 **After updating GatesPlus**, new options are added to your existing `config.yml` automatically, with their default value and explanation. Your own values and comments are kept; the previous version is saved as `config.yml.bak`. The server log lists the options that were added.
+
+**Reference file.** `config.dist.yml` always holds the complete default config of the installed version, so you can compare or look up a default value. GatesPlus does not read it and writes it again at startup and on reload; make changes only in `config.yml`. Its explanations follow the `language` option.
 
 **Explanations in another language.** A new `config.yml` is in English. `/gp config export nl` (or `en`) writes the file again with the explanations in that language; without a language it uses the `language` option. All your values are kept, but comments you added yourself and unknown options are not: the previous file is saved as `config.yml.bak`. The command does not change the language of the messages; set `language` for that.
 
