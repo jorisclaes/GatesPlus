@@ -38,8 +38,8 @@ Bekende 26.3-namen: `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, 
 - Wijzig geometrie/naam/groep/blok van een poort alleen via `GateManager.update(gate, copy)` zodat de indexen kloppen.
 - Hot paths (mixins, ticker) gebruiken `GateManager.gateAt` / `Protection.gateBlock` (één hash-lookup); geen lussen over alle poorten.
 - Nieuwe spelersmelding: sleutel in **zowel** `src/main/resources/gatesplus/lang/nl.yml` als `en.yml`. Quote YAML-sleutels `"on"`, `"off"`, `"yes"`, `"no"`. Let op: in sed betekent `&` in de vervanging "de gevonden tekst" – gebruik Python om taalbestanden te bewerken.
-- Nieuw commando / permissie / config-optie → ook `README.md` (gebruikershandleiding) bijwerken; nieuwe gebruikersbeslissing → lijst in `CLAUDE.md`.
-- Nieuwe permissie: enum in `util/Perms.java` + tabel in `README.md`.
+- Nieuw commando / permissie / config-optie → ook `README.md` (Engels) en `README.nl.md` (gebruikershandleiding) bijwerken; nieuwe gebruikersbeslissing → lijst in `CLAUDE.md`.
+- Nieuwe permissie: enum in `util/Perms.java` + tabel in `README.md` en `README.nl.md`.
 - Schema-wijziging: nieuwe migratie toevoegen aan `SchemaMigrator.MIGRATIONS` (nooit V1 aanpassen).
 
 ## 4. Bouwen en testen

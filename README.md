@@ -4,277 +4,287 @@
 
 # GatesPlus
 
-Bouw poorten van (bijna) elk blok. Een poort gaat **vloeiend open en dicht met redstone**: zet een hendel, knop of drukplaat op het trigger-blok en de poort schuift rij per rij open. Poorten kunnen onbreekbaar en vuurvast zijn, je kunt ze delen met een groep, en je betaalt ze met echte blokken uit je inventory.
+**English** | [Nederlands](README.nl.md)
+
+Build gates out of (almost) any block. A gate **opens and closes smoothly with redstone**: put a lever, button or pressure plate on the trigger block and the gate slides open row by row. Gates can be indestructible and fireproof, you can share them with a group, and you pay for them with real blocks from your inventory.
+
+<p align="center">
+  <img src="Assets/Media/gate.gif" alt="A gate opening and closing with a lever" width="640">
+</p>
 
 ---
 
-## Inhoud
+## Contents
 
-1. [Vereisten](#vereisten)
-2. [Installatie](#installatie)
-3. [Snel aan de slag](#snel-aan-de-slag)
-4. [De selectiebijl en markerblokken](#de-selectiebijl-en-markerblokken)
-5. [Commando's](#commandos)
-6. [Hoe een poort werkt](#hoe-een-poort-werkt)
-7. [Blokken betalen en terugkrijgen](#blokken-betalen-en-terugkrijgen)
-8. [Kapot, onvolledig en herstellen](#kapot-onvolledig-en-herstellen)
-9. [Bescherming: onbreekbaar en vuurvast](#bescherming-onbreekbaar-en-vuurvast)
-10. [Groepen](#groepen)
-11. [Info-venster en dev-modus](#info-venster-en-dev-modus)
-12. [Rechten (permissions)](#rechten-permissions)
-13. [Configuratie](#configuratie)
-14. [Opslag: SQLite of MySQL](#opslag-sqlite-of-mysql)
-15. [Talen en meldingen aanpassen](#talen-en-meldingen-aanpassen)
-16. [Veelgestelde vragen](#veelgestelde-vragen)
+1. [Requirements](#requirements)
+2. [Installation](#installation)
+3. [Quick start](#quick-start)
+4. [The selection axe and marker blocks](#the-selection-axe-and-marker-blocks)
+5. [Commands](#commands)
+6. [How a gate works](#how-a-gate-works)
+7. [Paying blocks and getting them back](#paying-blocks-and-getting-them-back)
+8. [Broken, incomplete and repairing](#broken-incomplete-and-repairing)
+9. [Protection: indestructible and fireproof](#protection-indestructible-and-fireproof)
+10. [Groups](#groups)
+11. [Info window and dev mode](#info-window-and-dev-mode)
+12. [Permissions](#permissions)
+13. [Configuration](#configuration)
+14. [Storage: SQLite or MySQL](#storage-sqlite-or-mysql)
+15. [Languages and custom messages](#languages-and-custom-messages)
+16. [Frequently asked questions](#frequently-asked-questions)
 
 ---
 
-## Vereisten
+## Requirements
 
-| | Versie |
+| | Version |
 |---|---|
 | Minecraft | **26.3** |
-| Fabric Loader | 0.20.1 of nieuwer |
-| [Fabric API](https://modrinth.com/mod/fabric-api) | voor 26.3 |
+| Fabric Loader | 0.20.1 or newer |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | for 26.3 |
 | Java | 25 |
 
-> **De mod is nodig op de server; bij de spelers is hij optioneel.** Spelers zonder de mod (gewone vanilla client) kunnen gewoon joinen en alles doen. Met de mod krijg je de mooie extra's:
+> **The mod is required on the server and optional for players.** Players without the mod (a plain vanilla client) can join and do everything. With the mod you get some nice extras:
 >
-> | | Met client-mod | Zonder client-mod |
+> | | With the client mod | Without the client mod |
 > |---|---|---|
-> | Selectie | doorzichtige kaders (goud/rood/groen/cyaan) | hoeken als echte markerblokken (gele "1" / rode "2"), groen glas = randen en diamant = trigger als nepblokken die alleen jij ziet; blokken in de weg blijven zichtbaar met een **rode gloei-omlijning** |
-> | Info-venster / dev-paneel | HUD-venster rechtsboven | scorebord-zijbalk rechts |
-> | Markerblokken | de eigen markerblokken met "1"/"2" op de textuur, ook in je inventory en hand (de server zelf houdt beton) | gele/rode beton met een zwevend "1"/"2" |
+> | Selection | transparent boxes (gold/red/green/cyan) | corners as real marker blocks (yellow "1" / red "2"), green glass = edges and diamond = trigger, as fake blocks only you can see; blocks in the way stay visible with a **red glowing outline** |
+> | Info window / dev panel | HUD window at the top right | scoreboard sidebar on the right |
+> | Marker blocks | GatesPlus' own marker blocks with "1"/"2" on the texture, also in your inventory and hand (the server itself keeps using concrete) | yellow/red concrete with a floating "1"/"2" |
 >
-> Zet een serverbeheerder `session.custom-marker-blocks: true`, dan gebruikt GatesPlus eigen markerblokken met textuur; dan is de mod **wel verplicht bij elke speler** (anders kunnen ze niet joinen).
+> If a server admin sets `session.custom-marker-blocks: true`, GatesPlus uses its own textured marker blocks; the mod is then **required for every player** (they cannot join without it).
 
-SQLite, MySQL, YAML en de LuckPerms-koppeling zitten al in de jar; je hoeft niets extra te installeren.
+SQLite, MySQL, YAML and the LuckPerms integration are included in the jar; there is nothing extra to install.
 
-## Installatie
+## Installation
 
-1. Installeer Fabric Loader voor Minecraft 26.3.
-2. Zet `gatesplus-<versie>.jar` en Fabric API in de `mods`-map van de server. Spelers mogen dezelfde jar (met Fabric API) in hun eigen `mods`-map zetten voor de mooie extra's; dat hoeft niet.
-3. Start de server. Bij de eerste start wordt `config/gatesplus/` aangemaakt met:
-   - `config.yml` – alle instellingen (met uitleg erbij),
-   - `gatesplus.db` – de database (bij SQLite),
-   - `lang/nl.yml` en `lang/en.yml` – alle meldingen.
+1. Install Fabric Loader for Minecraft 26.3.
+2. Put `gatesplus-<version>.jar` and Fabric API in the server's `mods` folder. Players may put the same jar (with Fabric API) in their own `mods` folder for the extras, but they don't have to.
+3. Start the server. The first start creates `config/gatesplus/` with:
+   - `config.yml` – all settings (with explanations),
+   - `gatesplus.db` – the database (when using SQLite),
+   - `lang/nl.yml` and `lang/en.yml` – all messages.
 
-## Snel aan de slag
+## Quick start
 
 ```
-/gp create                    start een nieuwe poort, je krijgt de selectiebijl
-  linkerklik                  hoek 1 (linksboven)
-  linkerklik                  hoek 2 (rechtsonder)
-/gp set block stone_bricks    kies het blok (optioneel, standaard dirt)
-/gp set trigger               de bijl kiest nu het trigger-blok
-  linkerklik                  op het blok dat de poort bedient
-/gp confirm voordeur          bouw de poort
+/gp create                    start a new gate, you get the selection axe
+  left click                  corner 1 (top left)
+  left click                  corner 2 (bottom right)
+/gp set block stone_bricks    choose the block (optional, dirt by default)
+/gp set trigger               the axe now picks the trigger block
+  left click                  on the block that controls the gate
+/gp confirm frontdoor         build the gate
 ```
 
-Zet nu een hendel op (of naast) het trigger-blok. Hendel aan = poort open, hendel uit = poort dicht.
+Now put a lever on (or next to) the trigger block. Lever on = gate open, lever off = gate closed.
 
-**Welk gereedschap?** De serverbeheerder kiest met `session.selection-tool`:
+<p align="center">
+  <img src="Assets/Media/selection.png" alt="Selecting a gate with the client mod" width="640">
+</p>
 
-| Waarde | Wat je krijgt bij `/gp create` / `/gp edit` | Trigger kiezen |
+**Which tool?** The server admin chooses with `session.selection-tool`:
+
+| Value | What you get with `/gp create` / `/gp edit` | Choosing the trigger |
 |---|---|---|
-| `both` (standaard) | de selectiebijl; markerblokken haal je met `/gp get markerblock` | `/gp set trigger` + linkerklik met de bijl |
-| `axe` | alleen de selectiebijl (`/gp get markerblock` staat uit) | `/gp set trigger` + linkerklik met de bijl |
-| `markers` | meteen de twee markerblokken, geen bijl | kijk naar het blok en typ `/gp set trigger` |
+| `both` (default) | the selection axe; get marker blocks with `/gp get markerblock` | `/gp set trigger` + left click with the axe |
+| `axe` | only the selection axe (`/gp get markerblock` is disabled) | `/gp set trigger` + left click with the axe |
+| `markers` | the two marker blocks right away, no axe | look at the block and type `/gp set trigger` |
 
-Met alleen markers zet het plaatsen van een marker altijd meteen de hoek, en haalt kapotslaan die hoek weer weg (er is geen bijl om ongedaan te maken).
+With markers only, placing a marker always sets its corner immediately, and breaking it removes that corner again (there is no axe to undo with).
 
-## De selectiebijl en markerblokken
+## The selection axe and marker blocks
 
-Tijdens `/gp create` of `/gp edit` heb je een gloeiende **houten bijl** (de selectiebijl).
+During `/gp create` or `/gp edit` you hold a glowing **wooden axe** (the selection axe).
 
-| Actie | Wat er gebeurt |
+| Action | What happens |
 |---|---|
-| **Linkerklik** op een blok | Zet een hoek op het **luchtblok vóór** het vlak waarop je klikt, en plaatst daar het **markerblok** van die hoek (gele "1" of rode "2"), net alsof je de marker zelf zette. Eerste klik = hoek 1, tweede = hoek 2, daarna verplaats je hoek 2 (de oude marker verdwijnt). Staat daar water of gras, dan zie alleen jij de marker. |
-| **Linkerklik** op een markerblok | Zet de hoek **op het markerblok zelf** (zie hieronder). |
-| **Rechterklik** | Haalt het laatst gezette punt weg: eerst het trigger-blok, dan hoek 2, dan hoek 1. De marker van die hoek verdwijnt mee (een marker uit je inventory komt terug als item). |
-| **Linkerklik** op een blok van de poort die je bewerkt (`/gp edit`) | Zet de hoek **op dat poortblok**; de marker neemt tijdelijk zijn plaats in (zo zet je een ongedane hoek van een dichte poort terug). Bij confirm/cancel komt het poortblok terug. |
-| **Linkerklik** in trigger-modus | Kiest het trigger-blok (na `/gp set trigger`). |
+| **Left click** a block | Sets a corner on the **air block in front of** the face you click and places that corner's **marker block** there (yellow "1" or red "2"), just as if you had placed the marker yourself. First click = corner 1, second = corner 2, after that you move corner 2 (the old marker disappears). If there is water or grass there, only you see the marker. |
+| **Left click** a marker block | Sets the corner **on the marker block itself** (see below). |
+| **Right click** | Removes the last point you set: first the trigger block, then corner 2, then corner 1. That corner's marker disappears too (a marker from your inventory comes back as an item). |
+| **Left click** a block of the gate you are editing (`/gp edit`) | Sets the corner **on that gate block**; the marker temporarily takes its place (this is how you put back an undone corner of a closed gate). The gate block returns on confirm/cancel. |
+| **Left click** in trigger mode | Picks the trigger block (after `/gp set trigger`). |
 
-Je ziet je selectie meteen: hoek 1 **goud**, hoek 2 **rood**, de rand van de poort **groen**, het trigger-blok **felcyaan** met een dikke rand en een pulserende witte omlijning (ook door muren heen). Na `/gp set trigger` (trigger-modus) zie je ook een **cyaan kader** (alleen lijnen) rond de poort: het gebied waarin het trigger-blok moet liggen (`max-trigger-distance`). Zonder client-mod is dat kader **lichtblauw glas** op de randen, alleen in de lucht. De laag van 1 blok **net buiten** dat gebied kleurt **rood**: daar (en verder) kan het trigger-blok niet staan. De lucht in die laag wordt doorschijnend rood, echte blokken krijgen een rode omlijning zoals blokken in de weg (de dichtste 512). Blokken die het bouwen tegenhouden, worden meteen **rood** gemarkeerd (zonder client-mod: rode gloei-omlijning, ook door muren heen); haal ze weg en de markering verdwijnt vanzelf.
+You see your selection immediately: corner 1 **gold**, corner 2 **red**, the edge of the gate **green**, the trigger block **bright cyan** with a thick edge and a pulsing white outline (also through walls). After `/gp set trigger` (trigger mode) you also see a **cyan frame** (lines only) around the gate: the area the trigger block must be in (`max-trigger-distance`). Without the client mod that frame is **light blue glass** on the edges, only in air. The 1-block layer **just outside** that area turns **red**: the trigger block cannot be there (or any further away). Air in that layer becomes transparent red, real blocks get a red outline like blocks in the way (the nearest 512). Blocks that prevent building are marked **red** right away (without the client mod: a red glowing outline, also through walls); remove them and the marking disappears by itself.
 
-### Markerblokken
+### Marker blocks
 
-Om een hoek midden in de lucht te zetten gebruik je markerblokken:
+To set a corner in mid-air, use marker blocks:
 
 ```
 /gp get markerblock
 ```
 
-Je krijgt er twee: een **gele "1"** (linksboven, hoek 1) en een **rode "2"** (rechtsonder, hoek 2). Standaard zijn het gele en rode betonblokken met een glinster; geplaatst krijgen ze een zwevend cijfer erboven. (Met `session.custom-marker-blocks: true` zijn het eigen blokken met het cijfer op de textuur.) Plaats ze waar de hoeken moeten komen: **plaatsen zet meteen de hoek**, net alsof je er met de bijl op klikt (klikken met de bijl mag ook). Elk blok zet altijd zijn eigen hoek, in welke volgorde je ze ook plaatst. Een serverbeheerder kan dit uitzetten met `session.marker-sets-corner: false`; dan moet je na het plaatsen nog met de bijl op de marker klikken.
+You get two: a **yellow "1"** (top left, corner 1) and a **red "2"** (bottom right, corner 2). By default they are yellow and red concrete blocks with a glint; once placed they get a floating number above them. (With `session.custom-marker-blocks: true` they are custom blocks with the number on the texture.) Place them where the corners should be: **placing one sets the corner immediately**, just like clicking it with the axe (which also works). Each block always sets its own corner, no matter in which order you place them. A server admin can turn this off with `session.marker-sets-corner: false`; you then still have to click the marker with the axe after placing it.
 
-- Er staat altijd hoogstens **één "1" en één "2"**: plaats je een marker opnieuw, dan verdwijnt de oude en verhuist de hoek mee.
-- **Bij `/gp edit`** krijgen de hoeken van de poort meteen echte markerblokken, net zoals bij het maken (bij een dichte poort nemen ze tijdelijk de plaats van het poortblok in).
-- **Bij `/gp edit` van een dichte poort** staan op de hoeken poortblokken. Rechtsklik dan met een marker **op een blok van die poort**: het poortblok wordt tijdelijk de marker. Bij `/gp confirm`, `/gp cancel` of als je de marker kapotslaat, komt het poortblok terug (je betaalt niets en de poort raakt niet kapot).
-- Markerblokken krijg je **alleen tijdens een sessie** (`/gp create` of `/gp edit`).
-- Markers ín de poort verdwijnen vanzelf als de poort gebouwd wordt.
-- Als de sessie stopt, verdwijnen ongebruikte markers uit je inventory en geplaatste markers uit de wereld.
-- Markers kunnen niet verschoven worden met (sticky) pistons en overleven explosies.
-- Markers breken in één klik en laten niets vallen: het markeritem komt **terug in je inventory** (tenzij je er van die hoek nog een hebt; een marker die de bijl plaatste, geeft geen item). **Sla je een marker kapot, dan verdwijnt ook die hoek uit je selectie** (en het trigger-blok, zoals bij rechterklik, want zonder volledige poort heeft dat geen zin).
+- There is never more than **one "1" and one "2"**: place a marker again and the old one disappears, and the corner moves along.
+- **With `/gp edit`** the corners of the gate get real marker blocks right away, just like when creating one (in a closed gate they temporarily replace the gate block).
+- **With `/gp edit` on a closed gate** there are gate blocks on the corners. Right click **a block of that gate** with a marker: the gate block temporarily becomes the marker. On `/gp confirm`, `/gp cancel` or when you break the marker, the gate block returns (you pay nothing and the gate does not become broken).
+- You only get marker blocks **during a session** (`/gp create` or `/gp edit`).
+- Markers inside the gate disappear by themselves when the gate is built.
+- When the session ends, unused markers disappear from your inventory and placed markers from the world.
+- Markers cannot be moved by (sticky) pistons and survive explosions.
+- Markers break in one click and drop nothing: the marker item goes **back to your inventory** (unless you still have one for that corner; a marker placed by the axe gives no item). **Breaking a marker also removes that corner from your selection** (and the trigger block, as with right click, because it is meaningless without a complete gate).
 
-### De bijl en markers zijn vergrendeld
+### The axe and markers are locked
 
-Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken en niet aan een item frame geven. Ze verdwijnen vanzelf bij `/gp confirm`, `/gp cancel`, bij uitloggen, als je doodgaat, of na de **sessie-timeout** (standaard 10 minuten zonder activiteit).
+You cannot drop the axe and marker blocks, put them in a chest or hopper, or place them in an item frame. They disappear by themselves on `/gp confirm`, `/gp cancel`, when you log out, when you die, or after the **session timeout** (10 minutes without activity by default).
 
-## Commando's
+## Commands
 
-`/gp` en `/gatesplus` zijn hetzelfde. `/gp help` toont een kort overzicht.
+`/gp` and `/gatesplus` are the same. `/gp help` shows a short overview.
 
-### Poorten maken en aanpassen
+### Creating and changing gates
 
-| Commando | Uitleg |
+| Command | Description |
 |---|---|
-| `/gp create` | Start een nieuwe poort (je krijgt de bijl). |
-| `/gp edit <id\|naam>` | Start een bewerk-sessie voor een bestaande poort; alles wat je met `/gp set` aanpast, wordt pas opgeslagen bij `/gp confirm`. |
-| `/gp confirm <naam>` | Bouwt de poort (bij `/gp edit`: `/gp confirm` of `/gp confirm <nieuwe naam>`). |
-| `/gp cancel` | Stopt de sessie zonder iets te veranderen. |
-| `/gp get markerblock` | Geeft de twee markerblokken (alleen in een sessie; niet als `session.selection-tool: axe`). |
+| `/gp create` | Starts a new gate (you get the axe). |
+| `/gp edit <id\|name>` | Starts an edit session for an existing gate; everything you change with `/gp set` is only saved on `/gp confirm`. |
+| `/gp confirm <name>` | Builds the gate (with `/gp edit`: `/gp confirm` or `/gp confirm <new name>`). |
+| `/gp cancel` | Stops the session without changing anything. |
+| `/gp get markerblock` | Gives you the two marker blocks (only in a session; not with `session.selection-tool: axe`). |
 
-### Instellingen (tijdens `/gp create` of `/gp edit`)
+### Settings (during `/gp create` or `/gp edit`)
 
-| Commando | Uitleg |
+| Command | Description |
 |---|---|
-| `/gp set block <blok>` | Het blok van de poort, bv. `stone` of `minecraft:oak_planks`. Zie `/gp list blocks`. |
-| `/gp set trigger` | Laat de bijl het trigger-blok kiezen (pas na beide hoeken). |
-| `/gp set direction vertical` | Animatie van onder naar boven (standaard). |
-| `/gp set direction horizontal` | Animatie van links naar rechts. |
-| `/gp set animation enabled\|disabled` | Animatie aan of uit voor deze poort. |
-| `/gp set redstone normal\|inverted` | `inverted`: de poort is open **zonder** stroom. |
-| `/gp set indestructible on\|off` | Onbreekbaar of breekbaar. |
-| `/gp set fireproof on\|off` | Vuurvast of brandbaar. |
-| `/gp set group <groep\|none>` | Hang de poort aan een groep, of maak ze weer persoonlijk. |
+| `/gp set block <block>` | The block of the gate, e.g. `stone` or `minecraft:oak_planks`. See `/gp list blocks`. |
+| `/gp set trigger` | Lets the axe pick the trigger block (only after both corners). |
+| `/gp set direction vertical` | Animation from bottom to top (default). |
+| `/gp set direction horizontal` | Animation from left to right. |
+| `/gp set animation enabled\|disabled` | Animation on or off for this gate. |
+| `/gp set redstone normal\|inverted` | `inverted`: the gate is open **without** power. |
+| `/gp set indestructible on\|off` | Indestructible or breakable. |
+| `/gp set fireproof on\|off` | Fireproof or flammable. |
+| `/gp set group <group\|none>` | Assigns the gate to a group, or makes it personal again. |
 
-### Overzicht en beheer
+### Overview and management
 
-| Commando | Uitleg |
+| Command | Description |
 |---|---|
-| `/gp list` | Jouw poorten en die van je groepen. Naam **groen** = werkt, **rood** = kapot/onvolledig/trigger weg. |
-| `/gp list blocks` | Blokken waarvan je een poort mag maken. |
-| `/gp list all` | Alle poorten op de server, met eigenaar (admin). |
-| `/gp info [id\|naam]` | Alle details van een poort. Zonder naam in een sessie: de gegevens van je sessie (ook nog niet bevestigde wijzigingen). |
-| `/gp repair [id\|naam]` | Vult ontbrekende blokken aan uit je inventory. Zonder naam: de poort die je nu bewerkt. Kan door de server uitgezet of beperkt zijn (`repair`-config). |
-| `/gp claim` | Haalt bewaarde blokken op (als er bij verwijderen geen plaats was voor kisten): zoveel kisten als hier passen, de rest blijft bewaard. |
-| `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug. Zonder naam: de poort die je nu bewerkt (de sessie stopt). |
-| `/gp reload` | Herlaadt `config.yml` en de taalbestanden (admin). |
-| `/gp devstats` | Zet de dev-modus aan/uit (admin), zie [hieronder](#info-venster-en-dev-modus). |
+| `/gp list` | Your gates and those of your groups. **Green** name = works, **red** = broken/incomplete/trigger missing. |
+| `/gp list blocks` | Blocks you may build a gate with. |
+| `/gp list all` | All gates on the server, with their owner (admin). |
+| `/gp info [id\|name]` | All details of a gate. Without a name in a session: your session's data (including unconfirmed changes). |
+| `/gp repair [id\|name]` | Fills in missing blocks from your inventory. Without a name: the gate you are editing. The server may disable or restrict this (`repair` config). |
+| `/gp claim` | Collects stored blocks (when there was no room for chests on removal): as many chests as fit here, the rest stays stored. |
+| `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back. Without a name: the gate you are editing (the session ends). |
+| `/gp reload` | Reloads `config.yml` and the language files (admin). |
+| `/gp devstats` | Turns dev mode on/off (admin), see [below](#info-window-and-dev-mode). |
 
-### Groepen
+### Group commands
 
-| Commando | Uitleg |
+| Command | Description |
 |---|---|
-| `/gp group create <groep>` | Maakt een groep; jij bent de eigenaar. |
-| `/gp group delete <groep>` | Verwijdert de groep; de poorten worden weer persoonlijk van hun eigenaar. |
-| `/gp group add <groep> <speler>` | Voegt een online speler toe. Tab-aanvulling toont alleen online spelers die nog geen lid zijn. |
-| `/gp group remove <groep> <speler>` | Haalt een lid uit de groep. |
-| `/gp group list` | Groepen waar je in zit. |
-| `/gp group members <groep>` | Leden van een groep (online/offline). |
-| `/gp group gates <groep>` | Poorten van een groep. |
-| `/gp group info <groep>` | Leden en poorten in één overzicht. |
+| `/gp group create <group>` | Creates a group; you are the owner. |
+| `/gp group delete <group>` | Deletes the group; its gates become personal gates of their owners again. |
+| `/gp group add <group> <player>` | Adds an online player. Tab completion only shows online players who are not a member yet. |
+| `/gp group remove <group> <player>` | Removes a member from the group. |
+| `/gp group list` | Groups you are in. |
+| `/gp group members <group>` | Members of a group (online/offline). |
+| `/gp group gates <group>` | Gates of a group. |
+| `/gp group info <group>` | Members and gates in one overview. |
 
-### Namen en id's
+### Names and ids
 
-Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam** die uniek is binnen jouw eigen poorten of binnen een groep. Overal waar `<id|naam>` staat, mag je ook `groep:naam` gebruiken als dezelfde naam in meerdere groepen voorkomt.
+Every gate has an **id** that is unique on the whole server (`#12`) and a **name** that is unique among your own gates or within a group. Wherever it says `<id|name>`, you can also use `group:name` if the same name exists in several groups.
 
-## Hoe een poort werkt
+## How a gate works
 
-- **Alleen in lucht.** Een poort wordt alleen gebouwd waar lucht is (en markerblokken). Staat er iets in de weg, dan zie je die blokken al tijdens het selecteren in het rood en weigert `/gp confirm` tot je ze zelf weggehaald hebt. GatesPlus vervangt of verwijdert nooit bestaande blokken, dus je kunt er niet mee minen.
-- **Vorm.** Elke rechthoekige doos: een muur, een vloer (valluik) of een dik blok, binnen de limieten uit de config.
-- **Trigger-blok.** Precies één per poort, maximaal `max-trigger-distance` blokken (standaard 5) van de poort. Het mag een gewoon blok zijn waar je een hendel op zet, of zelf een hendel, knop of drukplaat.
-- **Standaard dicht.** Zonder stroom op de trigger is de poort dicht; met stroom gaat ze open (of omgekeerd met `/gp set redstone inverted`).
-- **Spelers en mobs in de opening.** Wat er gebeurt, kiest de serverbeheerder met `redstone.entity-in-gate`:
-  - `suffocate` (standaard): de poort sluit toch; wie erin staat, stikt zoals in vanilla.
-  - `push`: de poort sluit toch; wie erin staat, wordt naar de dichtste kant uit de poort geduwd.
-  - `wait`: de poort wacht met sluiten tot de opening vrij is.
-- **Items en voertuigen** in de opening houden de poort altijd tegen.
-- **Een blok in de opening.** De poort sluit **tot aan dat blok** (verticaal: van boven tot op het blok; horizontaal: tot ertegen) en vervangt het nooit. Wordt het blok weggehaald, dan sluit de poort vanzelf verder. De eigenaar krijgt één melding.
-- **Animatie.** Rij per rij: de volgende rij begint pas als de vorige klaar is.
-  - Openen (verticaal): van onder naar boven, elke rij trekt zich omhoog terug.
-  - Sluiten (verticaal): van boven naar beneden, iets trager dan openen; elke rij wordt een echt blok zodra ze klaar is.
-  - Horizontaal: van links naar rechts.
-  - De totale duur stel je in met `animation-ticks` (20 ticks = 1 seconde). Een server-admin kan animaties volledig uitzetten; dan kan niemand ze aanzetten.
-- **Trigger vernietigd.** De poort gaat open. Zet je er weer een blok neer, dan werkt ze meteen opnieuw.
-- **Zand en grind** blijven gewoon hangen als ze deel zijn van een poort.
-- **Poorten aanpassen** kan altijd met `/gp edit`. Een groter of kleiner gat, ander blok of andere trigger: de poort wordt netjes opnieuw gebouwd en je betaalt/krijgt het verschil.
+- **Only in air.** A gate is only built where there is air (and marker blocks). If something is in the way, you already see those blocks in red while selecting, and `/gp confirm` refuses until you have removed them yourself. GatesPlus never replaces or removes existing blocks, so you cannot use it for mining.
+- **Shape.** Any rectangular box: a wall, a floor (trapdoor) or a thick block, within the limits in the config.
+- **Trigger block.** Exactly one per gate, at most `max-trigger-distance` blocks (5 by default) from the gate. It can be a normal block you put a lever on, or a lever, button or pressure plate itself.
+- **Closed by default.** Without power on the trigger the gate is closed; with power it opens (or the other way round with `/gp set redstone inverted`).
+- **Players and mobs in the opening.** The server admin chooses what happens with `redstone.entity-in-gate`:
+  - `suffocate` (default): the gate closes anyway; whoever is in it suffocates as in vanilla.
+  - `push`: the gate closes anyway; whoever is in it is pushed out of the gate to the nearest side.
+  - `wait`: the gate waits to close until the opening is clear.
+- **Items and vehicles** in the opening always hold the gate back.
+- **A block in the opening.** The gate closes **up to that block** (vertical: from the top down onto the block; horizontal: up against it) and never replaces it. Once the block is removed, the gate continues closing by itself. The owner gets one message.
+- **Animation.** Row by row: the next row only starts when the previous one is done.
+  - Opening (vertical): from bottom to top, each row retracts upwards.
+  - Closing (vertical): from top to bottom, slightly slower than opening; each row becomes a real block as soon as it is done.
+  - Horizontal: from left to right.
+  - Set the total duration with `animation-ticks` (20 ticks = 1 second). A server admin can turn animations off completely; nobody can then turn them on.
+- **Trigger destroyed.** The gate opens. Put a block back and it works again immediately.
+- **Sand and gravel** simply stay in place when they are part of a gate.
+- **Changing gates** is always possible with `/gp edit`. A larger or smaller opening, another block or another trigger: the gate is rebuilt neatly and you pay/get back the difference.
 
-## Blokken betalen en terugkrijgen
+## Paying blocks and getting them back
 
-Met `require-blocks: true` (standaard) kost een poort echte blokken:
+With `require-blocks: true` (default) a gate costs real blocks:
 
-- **Bouwen** haalt de blokken uit je inventory. Heb je er te weinig, dan wordt het deel gebouwd dat je hebt (van onder naar boven) en is de poort **onvolledig**: ze werkt pas als ze af is (`/gp repair`).
-- **Verwijderen** geeft de **betaalde** blokken terug. Meer dan 60 blokken (`chest-threshold`)? Dan komen ze in een gewone kist naast je (zo nodig meerdere), die vanzelf verdwijnt zodra ze leeg is. Breek je de kist, dan valt de inhoud er gewoon uit. Is er rond je (3 blokken ver) geen plaats meer voor een kist, dan wordt de rest **bewaard** (ook na een herstart). Ga naar een open plek en typ `/gp claim`: er komen zoveel kisten als er passen, de rest blijft bewaard tot je opnieuw `/gp claim` typt. Bij het inloggen krijg je een herinnering.
-- **Creative:** met `creative-free: true` (standaard) bouw je in creative gratis en krijg je bij verwijderen dus ook **niets** terug.
-- Met `require-blocks: false` is alles gratis.
+- **Building** takes the blocks from your inventory. If you have too few, the part you can pay for is built (from bottom to top) and the gate is **incomplete**: it only works once it is finished (`/gp repair`).
+- **Removing** returns the blocks you **paid**. More than 60 blocks (`chest-threshold`)? They then go into a normal chest next to you (several if needed) that disappears by itself once it is empty. If you break the chest, its contents simply drop. If there is no more room for a chest around you (within 3 blocks), the rest is **stored** (also after a restart). Go to an open spot and type `/gp claim`: as many chests appear as fit, and the rest stays stored until you type `/gp claim` again. You get a reminder when you log in.
+- **Creative:** with `creative-free: true` (default) you build for free in creative and therefore also get **nothing** back on removal.
+- With `require-blocks: false` everything is free.
 
-## Kapot, onvolledig en herstellen
+## Broken, incomplete and repairing
 
-| Status | Betekenis | Wat te doen |
+| Status | Meaning | What to do |
 |---|---|---|
-| **OK** | De poort werkt. | – |
-| **Onvolledig** | Nog niet alle blokken betaald. Het betaalde deel staat er, de poort werkt niet. | `/gp repair` |
-| **Kapot** | Er is een poortblok weg (gebroken, explosie, vuur, piston, ...). De poort blijft **staan zoals ze is**, met het gat, en reageert niet meer op redstone. | `/gp repair`, of zet zelf het juiste blok in het gat. |
-| **Trigger ontbreekt** | Het trigger-blok is weg; de poort staat open. | Zet er een blok terug, of kies een nieuw met `/gp edit`. |
+| **OK** | The gate works. | – |
+| **Incomplete** | Not all blocks have been paid yet. The paid part is there, the gate does not work. | `/gp repair` |
+| **Broken** | A gate block is gone (mined, explosion, fire, piston, ...). The gate **stays as it is**, with the hole, and no longer responds to redstone. | `/gp repair`, or put the right block in the hole yourself. |
+| **Trigger missing** | The trigger block is gone; the gate is open. | Put a block back, or pick a new one with `/gp edit`. |
 
-`/gp repair` vult de gaten van onder naar boven met blokken uit je inventory. Heb je er te weinig, dan wordt wat je hebt geplaatst en zie je hoeveel er nog ontbreken (`12 / 16`). Zodra alles er weer staat, werkt de poort meteen.
+`/gp repair` fills the holes from bottom to top with blocks from your inventory. If you have too few, what you have is placed and you see how far along it is (`12 / 16`). Once everything is back, the gate works immediately.
 
-De serverbeheerder kan `/gp repair` beperken:
-- `repair.max-distance` – je moet binnen zoveel blokken van de poort staan (`0` = onbeperkt; `gatesplus.bypass.limits` negeert dit).
-- `repair.command-enabled: false` – het commando staat uit; vul de gaten dan **met de hand** met het juiste blok (meldingen en status zeggen dan "vul met de hand").
+The server admin can restrict `/gp repair`:
+- `repair.max-distance` – you must be within this many blocks of the gate (`0` = unlimited; `gatesplus.bypass.limits` ignores this).
+- `repair.command-enabled: false` – the command is disabled; fill the holes **by hand** with the right block (messages and status then say so).
 
-## Bescherming: onbreekbaar en vuurvast
+## Protection: indestructible and fireproof
 
-Beide staan standaard aan en zijn per poort te wijzigen (`/gp set indestructible`, `/gp set fireproof`).
+Both are on by default and can be changed per gate (`/gp set indestructible`, `/gp set fireproof`).
 
-- **Onbreekbaar:** spelers, explosies en pistons kunnen de poortblokken niet breken of verschuiven. Admins kunnen dit in creative toelaten (`allow-op-break`).
-- **Vuurvast:** de blokken branden niet op, er kan geen vuur tegen de poort branden (aansteken lukt niet, bestaand vuur dooft vanzelf) en brandende blokken ernaast verspreiden het vuur niet tot tegen de poort.
-- Het **trigger-blok** is bewust niet beschermd.
+- **Indestructible:** players, explosions and pistons cannot break or move the gate blocks. Admins can be allowed to do so in creative (`allow-op-break`).
+- **Fireproof:** the blocks do not burn, no fire can burn against the gate (lighting one fails, existing fire goes out by itself) and burning blocks next to it do not spread fire up against the gate.
+- The **trigger block** is deliberately not protected.
 
-## Groepen
+## Groups
 
-Met een groep deel je poorten met andere spelers.
+A group lets you share gates with other players.
 
-- **Leden** mogen poorten van de groep bewerken (`/gp edit`) en herstellen, maar **niet verwijderen**.
-- Alleen de **eigenaar van de poort** (of een admin) mag ze verwijderen; alleen de **eigenaar van de groep** beheert de leden.
-- Een poortnaam moet uniek zijn binnen de groep; dezelfde naam mag wel als persoonlijke poort bestaan.
+- **Members** may edit (`/gp edit`) and repair the group's gates, but **not remove** them.
+- Only the **owner of the gate** (or an admin) may remove it; only the **owner of the group** manages the members.
+- A gate name must be unique within the group; the same name may also exist as a personal gate.
 
-## Info-venster en dev-modus
+## Info window and dev mode
 
-Tijdens `/gp create` en `/gp edit` toont een **venster rechtsboven** (zonder client-mod: in de **scorebord-zijbalk**) alles over de poort waaraan je werkt: naam en id, blok, trigger-blok, hoeken en grootte, blokken (`12 / 16`, en hoeveel je bij je hebt), status, bescherming, animatie, redstone en groep/eigenaar. Alles wordt meteen bijgewerkt.
+During `/gp create` and `/gp edit` a **window at the top right** (without the client mod: the **scoreboard sidebar**) shows everything about the gate you are working on: name and id, block, trigger block, corners and size, blocks (`12 / 16`, and how many you carry), status, protection, animation, redstone and group/owner. Everything updates immediately.
 
-**Dev-modus** (`/gp devstats`, admin) toont een tweede venster (zonder client-mod: in de zijbalk, maar alleen als je geen create/edit-sessie hebt – tijdens een sessie toont de zijbalk het info-venster; de cijfers staan ook in de chat bij `/gp devstats`) met live serverstatistieken: aantal poorten (geladen/actief/kapot), tijd per tick, controles per seconde, animaties, sessies, database-wachtrij en fouten. In dev-modus krijg je ook extra meldingen, zoals "poort is onbreekbaar" en "poort is kapot". Nogmaals `/gp devstats` zet het weer uit.
+**Dev mode** (`/gp devstats`, admin) shows a second window with live server statistics: number of gates (loaded/active/broken), time per tick, checks per second, animations, sessions, database queue and errors. Without the client mod it is in the sidebar, but only when you have no create/edit session (during a session the sidebar shows the info window); the figures are also printed in chat on `/gp devstats`. In dev mode you also get extra messages, such as "gate is indestructible" and "gate is broken". Run `/gp devstats` again to turn it off.
 
-## Rechten (permissions)
+## Permissions
 
-GatesPlus werkt met [LuckPerms](https://luckperms.net/) (via fabric-permissions-api). Zonder permissie-plugin gelden de standaardwaarden.
+GatesPlus works with [LuckPerms](https://luckperms.net/) (through fabric-permissions-api). Without a permissions mod the defaults apply.
 
-| Permissie | Standaard | Geeft toegang tot |
+| Permission | Default | Gives access to |
 |---|---|---|
-| `gatesplus.use` | iedereen | create, edit, confirm, cancel, set, list, info, repair, claim |
-| `gatesplus.remove` | iedereen | eigen poorten verwijderen |
-| `gatesplus.group` | iedereen | `/gp group ...` |
-| `gatesplus.get.marker` | iedereen | `/gp get markerblock` |
-| `gatesplus.set.animation` | iedereen | `/gp set animation` |
-| `gatesplus.set.inverted` | iedereen | `/gp set redstone inverted` |
-| `gatesplus.set.indestructible` | iedereen | `/gp set indestructible` |
-| `gatesplus.set.fireproof` | iedereen | `/gp set fireproof` |
-| `gatesplus.bypass.limits` | operator | limieten negeren (aantal, grootte) |
-| `gatesplus.admin.edit` | operator | poorten van anderen bekijken/bewerken, `/gp list all` |
-| `gatesplus.admin.remove` | operator | poorten van anderen verwijderen |
-| `gatesplus.admin.break` | operator | onbreekbare poorten breken in creative (met `allow-op-break`) |
+| `gatesplus.use` | everyone | create, edit, confirm, cancel, set, list, info, repair, claim |
+| `gatesplus.remove` | everyone | removing your own gates |
+| `gatesplus.group` | everyone | `/gp group ...` |
+| `gatesplus.get.marker` | everyone | `/gp get markerblock` |
+| `gatesplus.set.animation` | everyone | `/gp set animation` |
+| `gatesplus.set.inverted` | everyone | `/gp set redstone inverted` |
+| `gatesplus.set.indestructible` | everyone | `/gp set indestructible` |
+| `gatesplus.set.fireproof` | everyone | `/gp set fireproof` |
+| `gatesplus.bypass.limits` | operator | ignoring limits (number, size) |
+| `gatesplus.admin.edit` | operator | viewing/editing other players' gates, `/gp list all` |
+| `gatesplus.admin.remove` | operator | removing other players' gates |
+| `gatesplus.admin.break` | operator | breaking indestructible gates in creative (with `allow-op-break`) |
 | `gatesplus.admin.reload` | operator | `/gp reload` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
 
-## Configuratie
+## Configuration
 
-Alles staat in `config/gatesplus/config.yml`. Na een wijziging: `/gp reload` (behalve `storage`, daarvoor moet de server herstarten).
+Everything is in `config/gatesplus/config.yml`. After a change: `/gp reload` (except for `storage`, which needs a server restart).
 
-**Na een update van GatesPlus** worden nieuwe opties automatisch aan je bestaande `config.yml` toegevoegd, met hun standaardwaarde en uitleg. Je eigen waarden en commentaar blijven staan; de vorige versie wordt bewaard als `config.yml.bak`. In de serverlog staat welke opties erbij kwamen.
+**After updating GatesPlus**, new options are added to your existing `config.yml` automatically, with their default value and explanation. Your own values and comments are kept; the previous version is saved as `config.yml.bak`. The server log lists the options that were added.
 
 ```yaml
-language: en                 # en (standaard) | nl | auto (volgt de taal van elke speler)
+language: en                 # en (default) | nl | auto (follows each player's language)
 
 storage:
   type: sqlite               # sqlite | mysql
@@ -283,51 +293,51 @@ storage:
 
 limits:
   max-gates-per-player: 5
-  max-gate-blocks: 256       # maximaal aantal blokken per poort
+  max-gate-blocks: 256       # maximum number of blocks per gate
   max-width: 16
   max-height: 16
   max-depth: 4
-  max-trigger-distance: 5    # afstand trigger-blok <-> poort
+  max-trigger-distance: 5    # distance trigger block <-> gate
   max-groups-per-player: 5
   max-members-per-group: 20
   max-concurrent-animations: 50
 
-allowed-blocks:              # blokken waarvan je een poort mag maken
+allowed-blocks:              # blocks you may build a gate with
   - minecraft:dirt
   - minecraft:stone
   # ...
-non-full-block-whitelist:    # niet-volle blokken die toch mogen (tralies, ruiten, hekken)
+non-full-block-whitelist:    # non-full blocks that are allowed anyway (bars, panes, fences)
   - minecraft:iron_bars
 
 session:
   timeout-minutes: 10
-  marker-sets-corner: true   # markerblok plaatsen zet meteen de hoek (false = klik erop met de bijl)
-  custom-marker-blocks: false # true = eigen markerblokken; dan heeft ELKE speler de client-mod nodig (herstart nodig)
-  selection-tool: both       # axe | markers | both – selecteren met de bijl, de markerblokken of allebei
+  marker-sets-corner: true   # placing a marker block sets the corner immediately (false = click it with the axe)
+  custom-marker-blocks: false # true = custom marker blocks; EVERY player then needs the client mod (restart required)
+  selection-tool: both       # axe | markers | both – select with the axe, the marker blocks or either
 
-defaults:                    # standaardwaarden voor een nieuwe poort
+defaults:                    # default values for a new gate
   block: minecraft:dirt
   indestructible: true
   fireproof: true
   animation-enabled: true
   direction: vertical        # vertical | horizontal
-  animation-ticks: 20        # totale duur van de animatie (20 = 1 seconde)
+  animation-ticks: 20        # total duration of the animation (20 = 1 second)
 
 animation:
-  enabled: true              # false = geen enkele poort animeert, niemand kan het aanzetten
+  enabled: true              # false = no gate animates and nobody can turn it on
   allow-player-toggle: true
 
 redstone:
   check-interval-ticks: 4
   allow-inverted: true
-  entity-in-gate: suffocate  # suffocate | push | wait (spelers/mobs in de opening bij sluiten)
+  entity-in-gate: suffocate  # suffocate | push | wait (players/mobs in the opening when closing)
 
 protection:
   allow-op-break: false
 
 repair:
-  command-enabled: true      # false = /gp repair uit, poorten alleen met de hand herstellen
-  max-distance: 0            # max afstand speler–poort voor /gp repair (0 = onbeperkt)
+  command-enabled: true      # false = /gp repair disabled, repair gates by hand only
+  max-distance: 0            # max distance player–gate for /gp repair (0 = unlimited)
 
 materials:
   require-blocks: true
@@ -336,33 +346,33 @@ materials:
   chest-threshold: 60
 ```
 
-**Toegestane blokken.** Blokken die niet stabiel kunnen blijven, worden automatisch geweigerd (met een waarschuwing in de serverlog), ook als ze in `allowed-blocks` staan: kisten en andere blokken met inhoud, vloeistoffen, fakkels/bloemen/knoppen, deuren en bedden, blokken die vanzelf veranderen (gras, bladeren, ijs, koper), TNT, redstone-onderdelen en de markerblokken. Zand en grind mogen wel; die worden vastgezet.
+**Allowed blocks.** Blocks that cannot stay stable are refused automatically (with a warning in the server log), even if they are listed in `allowed-blocks`: chests and other blocks with contents, fluids, torches/flowers/buttons, doors and beds, blocks that change by themselves (grass, leaves, ice, copper), TNT, redstone components and the marker blocks. Sand and gravel are allowed; they are held in place.
 
-## Opslag: SQLite of MySQL
+## Storage: SQLite or MySQL
 
-- **SQLite** (standaard): een bestand `config/gatesplus/gatesplus.db`, niets in te stellen.
-- **MySQL**: zet `storage.type: mysql`, vul de gegevens in en herstart de server. De tabellen worden automatisch aangemaakt.
+- **SQLite** (default): a file `config/gatesplus/gatesplus.db`, nothing to set up.
+- **MySQL**: set `storage.type: mysql`, fill in the details and restart the server. The tables are created automatically.
 
-De database heeft een schemaversie; bij een update van de mod wordt ze automatisch bijgewerkt (bij SQLite wordt eerst een back-up gemaakt).
+The database has a schema version and is upgraded automatically when the mod is updated (with SQLite a backup is made first).
 
-## Talen en meldingen aanpassen
+## Languages and custom messages
 
-Alle meldingen staan in `config/gatesplus/lang/nl.yml` en `en.yml`. Je mag de teksten aanpassen (`&a`, `&c`, ... zijn kleuren; `{0}`, `{1}` zijn waarden) en daarna `/gp reload` doen. Ontbrekende teksten vallen terug op de ingebouwde versie.
+All messages are in `config/gatesplus/lang/nl.yml` and `en.yml`. You can change the texts (`&a`, `&c`, ... are colours; `{0}`, `{1}` are values) and then run `/gp reload`. Missing texts fall back to the built-in version.
 
-## Veelgestelde vragen
+## Frequently asked questions
 
-**Ik krijg mijn blokken niet terug bij `/gp remove`.**
-Je bouwde de poort in creative. Met `creative-free: true` is dat gratis en dus krijg je ook niets terug. Zet `creative-free: false` als creative-spelers wel moeten betalen.
+**I don't get my blocks back with `/gp remove`.**
+You built the gate in creative. With `creative-free: true` that is free, so you get nothing back either. Set `creative-free: false` if creative players should pay.
 
-**`/gp list` is leeg, maar ik heb een poort gemaakt.**
-De poort hoort bij een andere speler (bijvoorbeeld een andere account). Admins zien alle poorten met `/gp list all`.
+**`/gp list` is empty, but I made a gate.**
+The gate belongs to another player (for example another account). Admins see all gates with `/gp list all`.
 
-**De poort gaat niet dicht.**
-Er ligt een item of staat een voertuig in de opening (of een speler/dier bij `entity-in-gate: wait`), de poort is kapot/onvolledig (naam is rood in `/gp list`), of de trigger krijgt nog stroom.
+**The gate does not close.**
+There is an item or a vehicle in the opening (or a player/animal with `entity-in-gate: wait`), the gate is broken/incomplete (red name in `/gp list`), or the trigger still has power.
 
-**Ik kan geen poort bouwen: "staat in de weg".**
-Poorten worden alleen in lucht gebouwd. Haal de rood gemarkeerde blokken weg of gebruik markerblokken voor hoeken in de lucht.
+**I can't build a gate: something is in the way.**
+Gates are only built in air. Remove the blocks marked in red, or use marker blocks for corners in mid-air.
 
-## Licentie
+## License
 
-Zie [LICENSE](LICENSE).
+GatesPlus is licensed under the **GNU Lesser General Public License v3.0** (LGPL-3.0-only). See [LICENSE](LICENSE) and [COPYING](COPYING) (the GPL-3.0, which the LGPL builds on).

@@ -1,6 +1,6 @@
 # GatesPlus – instructies voor Claude
 
-Fabric-mod voor **Minecraft 26.3** (Java 25, Fabric Loader 0.20.1, Loom 1.19). Spelers bouwen poorten van (bijna) elk blok die met redstone vloeiend open- en dichtgaan. `README.md` is de **gebruikershandleiding** (voor spelers/serverbeheerders); dit bestand is voor ontwikkelen.
+Fabric-mod voor **Minecraft 26.3** (Java 25, Fabric Loader 0.20.1, Loom 1.19). Spelers bouwen poorten van (bijna) elk blok die met redstone vloeiend open- en dichtgaan. `README.md` (Engels) en `README.nl.md` (Nederlands) zijn de **gebruikershandleiding** (voor spelers/serverbeheerders); dit bestand is voor ontwikkelen.
 
 Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) bij elke code-wijziging.
 
@@ -12,7 +12,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - **Geen EULA accepteren** in naam van de gebruiker en geen dedicated server starten die dat vereist. In-game testen doet de gebruiker met `./gradlew runClient`; zeg eerlijk wat niet in het spel getest is.
 - **Twijfel over gedrag:** vraag het (AskUserQuestion) in plaats van te gokken. Meerdere keren is gebleken dat een korte vraag een verkeerde aanpak voorkomt (bv. sluitanimatie-richting, dev-modus).
 - **Werkmap niet zomaar terugdraaien:** onverwachte wijzigingen eerst bekijken (`git diff`), niet overschrijven.
-- **Documentatie bijhouden:** verandert gedrag, een commando, permissie of config-optie, werk dan `README.md` mee bij. Nieuwe ontwerpbeslissingen van de gebruiker komen in de lijst hieronder.
+- **Documentatie bijhouden:** verandert gedrag, een commando, permissie of config-optie, werk dan `README.md` **en** `README.nl.md` mee bij. Nieuwe ontwerpbeslissingen van de gebruiker komen in de lijst hieronder.
 
 ## Bouwen en testen
 
@@ -98,5 +98,6 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - `/gp devstats` = dev-paneel + dev-modus (extra meldingen).
 
 **Overig**
+- Licentie: **LGPL-3.0-only** (`LICENSE` = LGPL, `COPYING` = GPL; gekozen door de gebruiker).
 - Config in YAML, opslag SQLite of MySQL met schemaversie. Standaardtaal van de meldingen is **Engels** (`language: en`); `nl` en `auto` instelbaar.
 - `runClient` gebruikt een vaste naam `Dev` en `-Xmx5G` (gekozen door de gebruiker, 15 GB RAM in de pc).
