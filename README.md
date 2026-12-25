@@ -228,7 +228,7 @@ Every gate has an **id** that is unique on the whole server (`#12`) and a **name
   - Closing (vertical): from top to bottom, slightly slower than opening; each row becomes a real block as soon as it is done.
   - Horizontal: opens from left to right (towards positive X or Z, so it looks mirrored from the other side of the gate).
   - `inverse-vertical` and `inverse-horizontal` do the same in the opposite direction: opening from top to bottom (each row retracts downwards) or from right to left. Closing is always the reverse of opening.
-  - Set the total duration with `animation-ticks` (20 ticks = 1 second). A server admin can turn animations off completely; nobody can then turn them on.
+  - A server admin sets the total duration for new gates with `animation.default-ticks` (20 ticks = 1 second). Animations can also be turned off completely; nobody can then turn them on.
 - **Trigger destroyed.** The gate opens. Put a block back and it works again immediately.
 - **Sand and gravel** simply stay in place when they are part of a gate.
 - **Changing gates** is always possible with `/gp edit`. Confirming only works in the same dimension and within `edit.max-distance` blocks (32 by default) of the gate and of its new place; admins (`gatesplus.admin.edit`) and `gatesplus.bypass.limits` can do so anywhere. A larger or smaller opening, another block or another trigger: the gate is rebuilt neatly and you pay/get back the difference.
@@ -347,12 +347,12 @@ defaults:                    # default values for a new gate
   block: minecraft:dirt
   indestructible: true
   fireproof: true
-  animation-enabled: true
-  animation-ticks: 20        # total duration of the animation (20 = 1 second)
 
 animation:
   enabled: true              # false = no gate animates and nobody can turn it on
   allow-player-toggle: true
+  default-enabled: true      # whether a new gate is animated
+  default-ticks: 20          # total duration of the animation (20 = 1 second)
   direction: vertical        # for new gates: vertical | horizontal | inverse-vertical | inverse-horizontal
 
 redstone:

@@ -47,7 +47,6 @@ allowed-blocks:
   - minecraft:oak_log
   - minecraft:bricks
   - minecraft:iron_block
-  - minecraft:iron_bars
   - minecraft:glass
   - minecraft:sand
   - minecraft:gravel
@@ -82,18 +81,21 @@ session:
   # (changing this needs a server restart)
   custom-marker-blocks: false
 
-# Default values for a new gate (stored with the gate itself)
+# Default values for a new gate (stored with the gate itself); for the animation: see below
 defaults:
   block: minecraft:dirt
   indestructible: true
   fireproof: true
-  animation-enabled: true
-  animation-ticks: 20
 
 animation:
   # false = off globally: no gate animates and nobody can turn it on
   enabled: true
+  # false = players can't change the animation of their gate (/gp set animation)
   allow-player-toggle: true
+  # whether a new gate is animated; per gate: /gp set animation
+  default-enabled: true
+  # total duration of the animation of a new gate (20 ticks = 1 second)
+  default-ticks: 20
   # Direction in which a new gate opens (closing is the reverse); per gate: /gp set direction
   #   vertical           = bottom to top
   #   horizontal         = left to right (towards positive X or Z)

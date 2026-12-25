@@ -53,11 +53,16 @@ public record GatesPlusConfig(
 		public boolean markers() { return this != AXE; }
 	}
 
-	public record Defaults(String block, boolean indestructible, boolean fireproof, boolean animationEnabled,
-			int animationTicks) {}
+	public record Defaults(String block, boolean indestructible, boolean fireproof) {}
 
-	/** @param direction default direction of a new gate */
-	public record Animation(boolean enabled, boolean allowPlayerToggle, GateDirection direction) {}
+	/**
+	 * @param enabled        false = no gate is animated at all
+	 * @param defaultEnabled whether a new gate is animated
+	 * @param defaultTicks   total duration for a new gate
+	 * @param direction      default direction of a new gate
+	 */
+	public record Animation(boolean enabled, boolean allowPlayerToggle, boolean defaultEnabled, int defaultTicks,
+			GateDirection direction) {}
 
 	/** What a closing gate does with players and mobs in its opening. */
 	public enum EntityInGate {

@@ -22,7 +22,9 @@ public final class ConfigUpdater {
 
 	/** Options that got another place: old path -> new path. */
 	private static final Map<List<String>, List<String>> MOVED = Map.of(
-			List.of("defaults", "direction"), List.of("animation", "direction"));
+			List.of("defaults", "direction"), List.of("animation", "direction"),
+			List.of("defaults", "animation-enabled"), List.of("animation", "default-enabled"),
+			List.of("defaults", "animation-ticks"), List.of("animation", "default-ticks"));
 
 	/** @param moved descriptions ("old -> new") of options that were moved with their value */
 	public record Result(String text, List<String> added, List<String> moved) {}

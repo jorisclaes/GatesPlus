@@ -106,21 +106,33 @@ class ConfigLoaderTest {
 		assertTrue(ConfigLoader.template("nl").contains("GatesPlus configuratie"));
 	}
 
+	@Test
+	void noBlockIsListedTwice() throws Exception {
+		GatesPlusConfig cfg = ConfigLoader.parse(new StringReader(ConfigLoader.template("en")), new ArrayList<>());
+		List<String> all = new ArrayList<>(cfg.allowedBlocks());
+		all.addAll(cfg.nonFullBlockWhitelist());
+		assertEquals(all.stream().distinct().toList(), all);
+	}
+
 	private static List<String> withoutComments(String s) {
 		return s.lines().filter(l -> !l.strip().startsWith("#")).toList();
 	}
 
 	@Test
-	void oldDirectionMovesToAnimationWithItsValue(@TempDir Path dir) throws Exception {
+	void oldAnimationOptionsMoveWithTheirValue(@TempDir Path dir) throws Exception {
 		Path file = dir.resolve("config.yml");
-		String old = ConfigLoader.template("en").replaceAll("(?m)^  direction: vertical\n", "")
-				.replace("  animation-ticks: 20", "  # my note\n  direction: horizontal\n  animation-ticks: 35");
+		String old = ConfigLoader.template("en").replaceAll("(?m)^  (direction|default-enabled|default-ticks): .*\n", "")
+				.replace("  fireproof: true", "  fireproof: true\n  animation-enabled: false\n"
+						+ "  # my note\n  direction: horizontal\n  animation-ticks: 35");
 		Files.writeString(file, old);
 		List<String> warnings = new ArrayList<>();
 		GatesPlusConfig cfg = ConfigLoader.load(dir, warnings);
 		assertEquals(GateDirection.HORIZONTAL, cfg.animation().direction());
-		assertEquals(35, cfg.defaults().animationTicks());
+		assertEquals(35, cfg.animation().defaultTicks());
+		assertFalse(cfg.animation().defaultEnabled());
+		assertTrue(cfg.animation().enabled());
 		String text = Files.readString(file);
+		assertEquals(options(ConfigLoader.template("en")), options(text)); // old names are gone
 		assertEquals(1, text.split("(?m)^  direction:", -1).length - 1, text);
 		assertTrue(text.indexOf("  direction: horizontal") > text.indexOf("\nanimation:"), text);
 		assertEquals(old, Files.readString(dir.resolve("config.yml.bak")));
@@ -132,7 +144,7 @@ class ConfigLoaderTest {
 
 	@Test
 	void compactLayoutStillReadsOldDirectionAndIsNotDamaged(@TempDir Path dir) throws Exception {
-		String user = "defaults: { direction: inverse-horizontal }\nanimation: { enabled: false }\n";
+		String user = "defaults: { direction: inverse-horizontal, animation-enabled: false, animation-ticks: 35 }\nanimation: { enabled: false }\n";
 		Files.writeString(dir.resolve("config.yml"), user);
 		GatesPlusConfig cfg = ConfigLoader.load(dir, new ArrayList<>());
 		assertEquals(GateDirection.INVERSE_HORIZONTAL, cfg.animation().direction());
@@ -143,6 +155,9 @@ class ConfigLoaderTest {
 		List<String> warnings = new ArrayList<>();
 		GatesPlusConfig after = ConfigLoader.load(dir, warnings);
 		assertFalse(after.animation().enabled());
+		assertEquals(cfg.animation(), after.animation());
+		assertFalse(after.animation().defaultEnabled());
+		assertEquals(35, after.animation().defaultTicks());
 		assertEquals(GateDirection.INVERSE_HORIZONTAL, after.animation().direction());
 		assertEquals(List.of(), warnings);
 	}

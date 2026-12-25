@@ -228,7 +228,7 @@ Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam
   - Sluiten (verticaal): van boven naar beneden, iets trager dan openen; elke rij wordt een echt blok zodra ze klaar is.
   - Horizontaal: opent van links naar rechts (richting positieve X of Z, dus van de andere kant van de poort gezien gespiegeld).
   - `inverse-vertical` en `inverse-horizontal` doen hetzelfde in de omgekeerde richting: openen van boven naar onder (elke rij trekt zich omlaag terug) of van rechts naar links. Sluiten is altijd het omgekeerde van openen.
-  - De totale duur stel je in met `animation-ticks` (20 ticks = 1 seconde). Een server-admin kan animaties volledig uitzetten; dan kan niemand ze aanzetten.
+  - Een server-admin stelt de totale duur voor nieuwe poorten in met `animation.default-ticks` (20 ticks = 1 seconde). Animaties kunnen ook volledig uit; dan kan niemand ze aanzetten.
 - **Trigger vernietigd.** De poort gaat open. Zet je er weer een blok neer, dan werkt ze meteen opnieuw.
 - **Zand en grind** blijven gewoon hangen als ze deel zijn van een poort.
 - **Poorten aanpassen** kan altijd met `/gp edit`. Bevestigen kan alleen in dezelfde dimensie en binnen `edit.max-distance` blokken (standaard 32) van de poort én van haar nieuwe plaats; admins (`gatesplus.admin.edit`) en `gatesplus.bypass.limits` kunnen dat overal. Een groter of kleiner gat, ander blok of andere trigger: de poort wordt netjes opnieuw gebouwd en je betaalt/krijgt het verschil.
@@ -347,12 +347,12 @@ defaults:                    # standaardwaarden voor een nieuwe poort
   block: minecraft:dirt
   indestructible: true
   fireproof: true
-  animation-enabled: true
-  animation-ticks: 20        # totale duur van de animatie (20 = 1 seconde)
 
 animation:
   enabled: true              # false = geen enkele poort animeert, niemand kan het aanzetten
   allow-player-toggle: true
+  default-enabled: true      # of een nieuwe poort animeert
+  default-ticks: 20          # totale duur van de animatie (20 = 1 seconde)
   direction: vertical        # voor nieuwe poorten: vertical | horizontal | inverse-vertical | inverse-horizontal
 
 redstone:

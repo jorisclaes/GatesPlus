@@ -177,11 +177,12 @@ public final class ConfigLoader {
 
 		Node d = n.child("defaults");
 		Defaults defaults = new Defaults(d.str("block", "minecraft:dirt"), d.bool("indestructible", true),
-				d.bool("fireproof", true), d.bool("animation-enabled", true),
-				d.integer("animation-ticks", 20, 1, 200));
+				d.bool("fireproof", true));
 
 		Node a = n.child("animation");
-		// older files have it under "defaults" (moved by ConfigUpdater when the file can be updated)
+		// older files have these under "defaults" (moved by ConfigUpdater when the file can be updated)
+		boolean animationDefault = a.bool("default-enabled", d.bool("animation-enabled", true));
+		int animationTicks = a.integer("default-ticks", d.integer("animation-ticks", 20, 1, 200), 1, 200);
 		String directionText = a.str("direction", d.str("direction", "vertical"));
 		GateDirection direction;
 		try {
@@ -211,7 +212,8 @@ public final class ConfigLoader {
 						n.child("session").bool("custom-marker-blocks", false),
 						n.child("session").enumValue("selection-tool", SelectionTool.class, SelectionTool.BOTH)),
 				defaults,
-				new Animation(a.bool("enabled", true), a.bool("allow-player-toggle", true), direction),
+				new Animation(a.bool("enabled", true), a.bool("allow-player-toggle", true), animationDefault,
+						animationTicks, direction),
 				new Redstone(r.integer("check-interval-ticks", 4, 1, 100), r.bool("allow-inverted", true),
 						r.enumValue("entity-in-gate", GatesPlusConfig.EntityInGate.class, GatesPlusConfig.EntityInGate.SUFFOCATE)),
 				new Protection(n.child("protection").bool("allow-op-break", false)),

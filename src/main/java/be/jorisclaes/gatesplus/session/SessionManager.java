@@ -105,13 +105,14 @@ public final class SessionManager {
 	public CreateSession startCreate(ServerPlayer player) {
 		end(player, false);
 		GatesPlusConfig.Defaults d = GatesPlus.get().config().defaults();
+		GatesPlusConfig.Animation a = GatesPlus.get().config().animation();
 		CreateSession s = new CreateSession(CreateSession.Type.CREATE, player.getUUID(), 0);
 		s.block = d.block();
 		s.indestructible = d.indestructible();
 		s.fireproof = d.fireproof();
-		s.animationEnabled = d.animationEnabled();
-		s.direction = GatesPlus.get().config().animation().direction();
-		s.animationTicks = d.animationTicks();
+		s.animationEnabled = a.defaultEnabled();
+		s.direction = a.direction();
+		s.animationTicks = a.defaultTicks();
 		s.redstoneInverted = false;
 		s.groupId = null;
 		sessions.put(player.getUUID(), s);
