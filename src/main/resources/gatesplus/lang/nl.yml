@@ -58,10 +58,13 @@ session:
   cancelled: "&7Sessie gestopt."
   timeout: "&7Je sessie is gestopt na {0} minuten zonder activiteit."
 
+client_mod:
+  tip: "&7Tip: met de optionele GatesPlus client-mod zie je mooiere markers en het info-venster als HUD (nu: nepblokken en de zijbalk)."
+  link: "&b&n[Download op CurseForge]"
+
 create:
   started: "&aSessie gestart! &7Linkerklik = hoek 1 (linksboven), hoek 2 (rechtsonder) en dan het trigger-blok, rechterklik = laatste punt weg."
   started_markers: "&aSessie gestart! &7Plaats de markerblokken: &61 &7= linksboven, &c2 &7= rechtsonder. Rechtsklik daarna met &b3 &7op het trigger-blok. Kapotslaan haalt die hoek weer weg."
-  no_client_mod: "&7Tip: met de GatesPlus client-mod zie je mooiere markers en het info-venster als HUD (nu: nepblokken en de zijbalk)."
   max_gates: "&cJe hebt al het maximum aantal poorten ({0})."
   existing_mode: "&aPoort van bestaande blokken: &f{0}&a. &7Kies de andere hoek ook op een blok; alles ertussen moet hetzelfde blok zijn. Toch een nieuwe poort in de lucht? Rechterklik en dan &fsneak + klik&7."
 

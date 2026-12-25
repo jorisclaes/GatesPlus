@@ -78,8 +78,15 @@ session:
   # false = markers zijn gewone vanilla blokken (gele/rode beton) met een zwevend "1"/"2";
   #         spelers zonder de GatesPlus client-mod kunnen dan ook meedoen
   # true  = eigen markerblokken met textuur; dan heeft ELKE speler de client-mod nodig
-  # (wijzigen vraagt een herstart van de server)
+  # (wijzigen vraagt een herstart van de server). Spelers zonder de mod kunnen dan niet joinen en zien
+  # de tip hieronder niet: laat hen weten waar ze hem downloaden, bv. in de MOTD of op Discord:
+  # https://www.curseforge.com/minecraft/mc-mods/gatesplus
   custom-marker-blocks: false
+
+client-mod:
+  # Wanneer spelers zonder de (optionele) client-mod een chattip met de downloadlink krijgen, hoogstens één keer per login:
+  # session = bij hun eerste /gp create of /gp edit, join = bij het inloggen, off = nooit
+  tip: session
 
 # Standaardwaarden voor een nieuwe poort (worden aan de poort zelf gekoppeld); voor de animatie: zie hieronder
 defaults:

@@ -211,6 +211,7 @@ public final class ConfigLoader {
 						n.child("session").bool("marker-sets-corner", true),
 						n.child("session").bool("custom-marker-blocks", false),
 						n.child("session").enumValue("selection-tool", SelectionTool.class, SelectionTool.BOTH)),
+				new ClientMod(tipMoment(n.child("client-mod"))),
 				defaults,
 				new Animation(a.bool("enabled", true), a.bool("allow-player-toggle", true), animationDefault,
 						animationTicks, direction),
@@ -225,6 +226,12 @@ public final class ConfigLoader {
 						n.child("existing-blocks").bool("allow-indestructible", false)),
 				new GatesPlusConfig.Remove(n.child("remove").integer("max-distance", 32, 0, 100_000)),
 				new GatesPlusConfig.Edit(n.child("edit").integer("max-distance", 32, 0, 100_000)));
+	}
+
+	/** YAML reads an unquoted off as false. */
+	private static TipMoment tipMoment(Node clientMod) {
+		if (Boolean.FALSE.equals(clientMod.map().get("tip"))) return TipMoment.OFF;
+		return clientMod.enumValue("tip", TipMoment.class, TipMoment.SESSION);
 	}
 
 	/** Small typed view over a YAML map that records warnings instead of throwing. */

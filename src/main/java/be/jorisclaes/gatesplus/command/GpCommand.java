@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import be.jorisclaes.gatesplus.GatesPlus;
 import be.jorisclaes.gatesplus.config.ConfigLoader;
+import be.jorisclaes.gatesplus.config.GatesPlusConfig;
 import be.jorisclaes.gatesplus.gate.BlockFilter;
 import be.jorisclaes.gatesplus.gate.Gate;
 import be.jorisclaes.gatesplus.gate.GateDirection;
@@ -36,8 +37,8 @@ import be.jorisclaes.gatesplus.gate.InfoPanel;
 import be.jorisclaes.gatesplus.gate.Materials;
 import be.jorisclaes.gatesplus.marker.MarkerBlocks;
 import be.jorisclaes.gatesplus.group.Group;
-import be.jorisclaes.gatesplus.network.Network;
 import be.jorisclaes.gatesplus.session.CreateSession;
+import be.jorisclaes.gatesplus.util.ClientModTip;
 import be.jorisclaes.gatesplus.util.Messages;
 import be.jorisclaes.gatesplus.util.Perms;
 
@@ -187,7 +188,7 @@ public final class GpCommand {
 		}
 		gates().sessions().startCreate(p);
 		Messages.send(p, GatesPlus.get().config().session().selectionTool().axe() ? "create.started" : "create.started_markers");
-		if (!Network.hasClientMod(p)) Messages.send(p, "create.no_client_mod");
+		ClientModTip.show(p, GatesPlusConfig.TipMoment.SESSION);
 		return 1;
 	}
 
@@ -234,6 +235,7 @@ public final class GpCommand {
 		}
 		gates().sessions().startEdit(p, g);
 		Messages.send(p, "edit.started", g.name(), g.id());
+		ClientModTip.show(p, GatesPlusConfig.TipMoment.SESSION);
 		return 1;
 	}
 

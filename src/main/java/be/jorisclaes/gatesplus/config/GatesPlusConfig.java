@@ -14,6 +14,7 @@ public record GatesPlusConfig(
 		List<String> allowedBlocks,
 		List<String> nonFullBlockWhitelist,
 		Session session,
+		ClientMod clientMod,
 		Defaults defaults,
 		Animation animation,
 		Redstone redstone,
@@ -52,6 +53,11 @@ public record GatesPlusConfig(
 		public boolean axe() { return this != MARKERS; }
 		public boolean markers() { return this != AXE; }
 	}
+
+	/** When players without the client mod get the tip with the download link. */
+	public enum TipMoment { SESSION, JOIN, OFF }
+
+	public record ClientMod(TipMoment tip) {}
 
 	public record Defaults(String block, boolean indestructible, boolean fireproof) {}
 

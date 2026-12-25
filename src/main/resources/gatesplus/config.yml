@@ -78,8 +78,15 @@ session:
   # false = markers are plain vanilla blocks (yellow/red concrete) with a floating "1"/"2";
   #         players without the GatesPlus client mod can then join in too
   # true  = custom textured marker blocks; EVERY player then needs the client mod
-  # (changing this needs a server restart)
+  # (changing this needs a server restart). Players without the mod can't join then and don't see
+  # the tip below: tell them where to download it, e.g. in the MOTD or on Discord:
+  # https://www.curseforge.com/minecraft/mc-mods/gatesplus
   custom-marker-blocks: false
+
+client-mod:
+  # When players without the (optional) client mod get a chat tip with the download link, at most once per login:
+  # session = at their first /gp create or /gp edit, join = when they join, off = never
+  tip: session
 
 # Default values for a new gate (stored with the gate itself); for the animation: see below
 defaults:

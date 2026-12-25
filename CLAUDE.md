@@ -87,6 +87,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - `/gp devstats` = dev-paneel + dev-modus (extra meldingen).
 
 **Overig**
+- Spelers zonder client-mod krijgen een chattip met klikbare CurseForge-link (`ClientModTip`), hoogstens één keer per login; config `client-mod.tip` = `session` (standaard: eerste `/gp create`/`edit`), `join` of `off`.
 - Licentie: **LGPL-3.0-only** (`LICENSE` = LGPL, `COPYING` = GPL; gekozen door de gebruiker).
 - Bibliotheek in `gradle.properties` bijgewerkt → ook `THIRD-PARTY-LICENSES.md` en `licenses/` nakijken (zitten in de jar).
 - `config.dist.yml` = altijd de standaardconfig van de geïnstalleerde versie (alleen ter info, nooit gelezen, automatisch overschreven bij start/herladen; taal volgt `language`).

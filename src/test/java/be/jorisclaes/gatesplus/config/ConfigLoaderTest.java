@@ -92,6 +92,23 @@ class ConfigLoaderTest {
 	}
 
 	@Test
+	void clientModTip() {
+		assertEquals(GatesPlusConfig.TipMoment.SESSION, tip("session"));
+		assertEquals(GatesPlusConfig.TipMoment.JOIN, tip("join"));
+		assertEquals(GatesPlusConfig.TipMoment.OFF, tip("off"), "unquoted off is a boolean in YAML");
+		assertEquals(GatesPlusConfig.TipMoment.OFF, tip("\"off\""));
+		assertEquals(GatesPlusConfig.TipMoment.SESSION,
+				ConfigLoader.parse(new StringReader(""), new ArrayList<>()).clientMod().tip());
+	}
+
+	private static GatesPlusConfig.TipMoment tip(String value) {
+		ArrayList<String> warnings = new ArrayList<>();
+		GatesPlusConfig cfg = ConfigLoader.parse(new StringReader("client-mod:\n  tip: " + value + "\n"), warnings);
+		assertTrue(warnings.isEmpty(), warnings.toString());
+		return cfg.clientMod().tip();
+	}
+
+	@Test
 	void customMarkerBlocksCanBeTurnedOn() {
 		GatesPlusConfig cfg = ConfigLoader.parse(new StringReader("""
 				session:

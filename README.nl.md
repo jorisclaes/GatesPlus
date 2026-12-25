@@ -52,7 +52,9 @@ Bouw poorten van (bijna) elk blok. Een poort gaat **vloeiend open en dicht met r
 > | Info-venster / dev-paneel | HUD-venster rechtsboven | scorebord-zijbalk rechts |
 > | Markerblokken | de eigen markerblokken met "1"/"2" op de textuur, ook in je inventory en hand (de server zelf houdt beton) | gele/rode beton met een zwevend "1"/"2" |
 >
-> Zet een serverbeheerder `session.custom-marker-blocks: true`, dan gebruikt GatesPlus eigen markerblokken met textuur; dan is de mod **wel verplicht bij elke speler** (anders kunnen ze niet joinen).
+> Zet een serverbeheerder `session.custom-marker-blocks: true`, dan gebruikt GatesPlus eigen markerblokken met textuur; dan is de mod **wel verplicht bij elke speler** (anders kunnen ze niet joinen). Die spelers zien de tip in het spel nooit; deel de downloadlink dus in je MOTD of op Discord.
+>
+> **Mod downloaden:** [GatesPlus op CurseForge](https://www.curseforge.com/minecraft/mc-mods/gatesplus). Spelers zonder de mod krijgen deze link als chattip bij hun eerste `/gp create` of `/gp edit` na het inloggen (config `client-mod.tip`).
 
 SQLite, MySQL, YAML en de LuckPerms-koppeling zitten al in de jar; je hoeft niets extra te installeren.
 
@@ -344,6 +346,9 @@ session:
   marker-sets-corner: true   # markerblok plaatsen zet meteen de hoek (false = klik erop met de bijl)
   custom-marker-blocks: false # true = eigen markerblokken; dan heeft ELKE speler de client-mod nodig (herstart nodig)
   selection-tool: both       # axe | markers | both – selecteren met de bijl, de markerblokken of allebei
+
+client-mod:
+  tip: session               # session | join | off – wanneer spelers zonder client-mod de downloadlink krijgen
 
 defaults:                    # standaardwaarden voor een nieuwe poort
   block: minecraft:dirt

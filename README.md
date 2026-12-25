@@ -52,7 +52,9 @@ Build gates out of (almost) any block. A gate **opens and closes smoothly with r
 > | Info window / dev panel | HUD window at the top right | scoreboard sidebar on the right |
 > | Marker blocks | GatesPlus' own marker blocks with "1"/"2" on the texture, also in your inventory and hand (the server itself keeps using concrete) | yellow/red concrete with a floating "1"/"2" |
 >
-> If a server admin sets `session.custom-marker-blocks: true`, GatesPlus uses its own textured marker blocks; the mod is then **required for every player** (they cannot join without it).
+> If a server admin sets `session.custom-marker-blocks: true`, GatesPlus uses its own textured marker blocks; the mod is then **required for every player** (they cannot join without it). Such players never see the in-game tip, so share the download link in your MOTD or on Discord.
+>
+> **Download the mod:** [GatesPlus on CurseForge](https://www.curseforge.com/minecraft/mc-mods/gatesplus). Players without the mod get this link as a chat tip at their first `/gp create` or `/gp edit` after logging in (config `client-mod.tip`).
 
 SQLite, MySQL, YAML and the LuckPerms integration are included in the jar; there is nothing extra to install.
 
@@ -344,6 +346,9 @@ session:
   marker-sets-corner: true   # placing a marker block sets the corner immediately (false = click it with the axe)
   custom-marker-blocks: false # true = custom marker blocks; EVERY player then needs the client mod (restart required)
   selection-tool: both       # axe | markers | both – select with the axe, the marker blocks or either
+
+client-mod:
+  tip: session               # session | join | off – when players without the client mod get the download link
 
 defaults:                    # default values for a new gate
   block: minecraft:dirt

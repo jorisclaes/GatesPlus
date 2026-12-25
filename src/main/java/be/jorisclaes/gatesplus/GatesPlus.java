@@ -97,11 +97,14 @@ public class GatesPlus implements ModInitializer {
 			int waiting = gates.returnChests().pendingCount(handler.player.getUUID());
 			if (waiting > 0) be.jorisclaes.gatesplus.util.Messages.send(handler.player, "claim.reminder", waiting,
 					gates.returnChests().pendingDimensions(handler.player.getUUID()));
+			be.jorisclaes.gatesplus.util.ClientModTip.show(handler.player,
+					be.jorisclaes.gatesplus.config.GatesPlusConfig.TipMoment.JOIN);
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> {
 			gates.sessions().onDisconnect(handler.player);
 			devStats.remove(handler.player.getUUID());
 			be.jorisclaes.gatesplus.util.Panels.forget(handler.player.getUUID());
+			be.jorisclaes.gatesplus.util.ClientModTip.forget(handler.player.getUUID());
 		});
 	}
 
