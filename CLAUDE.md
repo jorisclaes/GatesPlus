@@ -29,25 +29,6 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - Testlogs komen in `logs/` (genegeerd door git). Dev-data: `run/config/gatesplus/` (database read-only bekijken mag, met `sqlite3 'file:...?mode=ro'` via Python).
 - Minecraft 26.x is **niet geobfusceerd**: API opzoeken met `javap` op de jars in `~/.gradle/caches/fabric-loom/26.3/` – zie het script in de skill. Namen wijken af van oudere versies (bv. `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, `GuiGraphicsExtractor`, gizmos voor wereld-overlays, `ContainerInput` i.p.v. `ClickType`).
 
-## Architectuur (`src/main/java/be/jorisclaes/gatesplus/`)
-
-| Pakket | Rol |
-|---|---|
-| `GatesPlus` | Entrypoint: config, opslag, events, ticks, commando's. |
-| `config/` | `config.yml` (SnakeYAML) → immutable `GatesPlusConfig`; standaardbestand in `resources/gatesplus/config.yml`. |
-| `storage/` | `SqlGateStorage` (SQLite/MySQL via HikariCP), `SchemaMigrator` (genummerde migraties, tabelprefix `gp_`), `AsyncStorage` (alle DB-werk op één achtergrondthread). |
-| `gate/` | `Gate` (pure data), `GateManager` (in-memory index: id, scope+naam, chunk-index, actieve set), `GateService` (alle wereldacties), `BlockFilter`, `Materials`, `ReturnChestTracker`, `InfoPanel`, `GateGeometry`. |
-| `group/` | Groepen + rechtenregels (`canEdit`, `canRemove`). |
-| `session/` | `CreateSession` (selectie + eigenschappen + undo-stack), `SessionManager` (klikken, markers, info-venster, timeout). |
-| `animation/` | `GateAnimator`: BlockDisplay-entities, rij per rij. |
-| `redstone/` | `GateTicker`: controleert trigger-blokken van actieve poorten. |
-| `protection/` + `mixin/` | Onbreekbaar/vuurvast/vallende blokken/explosies/pistons; vergrendelde bijl en markers. |
-| `marker/` | Eigen blokken `marker_top_left` / `marker_bottom_right`. |
-| `network/` | Payloads naar de client (selectie, panelen). |
-| `command/` | `/gp` en `/gp group`. |
-| `util/` | `Messages` (nl/en), `Perms` (permissie-nodes), `DevStats`. |
-| client (`src/client/...`) | `SelectionRenderer` (gizmos), `GatePanelsHud` (panelen rechtsboven). |
-
 ## Ontwerpbeslissingen van de gebruiker (niet zonder overleg wijzigen)
 
 **Aanmaken en selecteren**
