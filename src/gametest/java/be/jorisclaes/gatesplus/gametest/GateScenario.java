@@ -125,7 +125,8 @@ final class GateScenario {
 		select(p, c1, c2, trigger);
 		for (String s : settings) p.command("gp set " + s);
 		p.command("gp confirm " + gateName);
-		Gate g = gate(p, gateName);
+		Gate g = gates().manager().ownedBy(p.getUUID()).stream() // personal or of a group
+				.filter(x -> x.name().equals(gateName)).findFirst().orElse(null);
 		if (g == null) throw helper.assertionException("gate not built; messages: " + p.messages());
 		p.forget();
 		return g;

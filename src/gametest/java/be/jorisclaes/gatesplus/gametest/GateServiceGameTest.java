@@ -338,30 +338,36 @@ public class GateServiceGameTest {
 		});
 	}
 
-	@GameTest(maxTicks = 40)
+	@GameTest(maxTicks = 200)
 	public void groupHearsOnceThatTheGateBrokeAndAPlacedBlockCountsAtOnce(GameTestHelper helper) {
 		GateScenario t = new GateScenario(helper);
 		TestPlayer p = t.survival(), member = t.survival(), stranger = t.survival();
 		String group = "brk" + t.name();
-		p.command("gp group create " + group);
-		p.command("gp group add " + group + " " + member.getGameProfile().name());
-		Gate g = t.buildPlain(p, "indestructible off", "group " + group);
 		BlockPos hole = new BlockPos(3, 3, 3), hole2 = new BlockPos(2, 4, 3);
-		stranger.gameMode.destroyBlock(t.abs(hole));
-		t.got(p, "gate.broken", g.name(), 8, 9);
-		t.got(member, "gate.broken", g.name(), 8, 9);
-		t.check(!stranger.gotAny("gate.broken"), "only the owner and the group are told");
-		p.forget();
-		stranger.gameMode.destroyBlock(t.abs(hole2));
-		t.check(!p.gotAny("gate.broken"), "told once per broken gate");
+		Gate[] gate = new Gate[1];
+		p.command("gp group create " + group);
+		helper.startSequence().thenWaitUntil(() -> t.check(saved(group), "group saved")).thenExecute(() ->
+				p.command("gp group add " + group + " " + member.getGameProfile().name())
+		).thenWaitUntil(() ->
+				t.check(gates().groups().byName(group).contains(member.getUUID()), "member of the group")
+		).thenExecute(() -> {
+			Gate g = gate[0] = t.buildPlain(p, "indestructible off", "group " + group);
+			member.forget();
+			stranger.gameMode.destroyBlock(t.abs(hole));
+			t.got(p, "gate.broken", g.name(), 8, 9);
+			t.got(member, "gate.broken", g.name(), 8, 9);
+			t.check(!stranger.gotAny("gate.broken"), "only the owner and the group are told");
+			p.forget();
+			stranger.gameMode.destroyBlock(t.abs(hole2));
+			t.check(!p.gotAny("gate.broken"), "told once per broken gate");
 
-		p.give(Items.DIRT, 2);
-		p.hold(s -> s.is(Items.DIRT));
-		p.rightClick(t.abs(hole.below()), Direction.UP);
-		p.rightClick(t.abs(hole2.below()), Direction.UP);
-		helper.startSequence().thenExecuteAfter(3, () -> { // the periodic check takes up to 100 ticks
-			t.state(g, GateStatus.OK, false, 9);
-			t.got(member, "repair.done", g.name(), 9, 9);
+			p.give(Items.DIRT, 2);
+			p.hold(s -> s.is(Items.DIRT));
+			p.rightClick(t.abs(hole.below()), Direction.UP);
+			p.rightClick(t.abs(hole2.below()), Direction.UP);
+		}).thenExecuteAfter(3, () -> { // the periodic check takes up to 100 ticks
+			t.state(gate[0], GateStatus.OK, false, 9);
+			t.got(member, "repair.done", gate[0].name(), 9, 9);
 			t.succeed();
 		});
 	}

@@ -17,13 +17,16 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,6 +39,7 @@ import be.jorisclaes.gatesplus.marker.MarkerBlocks;
 import be.jorisclaes.gatesplus.marker.MarkerLabels;
 import be.jorisclaes.gatesplus.session.CreateSession;
 import be.jorisclaes.gatesplus.session.CreateSession.Point;
+import be.jorisclaes.gatesplus.util.ClientModTip;
 import be.jorisclaes.gatesplus.wand.Wand;
 
 /** Selecting with the axe and the markers, and everything a session must clean up again. */
@@ -456,6 +460,62 @@ public class SessionManagerGameTest {
 			}
 			t.succeed();
 		});
+	}
+
+	// ------------------------------------------------------------------ tip about the client mod
+
+	private static long tips(TestPlayer p) {
+		return p.packets(ClientboundSystemChatPacket.class).stream().flatMap(m -> m.content().getSiblings().stream())
+				.filter(c -> c.getStyle().getClickEvent() instanceof ClickEvent.OpenUrl url
+						&& url.uri().equals(ClientModTip.DOWNLOAD)).count();
+	}
+
+	@GameTest
+	public void downloadTipOncePerLogin(GameTestHelper helper) {
+		GateScenario t = new GateScenario(helper);
+		TestPlayer p = t.survival();
+		t.equal(0L, tips(p), "tips when joining");
+		p.command("gp create");
+		t.equal(1L, tips(p), "tips at the first session");
+		p.command("gp cancel");
+		p.command("gp create");
+		t.equal(1L, tips(p), "tips after a second session");
+		p.leave();
+		TestPlayer again = TestPlayer.join(t.level, t.abs(new BlockPos(1, 2, 6)), GameType.SURVIVAL, p.getGameProfile());
+		again.command("gp create");
+		long tips = tips(again);
+		sessions().end(again, false);
+		again.leave();
+		t.equal(1L, tips, "tips after logging in again");
+		t.succeed();
+	}
+
+	@GameTest
+	public void downloadTipFollowsConfig(GameTestHelper helper) {
+		GateScenario t = new GateScenario(helper);
+		withConfig("client-mod:\n  tip: join", () -> {
+			TestPlayer p = t.survival();
+			t.equal(1L, tips(p), "tips when joining");
+			p.command("gp create");
+			t.equal(1L, tips(p), "tips after joining and a session");
+		});
+		withConfig("client-mod:\n  tip: off", () -> {
+			TestPlayer p = t.survival();
+			p.command("gp create");
+			t.equal(0L, tips(p), "tips when turned off");
+		});
+		t.succeed();
+	}
+
+	@GameTest
+	public void downloadTipWhenEditing(GameTestHelper helper) {
+		GateScenario t = new GateScenario(helper);
+		TestPlayer p = t.survival();
+		Gate g = t.buildPlain(p);
+		ClientModTip.forget(p.getUUID()); // as if the player logged in again
+		p.command("gp edit " + g.name());
+		t.equal(1L, tips(p), "tips at /gp edit");
+		t.succeed();
 	}
 
 	private static Block blockAt(Map<BlockPos, BlockState> seen, BlockPos pos) {
