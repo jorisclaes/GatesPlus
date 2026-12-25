@@ -3,7 +3,18 @@
 	"package": "be.jorisclaes.gatesplus.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"AbstractContainerMenuMixin",
+		"BlockDisplayAccessor",
+		"BlockItemMixin",
+		"DisplayAccessor",
+		"EntityMixin",
+		"FallingBlockMixin",
+		"FireBlockMixin",
+		"PistonBaseBlockMixin",
+		"ServerExplosionMixin",
+		"ServerPlayerGameModeMixin",
+		"ServerPlayerMixin",
+		"TextDisplayAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

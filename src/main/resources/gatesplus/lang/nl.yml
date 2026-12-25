@@ -1,0 +1,314 @@
+# GatesPlus – Nederlandse meldingen. {0}, {1}, ... zijn waarden; &-codes zijn kleuren.
+help: |-
+  &6&lGatesPlus &7– poorten van (bijna) elk blok
+  &e/gp create &7– start een nieuwe poort (je krijgt de selectiebijl)
+  &e/gp get markerblock &7– markerblokken voor linksboven (1), rechtsonder (2) en trigger (3)
+  &e/gp set block <blok> &7– kies het blok (&e/gp list blocks&7)
+  &e/gp set trigger &7– kies het trigger-blok (hoeft niet: na beide hoeken kan je er meteen op klikken)
+  &e/gp set direction <vertical | horizontal | inverse-vertical | inverse-horizontal> &7– richting van de animatie
+  &e/gp set animation <enabled | disabled> &7– animatie aan/uit
+  &e/gp set redstone <normal | inverted> &7– omgekeerde redstone
+  &e/gp set indestructible <on | off> &7– onbreekbaar of breekbaar
+  &e/gp set fireproof <on | off> &7– vuurvast of brandbaar
+  &e/gp set group <groep | none> &7– poort delen met een groep
+  &e/gp confirm <naam> &7– bouw de poort
+  &e/gp cancel &7– stop de sessie
+  &e/gp edit <id | naam> &7– pas een poort aan
+  &e/gp list &7– jouw poorten  &e/gp list all &7– alle poorten (admin)  &e/gp info [id | naam] &7– details (zonder naam: je sessie)
+  &e/gp repair [id | naam] &7– herstel met blokken uit je inventory (zonder naam: de poort die je bewerkt)
+  &e/gp remove [id | naam] &7– verwijder een poort (zonder naam: de poort die je bewerkt)
+  &e/gp remove <id | naam> <speler> &7– (admin) geef de blokken aan die speler
+  &e/gp claim &7– bewaarde blokken ophalen (als er geen plaats was voor kisten)
+  &e/gp group create | delete | add | remove | list | members | gates | info &7– groepen
+no_permission: "&cDaar heb je geen rechten voor."
+
+wand:
+  name: "GatesPlus selectiebijl"
+  inventory_full: "&cJe inventory is vol, maak plaats en gebruik /gp create opnieuw."
+  no_session: "&cGeen actieve sessie. Gebruik /gp create of /gp edit."
+  other_dimension: "&cDeze sessie hoort bij een andere dimensie."
+  corner1: "&6Hoek 1 &7gezet op &f{0} {1} {2}{3}"
+  corner2: "&cHoek 2 &7gezet op &f{0} {1} {2}{3}"
+  corner1_box: "&6Hoek 1 &7gezet op &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blokken"
+  corner2_box: "&cHoek 2 &7gezet op &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blokken"
+  on_marker: " &a(markerblok)"
+  on_existing: " &a(bestaand blok)"
+  hint_trigger_click: "&7Linkerklik nu op het &btrigger-blok&7 (3). Hoek 2 fout? Rechterklik = laatste punt weg."
+  hint_trigger_marker: "&7Kies nu het &btrigger-blok&7: rechtsklik erop met marker &b3&7, of linkerklik met de bijl."
+  trigger_set: "&bTrigger-blok &7gezet op &f{0} {1} {2}"
+  trigger_replaced: "&bTrigger-blok &7verplaatst naar &f{0} {1} {2}"
+  nothing_to_undo: "&7Niets meer om ongedaan te maken."
+  undo:
+    trigger: "&7Trigger-blok verwijderd."
+    corner2: "&7Hoek 2 verwijderd."
+    corner1: "&7Hoek 1 verwijderd."
+
+get:
+  marker:
+    item1: "Marker linksboven (1)"
+    item2: "Marker rechtsonder (2)"
+    item3: "Marker trigger (3)"
+    no_session: "&cMarkerblokken krijg je alleen tijdens een sessie: start eerst /gp create of /gp edit <poort>."
+    done: "&aJe kreeg 3 markerblokken: &6linksboven (1)&a, &crechtsonder (2) &aen &btrigger (3)&a. &7Plaats 1 en 2: elk blok zet meteen zijn eigen hoek. Rechtsklik daarna met 3 op het trigger-blok. Opnieuw plaatsen verplaatst de marker; ze verdwijnen als de poort gebouwd wordt."
+    done_click: "&aJe kreeg 3 markerblokken: &6linksboven (1)&a, &crechtsonder (2) &aen &btrigger (3)&a. &7Plaats 1 en 2 en klik erop met de bijl om de hoek te zetten. Rechtsklik daarna met 3 op het trigger-blok. Ze verdwijnen als de poort gebouwd wordt."
+    disabled: "&cMarkerblokken staan uit op deze server: selecteer met de bijl."
+
+session:
+  none: "&cJe hebt geen actieve sessie. Start met /gp create of /gp edit."
+  cancelled: "&7Sessie gestopt."
+  timeout: "&7Je sessie is gestopt na {0} minuten zonder activiteit."
+
+client_mod:
+  tip: "&7Tip: met de optionele GatesPlus client-mod zie je mooiere markers en het info-venster als HUD (nu: nepblokken en de zijbalk)."
+  link: "&b&n[Download op CurseForge]"
+
+create:
+  started: "&aSessie gestart! &7Linkerklik = hoek 1 (linksboven), hoek 2 (rechtsonder) en dan het trigger-blok, rechterklik = laatste punt weg."
+  started_markers: "&aSessie gestart! &7Plaats de markerblokken: &61 &7= linksboven, &c2 &7= rechtsonder. Rechtsklik daarna met &b3 &7op het trigger-blok. Kapotslaan haalt die hoek weer weg."
+  max_gates: "&cJe hebt al het maximum aantal poorten ({0})."
+  existing_mode: "&aPoort van bestaande blokken: &f{0}&a. &7Kies de andere hoek ook op een blok; alles ertussen moet hetzelfde blok zijn. Toch een nieuwe poort in de lucht? Rechterklik en dan &fsneak + klik&7."
+
+edit:
+  started: "&aJe bewerkt poort &f{0} &7(#{1})&a. Pas aan en bevestig met /gp confirm [nieuwe naam]."
+  in_use: "&cPoort {0} wordt al bewerkt door iemand anders."
+  gone: "&cDeze poort bestaat niet meer."
+  box_fixed: "&cDe hoeken van een poort van bestaande blokken liggen vast. Andere maat: verwijder de poort (de blokken blijven staan) en maak ze opnieuw."
+  too_far: "&cJe bent te ver van poort {0}: kom binnen {1} blokken om de wijziging te bevestigen."
+  too_far_new: "&cDe nieuwe plaats van poort {0} is te ver: blijf binnen {1} blokken van de oude én de nieuwe plaats."
+  other_dimension: "&cPoort {0} staat in een andere dimensie ({1}): ga erheen om de wijziging te bevestigen."
+
+set:
+  block:
+    done: "&aBlok ingesteld op &f{0}"
+    not_allowed: "&c{0} is niet toegestaan. Zie /gp list blocks."
+    existing: "&cDeze poort neemt het materiaal van de blokken die er staan. Daarna kan je het wijzigen met /gp edit."
+  animation:
+    "on": "&aAnimatie aan."
+    "off": "&7Animatie uit."
+    global_off: "&cAnimaties zijn door de server uitgeschakeld."
+    not_allowed: "&cJe mag de animatie niet aanpassen."
+  direction:
+    vertical: "&aRichting: van onder naar boven."
+    horizontal: "&aRichting: van links naar rechts."
+    inverse-vertical: "&aRichting: van boven naar onder."
+    inverse-horizontal: "&aRichting: van rechts naar links."
+  trigger:
+    need_corners: "&cZet eerst beide hoeken."
+    mode: "&bTrigger-modus: &7linkerklik op het blok dat de poort moet bedienen (max {0} blokken van de poort)."
+    look_at: "&cKijk naar het blok dat de poort moet bedienen en typ dan /gp set trigger."
+  redstone:
+    normal: "&aRedstone: stroom = open."
+    inverted: "&aRedstone omgekeerd: geen stroom = open."
+    not_allowed: "&cOmgekeerde redstone is niet toegestaan."
+  indestructible:
+    "on": "&aDe poort wordt onbreekbaar. &7Bevestig met /gp confirm."
+    "off": "&eDe poort wordt breekbaar. &7Bevestig met /gp confirm."
+    existing: "&cPoorten van bestaande blokken kunnen op deze server niet onbreekbaar zijn."
+  fireproof:
+    "on": "&aDe poort wordt vuurvast. &7Bevestig met /gp confirm."
+    "off": "&eDe poort wordt brandbaar. &7Bevestig met /gp confirm."
+  group:
+    done: "&aPoort hoort nu bij groep &d{0}&a."
+    none: "&aPoort is nu persoonlijk."
+    not_member: "&cJe bent geen lid van die groep."
+
+confirm:
+  need_name: "&cGeef een naam: /gp confirm <naam>"
+  bad_name: "&cOngeldige naam '{0}': gebruik 1-32 letters, cijfers, _ of - (niet enkel cijfers)."
+  no_box: "&cZet eerst beide hoeken met de bijl."
+  no_trigger: "&cKies eerst een trigger-blok: linkerklik erop met de bijl of rechtsklik met marker 3."
+  wrong_dimension: "&cJe moet in dezelfde dimensie staan als je selectie."
+  too_big_dims: "&cTe groot: {0} breed, {1} hoog, {2} diep (max {3}/{4}/{5})."
+  too_big: "&cTe groot: {0} blokken (max {1})."
+  name_taken: "&cDe naam {0} is al in gebruik."
+  not_loaded: "&cNiet het hele gebied is geladen; kom dichterbij."
+  overlap: "&cDe poort overlapt met poort {0}."
+  overlap_trigger: "&cDe poort overlapt met het trigger-blok van poort {0}."
+  not_air: "&cEen poort kan alleen in lucht gebouwd worden: {0} blok(ken) staan in de weg (rood gemarkeerd)."
+  not_same: "&cAlle blokken moeten hetzelfde zijn (ook dezelfde richting, geen gaten): {0} plaats(en) kloppen niet (rood gemarkeerd)."
+  protected: "&cJe mag het blok op {0} {1} {2} niet breken, dus je kan er geen poort van maken of het vervangen."
+  created: "&aPoort &f{0} &7(#{1}) &agebouwd!"
+  updated: "&aPoort &f{0} &7(#{1}) &abijgewerkt."
+
+trigger:
+  inside_gate: "&cHet trigger-blok mag niet in de poort liggen."
+  inside_other: "&cHet trigger-blok ligt in een andere poort."
+  not_air: "&cDaar staat geen echt blok; kies een blok als trigger."
+  too_far: "&cTe ver: het trigger-blok mag max {0} blokken van de poort liggen."
+  is_air: "&cHet trigger-blok bestaat niet meer; kies een nieuw met /gp set trigger."
+  taken: "&cDat blok is al de trigger van poort {0}."
+
+gate:
+  not_found: "&cGeen poort gevonden voor '{0}'."
+  ambiguous: "&eMeerdere poorten heten '{0}': {1}. Gebruik het id of groep:naam."
+  incomplete: "&ePoort {0}: {1} / {2} blokken. &7Ze werkt pas als ze af is: /gp repair {0}"
+  broken: "&cPoort {0} is kapot en werkt niet meer: {1} / {2} blokken – /gp repair {0}"
+  incomplete_manual: "&ePoort {0}: {1} / {2} blokken. &7Ze werkt pas als ze af is: vul de gaten met de hand."
+  broken_manual: "&cPoort {0} is kapot en werkt niet meer: {1} / {2} blokken – vul de gaten met de hand."
+  no_trigger: "&cHet trigger-blok van poort {0} is vernietigd; de poort staat open. Zet er een blok terug of kies een nieuw met /gp edit {0}."
+  blocked: "&ePoort {0} kon niet volledig sluiten: er staat een blok in de opening."
+  trigger_restored: "&aHet trigger-blok van poort {0} staat er weer; de poort werkt opnieuw."
+  wants_to_close: "&ePoort {0} wil sluiten – ga uit de opening!"
+
+protect:
+  indestructible: "&cPoort {0} is onbreekbaar."
+
+list:
+  empty: "&7Je hebt (nog) geen poorten. Start met /gp create."
+  header: "&6Poorten ({0}) &7– eigen: {1}/{2}"
+  header_all: "&6Alle poorten op de server ({0})"
+  owner: "&8   eigenaar: {0}"
+  others_exist: "&7Er bestaan wel {0} poort(en) van andere spelers; als admin zie je ze met &e/gp list all&7."
+  line: "&7#{0} {1} &7[{2}] &7@ {3} &7{4} &7– {5}, {6}"
+  personal: "persoonlijk"
+  blocks: "&6Toegestane blokken ({0}): &f{1}"
+
+info:
+  header: "&6Poort {0}"
+  need_gate: "&cGeef een poort op (/gp info <id | naam>) of start eerst /gp create of /gp edit <poort>."
+
+rm:
+  done: "&aPoort {0} (#{1}) verwijderd."
+  done_existing: "&aPoort {0} (#{1}) verwijderd. &7De blokken blijven staan."
+  blocked: "&cEr staat iets in de opening van poort {0}, waardoor niet alle blokken terug kunnen. Maak de opening vrij en probeer opnieuw."
+  too_far: "&cJe bent te ver van poort {0}: kom binnen {1} blokken om ze te verwijderen."
+  other_dimension: "&cPoort {0} staat in een andere dimensie ({1}): ga erheen om ze te verwijderen."
+  player_not_found: "&c{0} is niet online. Kies een online speler of de eigenaar van de poort."
+  given: "&a{0} blokken gegeven aan {1}."
+  given_kept: "&a{0} blokken worden bewaard voor {1} (offline): op te halen met /gp claim."
+  nothing_given: "&7Er waren geen blokken om terug te geven aan {0}."
+  received: "&aEen admin verwijderde poort {1}: jij krijgt {0} blokken."
+  not_owner: "&cAlleen de eigenaar (of een admin) mag poort {0} verwijderen."
+  need_gate: "&cGeef een poort op (/gp remove <id | naam>) of start eerst /gp edit <poort>."
+  new_gate: "&7Deze poort bestaat nog niet; stop de sessie met /gp cancel."
+
+repair:
+  not_needed: "&7Poort {0} is niet kapot."
+  need_gate: "&cGeef een poort op (/gp repair <id | naam>) of start eerst /gp edit <poort>."
+  new_gate: "&7Een nieuwe poort hoeft niet hersteld te worden: bij /gp confirm worden de blokken uit je inventory gehaald."
+  need_trigger: "&ePoort {0} heeft alle blokken, maar mist een trigger-blok: /gp edit {0}"
+  no_blocks: "&cJe hebt geen {3} bij je. Poort {0}: {1} / {2} blokken."
+  partial: "&ePoort {0}: {1} / {2} blokken. Er ontbreken er nog."
+  obstructed: "&cIn poort {0} staat iets in een gat; haal het weg om verder te herstellen."
+  done: "&aPoort {0} hersteld: {1} / {2} blokken."
+  command_disabled: "&c/gp repair staat uit op deze server: vul de gaten van de poort met de hand met het juiste blok."
+  too_far: "&cJe staat te ver van poort {0}: kom binnen {1} blokken om ze te herstellen."
+  other_dimension: "&cPoort {0} staat in een andere dimensie ({1}): ga erheen om ze te herstellen."
+
+chest:
+  placed: "&eJe blokken liggen in een kist op &f{0} {1} {2}&e. De kist verdwijnt als ze leeg is."
+  pending: "&eGeen plaats voor meer kisten: &f{0} &eblokken worden voor je bewaard. Ga naar een open plek en typ &f/gp claim&e."
+
+claim:
+  none: "&7Er wachten geen blokken op je."
+  done: "&aAl je {0} bewaarde blokken staan nu in kisten."
+  partial: "&e{0} blokken staan in kisten; er was geen plaats voor de overige &f{1}&e. Typ opnieuw &f/gp claim &eop een open plek."
+  no_room: "&cHier is geen plaats voor een kist. Er wachten nog &f{0} &cblokken: ga naar een open plek en typ /gp claim."
+  other_dimension: "&eEr wachten nog &f{0} &eblokken in: &f{1}&e. Typ &f/gp claim &ein die dimensie."
+  reminder: "&eEr wachten nog &f{0} &eblokken op jou in &f{1}&e: typ daar &f/gp claim &eop een open plek."
+
+storage:
+  error: "&cOpslaan mislukt, zie de serverlog."
+  busy: "&eEven geduld, de groep wordt nog opgeslagen."
+
+reload:
+  done: "&aGatesPlus herladen ({0} toegestane blokken)."
+
+config:
+  exported: "&aconfig.yml opnieuw geschreven met uitleg in '{0}'. Je waarden zijn behouden; het vorige bestand is config.yml.bak."
+  dropped: "&eOnbekende opties weggelaten (staan nog in config.yml.bak): &f{0}"
+  export_failed: "&cconfig.yml niet geschreven: {0}"
+
+group:
+  bad_name: "&cOngeldige groepsnaam '{0}'."
+  exists: "&cDe groep {0} bestaat al."
+  max: "&cJe mag maximaal {0} groepen hebben."
+  created: "&aGroep &d{0} &aaangemaakt. Voeg leden toe met /gp group add {0} <speler>."
+  deleted: "&aGroep {0} verwijderd; de poorten zijn weer persoonlijk van hun eigenaar."
+  not_found: "&cGroep '{0}' niet gevonden."
+  not_owner: "&cAlleen de eigenaar van groep {0} kan dat."
+  already_member: "&e{0} is al lid van {1}."
+  player_not_online: "&c{0} is niet online; je kunt alleen online spelers toevoegen."
+  full: "&cDe groep is vol (max {0} leden)."
+  added: "&a{0} is toegevoegd aan {1}."
+  you_were_added: "&aJe bent toegevoegd aan groep &d{0} &adoor {1}."
+  not_member: "&c{0} is geen lid van {1}."
+  removed: "&a{0} is verwijderd uit {1}."
+  list_empty: "&7Je zit in geen enkele groep."
+  list_header: "&6Jouw groepen ({0})"
+  list_line: "&d{0} &7– eigenaar {1}, {2} leden, {3} poorten"
+  members_header: "&6Leden van {0} ({1})"
+  member_owner: "&f{0} &6(eigenaar) &7{1}"
+  member_line: "&f{0} &7{1}"
+  online: "&aonline"
+  offline: "&8offline"
+  gates_header: "&6Poorten van {0} ({1})"
+  gates_empty: "&7Deze groep heeft nog geen poorten."
+  info_header: "&6Groep &d{0} &7– eigenaar {1}"
+
+panel:
+  title_create: "Nieuwe poort"
+  title_edit: "Poort bewerken"
+  trigger_mode: "[trigger kiezen]"
+  new_gate: "&enieuw"
+  not_set: "&cniet gezet"
+  in_inventory: "(je hebt er {0})"
+  paid: "({0} betaald)"
+  existing_blocks: "(bestaande blokken)"
+  "yes": "ja"
+  "no": "nee"
+  "on": "aan"
+  "off": "uit"
+  open: "open"
+  closed: "dicht"
+  indestructible: "onbreekbaar"
+  fireproof: "vuurvast"
+  animation_global_off: "uit (globaal)"
+  redstone_normal: "normaal"
+  redstone_inverted: "omgekeerd"
+  personal: "Persoonlijk ({0})"
+  owner: "eigenaar: {0}"
+  direction:
+    vertical: "verticaal"
+    horizontal: "horizontaal"
+    inverse-vertical: "omgekeerd verticaal"
+    inverse-horizontal: "omgekeerd horizontaal"
+  status:
+    ok: "OK"
+    incomplete: "ONVOLLEDIG – /gp repair"
+    broken: "KAPOT – /gp repair"
+    incomplete_manual: "ONVOLLEDIG – vul met de hand"
+    broken_manual: "KAPOT – vul met de hand"
+    no_trigger: "TRIGGER ONTBREEKT – zet hem terug"
+  label:
+    gate: "Poort"
+    block: "Blok"
+    trigger: "Triggerblok"
+    corners: "Hoek 1 / 2"
+    size: "Grootte"
+    blocks: "Blokken"
+    status: "Status"
+    protection: "Bescherming"
+    animation: "Animatie"
+    redstone: "Redstone"
+    group: "Groep"
+
+dev:
+  title: "&6GatesPlus devstats"
+  panel_on: "&aDev-paneel aan (nogmaals /gp devstats om uit te zetten)."
+  panel_off: "&7Dev-paneel uit."
+  gates: "Poorten"
+  loaded: "geladen"
+  active: "actief"
+  state: "Staat"
+  not_ok: "niet OK"
+  ticker: "Ticker"
+  checks: "Controles"
+  animations: "Animaties"
+  sessions: "Sessies"
+  groups: "groepen"
+  chests: "kisten"
+  storage: "Opslag"
+  queue: "Wachtrij"
+  last_error: "Laatste fout"
+  index: "Chunk-index"
