@@ -311,9 +311,16 @@ Alles staat in `config/gatesplus/config.yml`. Na een wijziging: `/gp config relo
 
 **Na een update van GatesPlus** worden nieuwe opties automatisch aan je bestaande `config.yml` toegevoegd, met hun standaardwaarde en uitleg. Je eigen waarden en commentaar blijven staan; de vorige versie wordt bewaard als `config.yml.bak`. In de serverlog staat welke opties erbij kwamen.
 
-**Referentiebestand.** `config.dist.yml` bevat altijd de volledige standaardconfig van de geïnstalleerde versie, zodat je kunt vergelijken of een standaardwaarde opzoeken. GatesPlus leest het niet en schrijft het opnieuw bij de start en bij herladen; pas alleen `config.yml` aan. De uitleg volgt de optie `language`.
+**Referentiebestand.** `config.dist.yml` bevat altijd de volledige standaardconfig van de geïnstalleerde versie, zodat je kunt vergelijken of een standaardwaarde opzoeken. GatesPlus leest het niet en schrijft het opnieuw bij de start en bij herladen; pas alleen `config.yml` aan. Het is altijd in het Engels.
 
-**Uitleg in een andere taal.** Een nieuwe `config.yml` is in het Engels. `/gp config export nl` (of `en`) schrijft het bestand opnieuw met de uitleg in die taal; zonder taal telt de optie `language`. Al je waarden blijven behouden, maar commentaar dat je zelf toevoegde en onbekende opties niet: het vorige bestand wordt bewaard als `config.yml.bak`. Het commando verandert de taal van de meldingen niet; daarvoor dient `language`.
+**Uitleg in het Nederlands.** GatesPlus schrijft zijn configbestanden altijd in het Engels, ook de opties die na een update bijkomen. Alleen een export vertaalt de uitleg:
+
+1. Zet `language: nl` in `config.yml` en typ `/gp config reload`.
+2. Typ `/gp config export`: `config.yml` wordt opnieuw geschreven met Nederlandse uitleg.
+
+Je kunt de taal ook zelf opgeven, wat `language` ook is: `/gp config export nl` (of `en` om terug te gaan naar het Engels). Doe na een update opnieuw een export om de uitleg van nieuwe opties te vertalen.
+
+Al je waarden blijven behouden, maar commentaar dat je zelf toevoegde en onbekende opties niet: het vorige bestand wordt bewaard als `config.yml.bak`. De export verandert de taal van de meldingen niet; daarvoor dient `language`. Namen en waarden van opties worden nooit vertaald.
 
 ```yaml
 language: en                 # en (standaard) | nl | auto (volgt de taal van elke speler)

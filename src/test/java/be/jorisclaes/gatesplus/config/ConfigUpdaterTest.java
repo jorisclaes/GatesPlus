@@ -86,11 +86,24 @@ class ConfigUpdaterTest {
 		assertEquals(8, ConfigLoader.load(dir, new ArrayList<>()).redstone().checkIntervalTicks());
 		assertEquals(en, Files.readString(dist));
 
-		// follows the language option
+		// English, whatever the language option is
 		Path file = dir.resolve("config.yml");
 		Files.writeString(file, Files.readString(file).replace("language: en", "language: nl"));
 		ConfigLoader.load(dir, new ArrayList<>());
-		assertTrue(Files.readString(dist).endsWith(ConfigLoader.template("nl")));
+		assertEquals(en, Files.readString(dist));
+	}
+
+	@Test
+	void onlyAnExportTranslatesTheExplanations(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("config.yml");
+		Files.writeString(file, "language: nl\n");
+		ConfigLoader.load(dir, new ArrayList<>());
+		String text = Files.readString(file);
+		assertTrue(text.contains("# a session stops automatically"), text);
+		assertFalse(text.contains("# sessie stopt automatisch"), text);
+
+		assertEquals("nl", ConfigLoader.export(dir, null, "en").language());
+		assertTrue(Files.readString(file).contains("# sessie stopt automatisch"));
 	}
 
 	@Test

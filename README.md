@@ -311,9 +311,16 @@ Everything is in `config/gatesplus/config.yml`. After a change: `/gp config relo
 
 **After updating GatesPlus**, new options are added to your existing `config.yml` automatically, with their default value and explanation. Your own values and comments are kept; the previous version is saved as `config.yml.bak`. The server log lists the options that were added.
 
-**Reference file.** `config.dist.yml` always holds the complete default config of the installed version, so you can compare or look up a default value. GatesPlus does not read it and writes it again at startup and on reload; make changes only in `config.yml`. Its explanations follow the `language` option.
+**Reference file.** `config.dist.yml` always holds the complete default config of the installed version, so you can compare or look up a default value. GatesPlus does not read it and writes it again at startup and on reload; make changes only in `config.yml`. It is always in English.
 
-**Explanations in another language.** A new `config.yml` is in English. `/gp config export nl` (or `en`) writes the file again with the explanations in that language; without a language it uses the `language` option. All your values are kept, but comments you added yourself and unknown options are not: the previous file is saved as `config.yml.bak`. The command does not change the language of the messages; set `language` for that.
+**Explanations in Dutch.** GatesPlus always writes its config files in English, also the options it adds after an update. Only an export translates the explanations:
+
+1. Set `language: nl` in `config.yml` and run `/gp config reload`.
+2. Run `/gp config export`: `config.yml` is written again with Dutch explanations.
+
+You can also name the language yourself, whatever `language` is: `/gp config export nl` (or `en` to go back to English). After an update, run the export again to translate the explanations of new options.
+
+All your values are kept, but comments you added yourself and unknown options are not: the previous file is saved as `config.yml.bak`. The export does not change the language of the messages; `language` does that. Option names and values are never translated.
 
 ```yaml
 language: en                 # en (default) | nl | auto (follows each player's language)

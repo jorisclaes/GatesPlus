@@ -24,22 +24,16 @@ import be.jorisclaes.gatesplus.gate.GateDirection;
  */
 public final class ConfigLoader {
 	public static final String DEFAULT_RESOURCE = "/gatesplus/config.yml";
-	/** Same options and values, comments in Dutch. */
+	/** Same options and values, comments in Dutch; only used by {@link #export}. */
 	public static final String DUTCH_RESOURCE = "/gatesplus/config_nl.yml";
 
 	/** Default config of the installed version, see {@link #writeDist}. */
 	public static final String DIST_FILE = "config.dist.yml";
-	private static final String DIST_HEADER_EN = """
+	private static final String DIST_HEADER = """
 			# REFERENCE ONLY: the default config.yml of the installed GatesPlus version.
 			# This file is not read and is overwritten automatically; make your changes in config.yml.
 
 			""";
-	private static final String DIST_HEADER_NL = """
-			# ALLEEN TER INFO: de standaard-config.yml van de geïnstalleerde GatesPlus-versie.
-			# Dit bestand wordt niet gelezen en automatisch overschreven; pas config.yml aan.
-
-			""";
-
 	private ConfigLoader() {}
 
 	public static GatesPlusConfig load(Path configDir, List<String> warnings) throws IOException {
@@ -57,13 +51,11 @@ public final class ConfigLoader {
 
 	/**
 	 * Keeps config.dist.yml next to config.yml: the default config of the installed version, for
-	 * reference only. Never read; written again whenever it differs (update, edited, other language).
+	 * reference only and always in English. Never read; written again whenever it differs (update, edited).
 	 */
 	private static void writeDist(Path file, List<String> warnings) {
 		try {
-			Map<?, ?> tree = tree(Files.readString(file, StandardCharsets.UTF_8));
-			String lang = tree == null ? "en" : languageOf(tree, "en");
-			String text = (lang.equals("nl") ? DIST_HEADER_NL : DIST_HEADER_EN) + template(lang);
+			String text = DIST_HEADER + template("en");
 			Path dist = file.resolveSibling(DIST_FILE);
 			// compare bytes: an edited file may not even be valid UTF-8
 			byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
@@ -75,14 +67,14 @@ public final class ConfigLoader {
 	}
 
 	/**
-	 * A config.yml from an older version lacks newer options: add them (with their comments) so
+	 * A config.yml from an older version lacks newer options: add them (with their English comments) so
 	 * server owners can see and change them. A backup of the old file is kept as config.yml.bak.
 	 */
 	static void addMissingOptions(Path file, List<String> warnings) throws IOException {
 		String user = Files.readString(file, StandardCharsets.UTF_8);
 		Map<?, ?> tree = tree(user);
 		if (tree == null) return; // broken YAML: parse() reports it, don't touch the file
-		ConfigUpdater.Result r = ConfigUpdater.update(user, template(languageOf(tree, "en")), tree);
+		ConfigUpdater.Result r = ConfigUpdater.update(user, template("en"), tree);
 		if (r.added().isEmpty() && r.moved().isEmpty()) return;
 		if (tree(r.text()) == null) {
 			warnings.add("config.yml has a layout that can't be updated automatically; missing options use their default value");
