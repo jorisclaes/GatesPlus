@@ -76,6 +76,7 @@ jobs:
     if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: release
@@ -84,13 +85,4 @@ jobs:
           TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
           VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          if [ -z "$TOKEN" ] || [ -z "$PROJECT" ]; then
-            echo "::error::Set the secret CURSEFORGE_TOKEN and the variable CURSEFORGE_PROJECT_ID, then re-run this job"
-            exit 1
-          fi
-          curl --silent --show-error --fail-with-body \
-            -H "X-Api-Token: $TOKEN" \
-            -F "metadata=<curseforge.json" \
-            -F "file=@gatesplus-$VERSION.jar" \
-            "https://minecraft.curseforge.com/api/projects/$PROJECT/upload-file"
+        run: .github/scripts/curseforge-upload.sh "gatesplus-$VERSION.jar" curseforge.json

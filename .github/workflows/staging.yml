@@ -1,36 +1,77 @@
-# Every push to staging becomes a GitHub pre-release, e.g. 1.0.0-beta+staging.3. Not on CurseForge.
+# Every push to staging becomes a test build, e.g. 1.0.0-beta+staging.3: a GitHub pre-release and an
+# alpha file on CurseForge.
 name: Staging pre-release
 on:
   push:
     branches: [staging]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: staging
 jobs:
-  prerelease:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+      - id: version
+        name: Version and release notes
+        run: |
+          build="staging.$GITHUB_RUN_NUMBER"
+          mkdir -p dist
+          python3 .github/scripts/release.py notes "$build" > dist/notes.md
+          python3 .github/scripts/release.py curseforge "$build" > dist/curseforge.json
+          version="$(python3 .github/scripts/release.py version "$build")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - name: Release notes
-        run: |
-          {
-            echo "> **Test build** of the next release. For testing only: make a backup of your world first."
-            echo
-            python3 .github/scripts/release.py notes
-          } > notes.md
       - name: Build, unit tests and server game tests
         run: ./gradlew build "-Pbuild_metadata=staging.$GITHUB_RUN_NUMBER"
-      - name: Publish the pre-release
+      - name: Collect the release files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: cp "build/libs/gatesplus-$VERSION.jar" dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  # Separate jobs: when one site fails, "Re-run failed jobs" doesn't publish twice on the other.
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish the pre-release on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          version="$(python3 .github/scripts/release.py version)+staging.$GITHUB_RUN_NUMBER"
-          gh release create "$version" "build/libs/gatesplus-$version.jar" --target "$GITHUB_SHA" \
-            --title "GatesPlus $version" --notes-file notes.md --prerelease
+          gh release create "$VERSION" "gatesplus-$VERSION.jar" --target "$GITHUB_SHA" \
+            --title "GatesPlus $VERSION" --notes-file notes.md --prerelease
+
+  curseforge:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish on CurseForge as alpha
+        env:
+          TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: .github/scripts/curseforge-upload.sh "gatesplus-$VERSION.jar" curseforge.json

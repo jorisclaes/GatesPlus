@@ -35,6 +35,8 @@ Build gates out of (almost) any block. A gate **opens and closes smoothly with r
 
 ## Installation
 
+**One jar for everything:** singleplayer, server and (optional) client.
+
 You need Minecraft **26.3**, Java **25**, Fabric Loader **0.20.1** or newer and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Put both jars in the `mods` folder. The settings appear in `config/gatesplus/config.yml` after the first start.
 
 ## More

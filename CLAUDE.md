@@ -32,9 +32,9 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 ## Releasen (werkwijze van de gebruiker)
 
 - `wip` → pull request + review → `staging` → `main`. Gewone merges, geen squash; fixes op `staging` ook terug mergen naar `wip`.
-- Push naar `staging` = GitHub-prerelease `<versie>+staging.<nr>` (`staging.yml`), niet op CurseForge. Push naar `main` = de echte release: tag `<versie>`, GitHub-release en CurseForge-bestand (`release.yml`); bestaat de tag al, dan wordt er niets gepubliceerd. `build.yml` bouwt en test elke andere branch bij een push (en pull requests van forks). De client-test draait alleen lokaal.
+- Push naar `staging` = testbuild `<versie>+staging.<nr>` (`staging.yml`): GitHub-prerelease én CurseForge-bestand van het type **Alpha** (gevraagd door de gebruiker). Push naar `main` = de echte release: tag `<versie>`, GitHub-release en CurseForge-bestand (`release.yml`); bestaat de tag al, dan wordt er niets gepubliceerd. `build.yml` bouwt en test elke andere branch bij een push (en pull requests van forks). De client-test draait alleen lokaal.
 - Voor een release: `version` in `gradle.properties` en een sectie `## <versie>` in `CHANGELOG.md` (Engels, voor spelers; dit is de releasetekst). Lokaal nakijken: `python3 .github/scripts/release.py notes`.
-- CurseForge: secret `CURSEFORGE_TOKEN` en variabele `CURSEFORGE_PROJECT_ID` in GitHub. Een versie met `-beta` of `-alpha` krijgt vanzelf dat type. De projectbeschrijving staat in `docs/curseforge.md` en wordt met de hand op CurseForge geplakt; bij gewijzigd gedrag mee bijwerken.
+- CurseForge: secret `CURSEFORGE_TOKEN` en variabele `CURSEFORGE_PROJECT_ID` in GitHub. Op `main` krijgt een versie met `-beta` of `-alpha` vanzelf dat type. Eén jar voor alles (singleplayer, server, client), geen aparte jars. De projectbeschrijving staat in `docs/curseforge.md` en wordt met de hand op CurseForge geplakt; bij gewijzigd gedrag mee bijwerken.
 
 ## Ontwerpbeslissingen van de gebruiker (niet zonder overleg wijzigen)
 
