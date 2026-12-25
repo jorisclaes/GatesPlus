@@ -15,6 +15,7 @@ import org.joml.Vector3f;
 import com.mojang.math.Transformation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
@@ -30,23 +31,30 @@ import be.jorisclaes.gatesplus.mixin.BlockDisplayAccessor;
 import be.jorisclaes.gatesplus.mixin.DisplayAccessor;
 
 /**
- * Smooth gate animation with vanilla block-display entities, strictly row by row.
+ * Smooth gate animation with vanilla block-display entities, row by row: the edge of the gate moves
+ * at a constant speed and a row only starts to move when the previous one is out of the way.
  *
- * The server starts each row on its own tick (the client interpolates the movement of that row),
- * and a row only starts when the previous one is done:
- * - opening: real blocks become air, then row after row shrinks away
- *   (vertical: bottom row first, retracting upwards; horizontal: left column first, retracting right);
- * - closing: the reverse order (vertical: top row first, growing down), a bit slower;
- *   each row becomes real blocks as soon as it is done.
- * The inverse directions mirror this (vertical: opens top row first, retracting downwards).
- * In both directions a row only starts when the previous row has finished.
+ * The client gets the whole movement at once and plays it on its own clock, so late packets or slow
+ * server ticks can't cause pauses between rows. Every row is one interpolation:
+ * - opening: the real blocks become air; row i waits i row times (interpolation delay) and then
+ *   shrinks to the far side of the whole gate (vertical: the top). All rows that have started share
+ *   the same moving edge, and a row that is done stays hidden behind the next ones;
+ * - closing: the exact reverse. All rows start together at the far side; the last-to-open row is in
+ *   its place first, the others slide on behind it. A bit slower than opening; each row becomes real
+ *   blocks as soon as it is done.
+ * So the server only cleans up (or places blocks) behind the moving edge, and its timing is never
+ * visible. The inverse directions mirror this (vertical: opens top row first, retracting downwards).
  */
 public final class GateAnimator {
 	public static final String DISPLAY_TAG = "gatesplus_anim";
 	/**
+	 * Ticks between spawning the displays and starting the movement. When both arrive within one
+	 * client tick, the client skips the movement and shows the end state, so leave some room.
+	 */
+	private static final int LEAD_TICKS = 3;
+	/**
 	 * Extra ticks a finished row keeps its display before it is swapped for the real block (closing)
-	 * or removed (opening). The client starts interpolating when the update arrives, a little after
-	 * the server sent it, so swapping exactly on time cuts off the end of the movement.
+	 * or removed (opening): the client runs a little behind the server.
 	 */
 	private static final int SETTLE_TICKS = 2;
 	/**
@@ -55,6 +63,13 @@ public final class GateAnimator {
 	 * leaves a short hole (flicker).
 	 */
 	private static final int OVERLAP_TICKS = 3;
+	/**
+	 * How much thinner (per side) a row gets towards the far side, so rows that are behind each other
+	 * don't z-fight. Only across the gate, otherwise there would be gaps between neighbouring blocks.
+	 */
+	private static final float INSET = 0.01f;
+	/** The flat end state lies just inside the block next to the gate instead of on its surface. */
+	private static final float SINK = 0.002f;
 
 	/** Places the real blocks of one finished closing row. */
 	public interface RowPlacer {
@@ -62,40 +77,42 @@ public final class GateAnimator {
 	}
 
 	private static final class Row {
+		/** Row index in opening order, see {@link GateGeometry#row}. */
+		final int index;
 		final List<Display.BlockDisplay> displays = new ArrayList<>();
 		final List<BlockPos> positions = new ArrayList<>();
+
+		Row(int index) {
+			this.index = index;
+		}
 	}
 
 	private static final class Animation {
 		final Gate gate;
 		final ServerLevel level;
 		final boolean opening;
-		final BlockState state;
+		final Map<BlockPos, BlockState> states;
 		/** Rows in animation order. */
 		final List<Row> rows = new ArrayList<>();
-		final long firstRowTick;
-		/** Ticks one row takes to move. */
+		/** Tick on which the movement starts. */
+		final long startTick;
+		/** Ticks the moving edge needs for one row. */
 		final int rowDuration;
-		/** Ticks between the starts of two rows (smaller than the duration = rows overlap). */
-		final int rowInterval;
-		/** Closing only: rows get their displays just before their turn (see {@link #tick}). */
-		int nextToSpawn;
-		int nextToStart;
+		boolean started;
 		int nextToFinish;
 
-		Animation(Gate gate, ServerLevel level, boolean opening, BlockState state, long firstRowTick, int rowDuration,
-				int rowInterval) {
+		Animation(Gate gate, ServerLevel level, boolean opening, Map<BlockPos, BlockState> states, long startTick, int rowDuration) {
 			this.gate = gate;
 			this.level = level;
 			this.opening = opening;
-			this.state = state;
-			this.firstRowTick = firstRowTick;
+			this.states = states;
+			this.startTick = startTick;
 			this.rowDuration = rowDuration;
-			this.rowInterval = rowInterval;
 		}
 
-		long rowStart(int i) {
-			return firstRowTick + (long) i * rowInterval;
+		/** Tick on which the moving edge has passed the i-th row (in animation order). */
+		long rowEnd(int i) {
+			return startTick + (long) (i + 1) * rowDuration;
 		}
 	}
 
@@ -130,7 +147,7 @@ public final class GateAnimator {
 		return n + lingering.size();
 	}
 
-	/** Ticks each row takes: the gate's animation time spread over its rows (min. 2). */
+	/** Ticks the edge needs per row: the gate's animation time spread over its rows (min. 2). */
 	public static int rowTicks(Gate gate) {
 		int rows = GateGeometry.rowCount(gate);
 		return Math.max(2, Math.round((float) Math.max(2, gate.animationTicks()) / rows));
@@ -143,57 +160,39 @@ public final class GateAnimator {
 
 	/**
 	 * Starts an animation. The caller has already removed the real blocks when opening.
-	 * @param state the gate block state to show
+	 * @param states the block state to show at each position; positions that are not in it get no
+	 *               display (kept empty because of a block in the opening)
 	 */
-	public void start(ServerLevel level, Gate gate, BlockState state, boolean opening, long now) {
-		start(level, gate, state, opening, now, Set.of());
-	}
-
-	/** @param skip positions that get no display (closing: held back by a block in the opening) */
-	public void start(ServerLevel level, Gate gate, BlockState state, boolean opening, long now, Set<BlockPos> skip) {
+	public void start(ServerLevel level, Gate gate, Map<BlockPos, BlockState> states, boolean opening, long now) {
 		cancel(gate);
 		int rowCount = GateGeometry.rowCount(gate);
-		// first row starts one tick after spawning, so clients have the start state first
-		// Both ways the next row only starts once the previous row has finished its movement;
-		// closing rows move a bit slower than opening rows.
 		int duration = opening ? rowTicks(gate) : closingRowDuration(gate);
-		Animation anim = new Animation(gate, level, opening, state, now + 1, duration, duration);
-		for (int i = 0; i < rowCount; i++) anim.rows.add(new Row());
+		Animation anim = new Animation(gate, level, opening, states, now + LEAD_TICKS, duration);
+		for (int i = 0; i < rowCount; i++) anim.rows.add(new Row(opening ? i : rowCount - 1 - i));
 		for (BlockPos pos : GateGeometry.positions(gate)) {
-			if (skip.contains(pos)) continue;
+			if (!states.containsKey(pos)) continue;
 			int row = GateGeometry.row(gate, pos);
 			// opening: first row first; closing: last row first (vertical: top row first, going down; see GateGeometry.row)
 			anim.rows.get(opening ? row : rowCount - 1 - row).positions.add(pos);
 		}
-
-		if (opening) {
-			// the real blocks are already gone: every row needs its (full-size) display right away
-			for (Row r : anim.rows) spawnRow(anim, r, full());
-			anim.nextToSpawn = rowCount;
-		} else {
-			// A collapsed display is still visible as a flat plane, so closing rows only appear when
-			// it is their turn: the first one now, the others one tick before they start.
-			spawnRow(anim, anim.rows.get(0), collapsed(gate));
-			anim.nextToSpawn = 1;
-		}
+		int gateLight = brightestSide(level, GateGeometry.positions(gate));
+		for (Row r : anim.rows) spawnRow(anim, r, opening ? full() : collapsed(gate, r.index), gateLight);
 		running.put(gate.id(), anim);
 	}
 
-	private void spawnRow(Animation a, Row row, Transformation startState) {
+	private void spawnRow(Animation a, Row row, Transformation startState, int gateLight) {
 		for (BlockPos pos : row.positions) {
 			Display.BlockDisplay display = EntityTypes.BLOCK_DISPLAY.create(a.level, EntitySpawnReason.TRIGGERED);
 			if (display == null) continue;
 			display.setPos(pos.getX(), pos.getY(), pos.getZ());
 			display.addTag(DISPLAY_TAG);
-			((BlockDisplayAccessor) display).gatesplus$setBlockState(a.state);
+			((BlockDisplayAccessor) display).gatesplus$setBlockState(a.states.get(pos));
 			((DisplayAccessor) display).gatesplus$setViewRange(1.5f);
 			((DisplayAccessor) display).gatesplus$setTransformation(startState);
-			if (!a.opening) {
-				// Closing: the position is still air now. Fix the light at that value, otherwise the
-				// display turns dark as soon as the real (solid) block is placed around it.
-				((DisplayAccessor) display).gatesplus$setBrightnessOverride(new Brightness(
-						a.level.getBrightness(LightLayer.BLOCK, pos), a.level.getBrightness(LightLayer.SKY, pos)));
-			}
+			// Fix the light at what a real block here gets on its sides, otherwise the display changes
+			// brightness when the real blocks around it come and go.
+			int light = brightestSide(a.level, List.of(pos));
+			((DisplayAccessor) display).gatesplus$setBrightnessOverride(Brightness.unpack(light == 0 ? gateLight : light));
 			ownDisplays.add(display.getUUID());
 			a.level.addFreshEntity(display);
 			row.displays.add(display);
@@ -210,15 +209,11 @@ public final class GateAnimator {
 		Iterator<Animation> it = running.values().iterator();
 		while (it.hasNext()) {
 			Animation a = it.next();
-			while (a.nextToSpawn < a.rows.size() && now >= a.rowStart(a.nextToSpawn) - 1) {
-				spawnRow(a, a.rows.get(a.nextToSpawn), collapsed(a.gate));
-				a.nextToSpawn++;
+			if (!a.started && now >= a.startTick) {
+				a.started = true;
+				startRows(a);
 			}
-			while (a.nextToStart < a.nextToSpawn && now >= a.rowStart(a.nextToStart)) {
-				startRow(a, a.rows.get(a.nextToStart));
-				a.nextToStart++;
-			}
-			while (a.nextToFinish < a.nextToStart && now >= a.rowStart(a.nextToFinish) + a.rowDuration + SETTLE_TICKS) {
+			while (a.nextToFinish < a.rows.size() && now >= a.rowEnd(a.nextToFinish) + SETTLE_TICKS) {
 				finishRow(a, a.rows.get(a.nextToFinish));
 				a.nextToFinish++;
 			}
@@ -226,14 +221,37 @@ public final class GateAnimator {
 		}
 	}
 
-	private static void startRow(Animation a, Row row) {
-		Transformation target = a.opening ? collapsed(a.gate) : covering();
-		for (Display.BlockDisplay display : row.displays) {
-			DisplayAccessor d = (DisplayAccessor) display;
-			d.gatesplus$setInterpolationDelay(0);
-			d.gatesplus$setInterpolationDuration(a.rowDuration);
-			d.gatesplus$setTransformation(target);
+	/** Sends every row its complete movement; all in one tick, so the rows stay in step on the client. */
+	private static void startRows(Animation a) {
+		int rowCount = a.rows.size();
+		for (int i = 0; i < rowCount; i++) {
+			Row row = a.rows.get(i);
+			// opening: wait for the rows before it, then move along to the far side of the gate;
+			// closing: move from the far side to its own place
+			int delay = a.opening ? i * a.rowDuration : 0;
+			int duration = (a.opening ? rowCount - i : i + 1) * a.rowDuration;
+			Transformation target = a.opening ? collapsed(a.gate, row.index) : covering();
+			for (Display.BlockDisplay display : row.displays) {
+				DisplayAccessor d = (DisplayAccessor) display;
+				d.gatesplus$setInterpolationDelay(delay);
+				d.gatesplus$setInterpolationDuration(duration);
+				d.gatesplus$setTransformation(target);
+			}
 		}
+	}
+
+	/** Highest block and sky light next to the given positions. */
+	private static int brightestSide(ServerLevel level, List<BlockPos> positions) {
+		int block = 0;
+		int sky = 0;
+		for (BlockPos pos : positions) {
+			for (Direction side : Direction.values()) {
+				BlockPos p = pos.relative(side);
+				block = Math.max(block, level.getBrightness(LightLayer.BLOCK, p));
+				sky = Math.max(sky, level.getBrightness(LightLayer.SKY, p));
+			}
+		}
+		return new Brightness(block, sky).pack();
 	}
 
 	private void finishRow(Animation a, Row row) {
@@ -284,14 +302,27 @@ public final class GateAnimator {
 				new Vector3f(1.002f, 1.002f, 1.002f), new Quaternionf());
 	}
 
-	/** A block squashed to zero thickness against its far side (top or "right"; inverse: bottom or "left"). */
-	private static Transformation collapsed(Gate gate) {
-		float side = gate.direction().inverse() ? 0 : 1;
-		if (gate.direction().vertical()) {
-			return new Transformation(new Vector3f(0, side, 0), new Quaternionf(), new Vector3f(1, 0, 1), new Quaternionf());
+	/**
+	 * A block of the given row squashed flat against the far side of the whole gate (where the gate
+	 * retracts to: top or "right"; inverse: bottom or "left").
+	 */
+	static Transformation collapsed(Gate gate, int row) {
+		int rowsToSide = GateGeometry.rowCount(gate) - row; // this row included
+		float side = gate.direction().inverse() ? 1 - rowsToSide - SINK : rowsToSide + SINK;
+		int axis = gate.direction().vertical() ? 1 : GateGeometry.alongX(gate) ? 0 : 2;
+		int[] size = {gate.sizeX(), gate.sizeY(), gate.sizeZ()};
+		int a = (axis + 1) % 3;
+		int b = (axis + 2) % 3;
+		int thin = size[a] <= size[b] ? a : b;
+		Vector3f move = new Vector3f();
+		Vector3f scale = new Vector3f(1, 1, 1);
+		for (int c : new int[]{a, b}) {
+			if (c != thin && size[c] > 1) continue;
+			move.setComponent(c, INSET);
+			scale.setComponent(c, 1 - 2 * INSET);
 		}
-		return GateGeometry.alongX(gate)
-				? new Transformation(new Vector3f(side, 0, 0), new Quaternionf(), new Vector3f(0, 1, 1), new Quaternionf())
-				: new Transformation(new Vector3f(0, 0, side), new Quaternionf(), new Vector3f(1, 1, 0), new Quaternionf());
+		move.setComponent(axis, side);
+		scale.setComponent(axis, 0);
+		return new Transformation(move, new Quaternionf(), scale, new Quaternionf());
 	}
 }

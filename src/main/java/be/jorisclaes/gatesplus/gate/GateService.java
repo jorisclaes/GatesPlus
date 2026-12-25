@@ -11,6 +11,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -235,10 +237,37 @@ public final class GateService {
 	public void open(ServerLevel level, Gate gate) {
 		animator.cancel(gate);
 		heldBack.remove(gate.id());
+		// Show the blocks as they are now (bars and fences with their connections). Positions kept
+		// empty by a block in the opening are left out.
+		Block block = manager.blockOf(gate);
+		Map<BlockPos, BlockState> states = new HashMap<>();
+		for (BlockPos pos : GateGeometry.positions(gate)) {
+			BlockState s = level.getBlockState(pos);
+			if (s.is(block)) states.put(pos, s);
+		}
 		clearBlocks(level, gate);
 		gate.setOpen(true);
-		if (shouldAnimate(level, gate)) animator.start(level, gate, stateOf(gate), true, level.getServer().getTickCount());
+		if (shouldAnimate(level, gate)) animator.start(level, gate, states, true, level.getServer().getTickCount());
 		save(gate);
+	}
+
+	/** What the gate will look like once it is closed: bars, panes and fences connect to each other (like the placed blocks, not to the walls). */
+	private Map<BlockPos, BlockState> closedStates(ServerLevel level, Gate gate, Set<BlockPos> held) {
+		BlockState base = stateOf(gate);
+		Set<BlockPos> filled = new HashSet<>(GateGeometry.positions(gate));
+		filled.removeAll(held);
+		Map<BlockPos, BlockState> out = new HashMap<>();
+		for (BlockPos pos : filled) {
+			BlockState s = base;
+			if (base.getBlock() instanceof CrossCollisionBlock) {
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					BlockPos next = pos.relative(side);
+					if (filled.contains(next)) s = s.updateShape(level, level, pos, side, next, base, level.getRandom());
+				}
+			}
+			out.put(pos, s);
+		}
+		return out;
 	}
 
 	/** Closes a functional gate (redstone). The caller checked for entities and obstructions. */
@@ -249,7 +278,7 @@ public final class GateService {
 		heldBack.put(gate.id(), held);
 		gate.setOpen(false);
 		if (shouldAnimate(level, gate)) {
-			animator.start(level, gate, stateOf(gate), false, level.getServer().getTickCount(), held);
+			animator.start(level, gate, closedStates(level, gate, held), false, level.getServer().getTickCount());
 		} else {
 			List<BlockPos> rows = new ArrayList<>(GateGeometry.positions(gate));
 			rows.removeAll(held);

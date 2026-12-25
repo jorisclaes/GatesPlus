@@ -69,9 +69,9 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 **Animatie**
 - Rij per rij; de **volgende rij start pas als de vorige klaar is** (openen én sluiten).
 - Verticaal openen: van onder naar boven, elke rij trekt zich omhoog terug (gebruiker vindt dit goed).
-- Verticaal sluiten: **van boven naar beneden**, 1,5× trager per rij dan openen; rijen verschijnen pas als ze aan de beurt zijn (een platgedrukte display is anders zichtbaar als vlak); elke rij wordt een echt blok zodra ze klaar is.
+- Verticaal sluiten: **van boven naar beneden**, 1,5× trager per rij dan openen; elke rij wordt een echt blok zodra ze klaar is.
 - Richtingen: `vertical`, `horizontal`, `inverse-vertical` (opent van boven naar onder), `inverse-horizontal` (opent van rechts naar links); inverse is exact gespiegeld. Standaardrichting staat in de config onder `animation.direction` (niet `defaults`).
-- Na elke rij 2 ticks "settle" voordat de display wordt vervangen/verwijderd. Bij sluiten blijft de display nog 3 ticks over het echte blok staan (iets groter, vaste lichtwaarde) tegen flikkeren.
+- Vloeiend (gevraagd door de gebruiker): de server stuurt de **hele beweging in één keer** (één interpolatie per rij, met startvertraging) en de client speelt ze op zijn eigen klok af; nooit per rij een startsein sturen (geeft haperingen). Een rij krimpt naar de verre kant van de **hele** poort en verdwijnt achter de volgende rijen, zodat er geen plat vlak zichtbaar blijft. 3 ticks tussen spawnen en starten (anders slaat de client de beweging over); opruimen/echte blokken 2 ticks na elke rij, bij sluiten blijft de display nog 3 ticks over het echte blok staan. Vaste lichtwaarde per display; tralies/hekken tonen hun verbindingen.
 - Animatie globaal uit te zetten in config (dan kan niemand ze aanzetten) en per poort.
 
 **Kapot / onvolledig / blokken**
