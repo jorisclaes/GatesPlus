@@ -753,8 +753,8 @@ public final class GateService {
 			sessions.cancelEditsOf(gate);
 			if (level != null) {
 				forceOpen(level, gate);
-				// chests appear next to the remover, who may be in another dimension than the gate
-				Materials.refund(remover.level(), remover, manager.blockOf(gate), gate.paidCount());
+				// chests stay in the gate's dimension on purpose: no teleporting items between dimensions
+				Materials.refund(level, remover, manager.blockOf(gate), gate.paidCount());
 			}
 		}
 		manager.remove(gate);
@@ -783,7 +783,7 @@ public final class GateService {
 			pushOut(level, gate, place);
 			for (BlockPos pos : place) placeBlock(level, pos, state);
 		}
-		Materials.giveBack(remover.level(), remover, manager.blockOf(gate), missing - place.size());
+		Materials.giveBack(level != null ? level : remover.level(), remover, manager.blockOf(gate), missing - place.size());
 		return true;
 	}
 
