@@ -5,21 +5,21 @@ help: |-
   &e/gp get markerblock &7– markerblokken voor linksboven (1), rechtsonder (2) en trigger (3)
   &e/gp set block <blok> &7– kies het blok (&e/gp list blocks&7)
   &e/gp set trigger &7– kies het trigger-blok (hoeft niet: na beide hoeken kan je er meteen op klikken)
-  &e/gp set direction <vertical|horizontal|inverse-vertical|inverse-horizontal> &7– richting van de animatie
-  &e/gp set animation <enabled|disabled> &7– animatie aan/uit
-  &e/gp set redstone <normal|inverted> &7– omgekeerde redstone
-  &e/gp set indestructible <on|off> &7– onbreekbaar of breekbaar
-  &e/gp set fireproof <on|off> &7– vuurvast of brandbaar
-  &e/gp set group <groep|none> &7– poort delen met een groep
+  &e/gp set direction <vertical | horizontal | inverse-vertical | inverse-horizontal> &7– richting van de animatie
+  &e/gp set animation <enabled | disabled> &7– animatie aan/uit
+  &e/gp set redstone <normal | inverted> &7– omgekeerde redstone
+  &e/gp set indestructible <on | off> &7– onbreekbaar of breekbaar
+  &e/gp set fireproof <on | off> &7– vuurvast of brandbaar
+  &e/gp set group <groep | none> &7– poort delen met een groep
   &e/gp confirm <naam> &7– bouw de poort
   &e/gp cancel &7– stop de sessie
-  &e/gp edit <id|naam> &7– pas een poort aan
-  &e/gp list &7– jouw poorten  &e/gp list all &7– alle poorten (admin)  &e/gp info [id|naam] &7– details (zonder naam: je sessie)
-  &e/gp repair [id|naam] &7– herstel met blokken uit je inventory (zonder naam: de poort die je bewerkt)
-  &e/gp remove [id|naam] &7– verwijder een poort (zonder naam: de poort die je bewerkt)
-  &e/gp remove <id|naam> <speler> &7– (admin) geef de blokken aan die speler
+  &e/gp edit <id | naam> &7– pas een poort aan
+  &e/gp list &7– jouw poorten  &e/gp list all &7– alle poorten (admin)  &e/gp info [id | naam] &7– details (zonder naam: je sessie)
+  &e/gp repair [id | naam] &7– herstel met blokken uit je inventory (zonder naam: de poort die je bewerkt)
+  &e/gp remove [id | naam] &7– verwijder een poort (zonder naam: de poort die je bewerkt)
+  &e/gp remove <id | naam> <speler> &7– (admin) geef de blokken aan die speler
   &e/gp claim &7– bewaarde blokken ophalen (als er geen plaats was voor kisten)
-  &e/gp group create|delete|add|remove|list|members|gates|info &7– groepen
+  &e/gp group create | delete | add | remove | list | members | gates | info &7– groepen
 no_permission: "&cDaar heb je geen rechten voor."
 
 wand:
@@ -162,7 +162,7 @@ list:
 
 info:
   header: "&6Poort {0}"
-  need_gate: "&cGeef een poort op (/gp info <id|naam>) of start eerst /gp create of /gp edit <poort>."
+  need_gate: "&cGeef een poort op (/gp info <id | naam>) of start eerst /gp create of /gp edit <poort>."
 
 rm:
   done: "&aPoort {0} (#{1}) verwijderd."
@@ -176,12 +176,12 @@ rm:
   nothing_given: "&7Er waren geen blokken om terug te geven aan {0}."
   received: "&aEen admin verwijderde poort {1}: jij krijgt {0} blokken."
   not_owner: "&cAlleen de eigenaar (of een admin) mag poort {0} verwijderen."
-  need_gate: "&cGeef een poort op (/gp remove <id|naam>) of start eerst /gp edit <poort>."
+  need_gate: "&cGeef een poort op (/gp remove <id | naam>) of start eerst /gp edit <poort>."
   new_gate: "&7Deze poort bestaat nog niet; stop de sessie met /gp cancel."
 
 repair:
   not_needed: "&7Poort {0} is niet kapot."
-  need_gate: "&cGeef een poort op (/gp repair <id|naam>) of start eerst /gp edit <poort>."
+  need_gate: "&cGeef een poort op (/gp repair <id | naam>) of start eerst /gp edit <poort>."
   new_gate: "&7Een nieuwe poort hoeft niet hersteld te worden: bij /gp confirm worden de blokken uit je inventory gehaald."
   need_trigger: "&ePoort {0} heeft alle blokken, maar mist een trigger-blok: /gp edit {0}"
   no_blocks: "&cJe hebt geen {3} bij je. Poort {0}: {1} / {2} blokken."

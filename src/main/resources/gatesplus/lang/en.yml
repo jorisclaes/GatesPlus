@@ -5,21 +5,21 @@ help: |-
   &e/gp get markerblock &7– marker blocks for top left (1), bottom right (2) and trigger (3)
   &e/gp set block <block> &7– choose the block (&e/gp list blocks&7)
   &e/gp set trigger &7– choose the trigger block (optional: after both corners you can click it right away)
-  &e/gp set direction <vertical|horizontal|inverse-vertical|inverse-horizontal> &7– animation direction
-  &e/gp set animation <enabled|disabled> &7– animation on/off
-  &e/gp set redstone <normal|inverted> &7– inverted redstone
-  &e/gp set indestructible <on|off> &7– indestructible or breakable
-  &e/gp set fireproof <on|off> &7– fireproof or flammable
-  &e/gp set group <group|none> &7– share the gate with a group
+  &e/gp set direction <vertical | horizontal | inverse-vertical | inverse-horizontal> &7– animation direction
+  &e/gp set animation <enabled | disabled> &7– animation on/off
+  &e/gp set redstone <normal | inverted> &7– inverted redstone
+  &e/gp set indestructible <on | off> &7– indestructible or breakable
+  &e/gp set fireproof <on | off> &7– fireproof or flammable
+  &e/gp set group <group | none> &7– share the gate with a group
   &e/gp confirm <name> &7– build the gate
   &e/gp cancel &7– stop the session
-  &e/gp edit <id|name> &7– change a gate
-  &e/gp list &7– your gates  &e/gp list all &7– all gates (admin)  &e/gp info [id|name] &7– details (no name: your session)
-  &e/gp repair [id|name] &7– repair using blocks from your inventory (no name: the gate you are editing)
-  &e/gp remove [id|name] &7– remove a gate (no name: the gate you are editing)
-  &e/gp remove <id|name> <player> &7– (admin) give the blocks to that player
+  &e/gp edit <id | name> &7– change a gate
+  &e/gp list &7– your gates  &e/gp list all &7– all gates (admin)  &e/gp info [id | name] &7– details (no name: your session)
+  &e/gp repair [id | name] &7– repair using blocks from your inventory (no name: the gate you are editing)
+  &e/gp remove [id | name] &7– remove a gate (no name: the gate you are editing)
+  &e/gp remove <id | name> <player> &7– (admin) give the blocks to that player
   &e/gp claim &7– collect kept blocks (when there was no room for chests)
-  &e/gp group create|delete|add|remove|list|members|gates|info &7– groups
+  &e/gp group create | delete | add | remove | list | members | gates | info &7– groups
 no_permission: "&cYou don't have permission to do that."
 
 wand:
@@ -162,7 +162,7 @@ list:
 
 info:
   header: "&6Gate {0}"
-  need_gate: "&cName a gate (/gp info <id|name>) or start /gp create or /gp edit <gate> first."
+  need_gate: "&cName a gate (/gp info <id | name>) or start /gp create or /gp edit <gate> first."
 
 rm:
   done: "&aGate {0} (#{1}) removed."
@@ -176,12 +176,12 @@ rm:
   nothing_given: "&7There were no blocks to give back to {0}."
   received: "&aAn admin removed gate {1}: you get {0} blocks."
   not_owner: "&cOnly the owner (or an admin) may remove gate {0}."
-  need_gate: "&cName a gate (/gp remove <id|name>) or start /gp edit <gate> first."
+  need_gate: "&cName a gate (/gp remove <id | name>) or start /gp edit <gate> first."
   new_gate: "&7This gate doesn't exist yet; stop the session with /gp cancel."
 
 repair:
   not_needed: "&7Gate {0} is not broken."
-  need_gate: "&cName a gate (/gp repair <id|name>) or start /gp edit <gate> first."
+  need_gate: "&cName a gate (/gp repair <id | name>) or start /gp edit <gate> first."
   new_gate: "&7A new gate doesn't need repairing: /gp confirm takes the blocks from your inventory."
   need_trigger: "&eGate {0} has all its blocks but is missing a trigger block: /gp edit {0}"
   no_blocks: "&cYou don't carry any {3}. Gate {0}: {1} / {2} blocks."

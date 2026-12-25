@@ -157,7 +157,7 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | Command | Description |
 |---|---|
 | `/gp create` | Starts a new gate (you get the axe). |
-| `/gp edit <id\|name>` | Starts an edit session for an existing gate; everything you change with `/gp set` is only saved on `/gp confirm`. |
+| `/gp edit <id \| name>` | Starts an edit session for an existing gate; everything you change with `/gp set` is only saved on `/gp confirm`. |
 | `/gp confirm <name>` | Builds the gate (with `/gp edit`: `/gp confirm` or `/gp confirm <new name>`). |
 | `/gp cancel` | Stops the session without changing anything. |
 | `/gp get markerblock` | Gives you the three marker blocks (only in a session; not with `session.selection-tool: axe`). |
@@ -172,11 +172,11 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp set direction horizontal` | Opens from left to right (towards positive X or Z). |
 | `/gp set direction inverse-vertical` | Opens from top to bottom. |
 | `/gp set direction inverse-horizontal` | Opens from right to left. |
-| `/gp set animation enabled\|disabled` | Animation on or off for this gate. |
-| `/gp set redstone normal\|inverted` | `inverted`: the gate is open **without** power. |
-| `/gp set indestructible on\|off` | Indestructible or breakable. |
-| `/gp set fireproof on\|off` | Fireproof or flammable. |
-| `/gp set group <group\|none>` | Assigns the gate to a group, or makes it personal again. |
+| `/gp set animation enabled \| disabled` | Animation on or off for this gate. |
+| `/gp set redstone normal \| inverted` | `inverted`: the gate is open **without** power. |
+| `/gp set indestructible on \| off` | Indestructible or breakable. |
+| `/gp set fireproof on \| off` | Fireproof or flammable. |
+| `/gp set group <group \| none>` | Assigns the gate to a group, or makes it personal again. |
 
 ### Overview and management
 
@@ -185,13 +185,13 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp list` | Your gates and those of your groups. **Green** name = works, **red** = broken/incomplete/trigger missing. |
 | `/gp list blocks` | Blocks you may build a gate with. |
 | `/gp list all` | All gates on the server, with their owner (admin). |
-| `/gp info [id\|name]` | All details of a gate. Without a name in a session: your session's data (including unconfirmed changes). |
-| `/gp repair [id\|name]` | Fills in missing blocks from your inventory. Without a name: the gate you are editing. The server may disable or restrict this (`repair` config). |
+| `/gp info [id \| name]` | All details of a gate. Without a name in a session: your session's data (including unconfirmed changes). |
+| `/gp repair [id \| name]` | Fills in missing blocks from your inventory. Without a name: the gate you are editing. The server may disable or restrict this (`repair` config). |
 | `/gp claim` | Collects stored blocks (when there was no room for chests on removal): as many chests as fit here, the rest stays stored. |
-| `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back (a gate of existing blocks stays standing). Without a name: the gate you are editing (the session ends). You have to be near the gate (`remove.max-distance`). |
-| `/gp remove <id\|name> <player>` | Admin: removes the gate and gives the blocks to that player, wherever they are. Choose an online player, or the owner (even when offline: the blocks then wait for `/gp claim`). |
+| `/gp remove [id \| name]` | Removes the gate; you get the blocks you paid back (a gate of existing blocks stays standing). Without a name: the gate you are editing (the session ends). You have to be near the gate (`remove.max-distance`). |
+| `/gp remove <id \| name> <player>` | Admin: removes the gate and gives the blocks to that player, wherever they are. Choose an online player, or the owner (even when offline: the blocks then wait for `/gp claim`). |
 | `/gp config reload` | Reloads `config.yml` and the language files (admin). Vanilla `/reload` does this too. |
-| `/gp config export [en\|nl]` | Writes `config.yml` again with explanations in that language, keeping your values (admin). |
+| `/gp config export [en \| nl]` | Writes `config.yml` again with explanations in that language, keeping your values (admin). |
 | `/gp devstats` | Turns dev mode on/off (admin), see [below](#info-window-and-dev-mode). |
 
 ### Group commands
@@ -209,7 +209,7 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 
 ### Names and ids
 
-Every gate has an **id** that is unique on the whole server (`#12`) and a **name** that is unique among your own gates or within a group. Wherever it says `<id|name>`, you can also use `group:name` if the same name exists in several groups.
+Every gate has an **id** that is unique on the whole server (`#12`) and a **name** that is unique among your own gates or within a group. Wherever it says `<id | name>`, you can also use `group:name` if the same name exists in several groups.
 
 ## How a gate works
 

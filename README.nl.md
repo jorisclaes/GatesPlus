@@ -157,7 +157,7 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | Commando | Uitleg |
 |---|---|
 | `/gp create` | Start een nieuwe poort (je krijgt de bijl). |
-| `/gp edit <id\|naam>` | Start een bewerk-sessie voor een bestaande poort; alles wat je met `/gp set` aanpast, wordt pas opgeslagen bij `/gp confirm`. |
+| `/gp edit <id \| naam>` | Start een bewerk-sessie voor een bestaande poort; alles wat je met `/gp set` aanpast, wordt pas opgeslagen bij `/gp confirm`. |
 | `/gp confirm <naam>` | Bouwt de poort (bij `/gp edit`: `/gp confirm` of `/gp confirm <nieuwe naam>`). |
 | `/gp cancel` | Stopt de sessie zonder iets te veranderen. |
 | `/gp get markerblock` | Geeft de drie markerblokken (alleen in een sessie; niet als `session.selection-tool: axe`). |
@@ -172,11 +172,11 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp set direction horizontal` | Opent van links naar rechts (richting positieve X of Z). |
 | `/gp set direction inverse-vertical` | Opent van boven naar onder. |
 | `/gp set direction inverse-horizontal` | Opent van rechts naar links. |
-| `/gp set animation enabled\|disabled` | Animatie aan of uit voor deze poort. |
-| `/gp set redstone normal\|inverted` | `inverted`: de poort is open **zonder** stroom. |
-| `/gp set indestructible on\|off` | Onbreekbaar of breekbaar. |
-| `/gp set fireproof on\|off` | Vuurvast of brandbaar. |
-| `/gp set group <groep\|none>` | Hang de poort aan een groep, of maak ze weer persoonlijk. |
+| `/gp set animation enabled \| disabled` | Animatie aan of uit voor deze poort. |
+| `/gp set redstone normal \| inverted` | `inverted`: de poort is open **zonder** stroom. |
+| `/gp set indestructible on \| off` | Onbreekbaar of breekbaar. |
+| `/gp set fireproof on \| off` | Vuurvast of brandbaar. |
+| `/gp set group <groep \| none>` | Hang de poort aan een groep, of maak ze weer persoonlijk. |
 
 ### Overzicht en beheer
 
@@ -185,13 +185,13 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp list` | Jouw poorten en die van je groepen. Naam **groen** = werkt, **rood** = kapot/onvolledig/trigger weg. |
 | `/gp list blocks` | Blokken waarvan je een poort mag maken. |
 | `/gp list all` | Alle poorten op de server, met eigenaar (admin). |
-| `/gp info [id\|naam]` | Alle details van een poort. Zonder naam in een sessie: de gegevens van je sessie (ook nog niet bevestigde wijzigingen). |
-| `/gp repair [id\|naam]` | Vult ontbrekende blokken aan uit je inventory. Zonder naam: de poort die je nu bewerkt. Kan door de server uitgezet of beperkt zijn (`repair`-config). |
+| `/gp info [id \| naam]` | Alle details van een poort. Zonder naam in een sessie: de gegevens van je sessie (ook nog niet bevestigde wijzigingen). |
+| `/gp repair [id \| naam]` | Vult ontbrekende blokken aan uit je inventory. Zonder naam: de poort die je nu bewerkt. Kan door de server uitgezet of beperkt zijn (`repair`-config). |
 | `/gp claim` | Haalt bewaarde blokken op (als er bij verwijderen geen plaats was voor kisten): zoveel kisten als hier passen, de rest blijft bewaard. |
-| `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug (een poort van bestaande blokken blijft staan). Zonder naam: de poort die je nu bewerkt (de sessie stopt). Je moet in de buurt van de poort zijn (`remove.max-distance`). |
-| `/gp remove <id\|naam> <speler>` | Admin: verwijdert de poort en geeft de blokken aan die speler, waar die ook is. Kies een online speler, of de eigenaar (ook als die offline is: dan wachten de blokken op `/gp claim`). |
+| `/gp remove [id \| naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug (een poort van bestaande blokken blijft staan). Zonder naam: de poort die je nu bewerkt (de sessie stopt). Je moet in de buurt van de poort zijn (`remove.max-distance`). |
+| `/gp remove <id \| naam> <speler>` | Admin: verwijdert de poort en geeft de blokken aan die speler, waar die ook is. Kies een online speler, of de eigenaar (ook als die offline is: dan wachten de blokken op `/gp claim`). |
 | `/gp config reload` | Herlaadt `config.yml` en de taalbestanden (admin). De gewone `/reload` doet dit ook. |
-| `/gp config export [en\|nl]` | Schrijft `config.yml` opnieuw met uitleg in die taal, met behoud van je waarden (admin). |
+| `/gp config export [en \| nl]` | Schrijft `config.yml` opnieuw met uitleg in die taal, met behoud van je waarden (admin). |
 | `/gp devstats` | Zet de dev-modus aan/uit (admin), zie [hieronder](#info-venster-en-dev-modus). |
 
 ### Groepen
@@ -209,7 +209,7 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 
 ### Namen en id's
 
-Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam** die uniek is binnen jouw eigen poorten of binnen een groep. Overal waar `<id|naam>` staat, mag je ook `groep:naam` gebruiken als dezelfde naam in meerdere groepen voorkomt.
+Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam** die uniek is binnen jouw eigen poorten of binnen een groep. Overal waar `<id | naam>` staat, mag je ook `groep:naam` gebruiken als dezelfde naam in meerdere groepen voorkomt.
 
 ## Hoe een poort werkt
 

@@ -1,7 +1,7 @@
 # ============================================================
 #  GatesPlus configuration
 #  After a change: /gp config reload or /reload (storage settings need a restart)
-#  Write this file again in another language (keeps your values): /gp config export <en|nl>
+#  Write this file again in another language (keeps your values): /gp config export <en | nl>
 # ============================================================
 
 # Language of the messages: en | nl | auto (follows each player's language)

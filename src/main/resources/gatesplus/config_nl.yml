@@ -1,7 +1,7 @@
 # ============================================================
 #  GatesPlus configuratie
 #  Na aanpassen: /gp config reload of /reload (opslag-instellingen vereisen een herstart)
-#  Dit bestand opnieuw schrijven in een andere taal (behoudt je waarden): /gp config export <en|nl>
+#  Dit bestand opnieuw schrijven in een andere taal (behoudt je waarden): /gp config export <en | nl>
 # ============================================================
 
 # Taal van de meldingen: en | nl | auto (volgt de taal van de speler)

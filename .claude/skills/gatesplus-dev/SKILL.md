@@ -38,6 +38,7 @@ Bekende 26.3-namen: `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, 
 - Wijzig geometrie/naam/groep/blok van een poort alleen via `GateManager.update(gate, copy)` zodat de indexen kloppen.
 - Hot paths (mixins, ticker) gebruiken `GateManager.gateAt` / `Protection.gateBlock` (één hash-lookup); geen lussen over alle poorten.
 - Nieuwe spelersmelding: sleutel in **zowel** `src/main/resources/gatesplus/lang/nl.yml` als `en.yml`. Quote YAML-sleutels `"on"`, `"off"`, `"yes"`, `"no"`. Let op: in sed betekent `&` in de vervanging "de gevonden tekst" – gebruik Python om taalbestanden te bewerken.
+- Keuzes in commando-uitleg altijd met spaties rond de streep: `<on | off>`, niet `<on|off>` (gevraagd door de gebruiker, leesbaarder); in meldingen, config en README's.
 - Nieuw commando / permissie / config-optie → ook `README.md` (Engels) en `README.nl.md` (gebruikershandleiding) bijwerken; nieuwe gebruikersbeslissing → lijst in `CLAUDE.md`.
 - Nieuwe permissie: enum in `util/Perms.java` + tabel in `README.md` en `README.nl.md`.
 - Schema-wijziging: nieuwe migratie met het releasenummer toevoegen aan `SchemaMigrator.MIGRATIONS`; het schema van een uitgebrachte release nooit aanpassen (`beta-1.0.0` mag nog tot die release uit is).
