@@ -1,23 +1,66 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
+	id 'jacoco'
+}
+
+// Test builds of the staging branch: -Pbuild_metadata=staging.3 -> 1.0.0-beta+staging.3
+if (project.hasProperty("build_metadata")) {
+	version = "${project.version}+${project.property("build_metadata")}"
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	mavenCentral()
 }
 
 loom {
 	splitEnvironmentSourceSets()
 
+	runs {
+		// Explicit heap limit for runClient / runServer (otherwise Java takes 1/4 of the RAM).
+		client {
+			vmArgs "-Xmx5G"
+			// Fixed dev username: otherwise every launch is a new random "PlayerNNN" with another
+			// UUID, and gates made in an earlier session belong to someone else.
+			programArgs "--username", "Dev"
+		}
+		server {
+			vmArgs "-Xmx5G"
+		}
+	}
+
 	mods {
 		"gatesplus" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
+		}
+	}
+}
+
+// In-game tests (src/gametest): `runGameTest` = headless server, `runClientGameTest` = real client
+// in a singleplayer world. Neither needs the Minecraft EULA to be accepted; keep it that way.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "gatesplus-gametest"
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = false
+	}
+}
+
+def gameTestWorlds = new File(System.getProperty("java.io.tmpdir"), "gatesplus-gametest-${System.getProperty('user.name')}")
+
+loom {
+	runs {
+		gameTest {
+			// quick start instead of top speed; the throw-away world lives in the temp dir (often RAM),
+			// because the game test server writes every chunk synchronously when it stops
+			vmArgs "-Xmx1500M", "-XX:TieredStopAtLevel=1"
+			programArgs "--universe", gameTestWorlds.absolutePath
+		}
+		clientGameTest {
+			vmArgs "-Xmx2G", "-XX:TieredStopAtLevel=1"
 		}
 	}
 }
@@ -29,6 +72,58 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Permissions (LuckPerms compatible)
+	include(implementation("me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}"))
+
+	// Config + storage libraries, shipped as jar-in-jar
+	include(implementation("org.yaml:snakeyaml:${project.snakeyaml_version}"))
+	include(implementation("org.xerial:sqlite-jdbc:${project.sqlite_jdbc_version}"))
+	include(implementation("com.mysql:mysql-connector-j:${project.mysql_connector_version}") {
+		exclude group: "com.google.protobuf"
+	})
+	include(implementation("com.zaxxer:HikariCP:${project.hikaricp_version}"))
+
+	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+}
+
+tasks.register("cleanGameTestWorlds", Delete) {
+	delete gameTestWorlds, layout.buildDirectory.dir("run/gameTest") // also the database of the previous run
+}
+tasks.named("runGameTest") { dependsOn "cleanGameTestWorlds" }
+
+// ---- coverage: ./gradlew coverage -> build/reports/jacoco/coverage/html/index.html
+jacoco {
+	toolVersion = "0.8.16"
+	applyTo tasks.named("runGameTest").get()
+	applyTo tasks.named("runClientGameTest").get()
+}
+["runGameTest", "runClientGameTest"].each { name ->
+	tasks.named(name) { jacoco { includes = ["be.jorisclaes.gatesplus.*"] } }
+}
+// Reads the results of the test tasks that ran before; it doesn't start them itself.
+tasks.register("coverage", JacocoReport) {
+	mustRunAfter "test", "runGameTest", "runClientGameTest"
+	executionData fileTree(layout.buildDirectory.dir("jacoco")) { include "*.exec" }
+	sourceSets project.sourceSets.main, project.sourceSets.client
+	reports {
+		csv.required = true
+		html.required = true
+	}
+}
+
+tasks.named("processGametestResources") {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
 }
 
 processResources {
@@ -58,9 +153,12 @@ jar {
 	def projectName = project.name
 	inputs.property "projectName", projectName
 
-	from("LICENSE") {
+	from(["LICENSE", "COPYING"]) {
 		rename { "${it}_$projectName"}
 	}
+	// license texts of the bundled (jar-in-jar) libraries
+	from("THIRD-PARTY-LICENSES.md") { into "META-INF" }
+	from("licenses") { into "META-INF/licenses" }
 }
 
 // configure the maven publication

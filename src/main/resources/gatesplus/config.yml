@@ -1,0 +1,162 @@
+# ============================================================
+#  GatesPlus configuration
+#  After a change: /gp config reload or /reload (storage settings need a restart)
+#  Write this file again in another language (keeps your values): /gp config export <en | nl>
+# ============================================================
+
+# Language of the messages: en | nl | auto (follows each player's language)
+language: en
+
+storage:
+  # sqlite | mysql
+  type: sqlite
+  sqlite:
+    # relative to config/gatesplus/
+    file: gatesplus.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: gatesplus
+    user: root
+    password: ""
+    pool-size: 4
+
+limits:
+  max-gates-per-player: 5
+  max-gate-blocks: 256
+  max-width: 16
+  max-height: 16
+  max-depth: 4
+  # maximum distance (in blocks) between the trigger block and the gate
+  max-trigger-distance: 5
+  max-groups-per-player: 5
+  max-members-per-group: 20
+  max-concurrent-animations: 50
+
+# Blocks that gates may be made of.
+# Unsuitable blocks (chests, torches, fluids, doors, ...) are filtered out automatically
+# and logged. Falling blocks (sand, gravel) are held in place.
+allowed-blocks:
+  - minecraft:dirt
+  - minecraft:stone
+  - minecraft:cobblestone
+  - minecraft:stone_bricks
+  - minecraft:oak_planks
+  - minecraft:spruce_planks
+  - minecraft:dark_oak_planks
+  - minecraft:oak_log
+  - minecraft:bricks
+  - minecraft:iron_block
+  - minecraft:glass
+  - minecraft:sand
+  - minecraft:gravel
+  - minecraft:deepslate_bricks
+  - minecraft:polished_blackstone_bricks
+
+# Fences, panes and bars are not full blocks, but they are allowed when listed here
+# (no need to add them to allowed-blocks as well).
+non-full-block-whitelist:
+  - minecraft:iron_bars
+  - minecraft:glass_pane
+  - minecraft:oak_fence
+  - minecraft:spruce_fence
+  - minecraft:dark_oak_fence
+  - minecraft:nether_brick_fence
+  - minecraft:iron_chain
+
+session:
+  # a session stops automatically after this many minutes without activity
+  timeout-minutes: 10
+  # Selection tool: axe = only the axe, markers = only the marker blocks,
+  # both = either one (/gp create gives the axe, get markers with /gp get markerblock).
+  # With markers, /gp create gives the marker blocks right away (corner 1, corner 2, trigger 3);
+  # choose the trigger by right-clicking a block with marker 3.
+  selection-tool: both
+  # true = placing a marker block sets its corner immediately (like clicking with the axe)
+  # false = markers are only an aid; click them with the axe to set the corner
+  marker-sets-corner: true
+  # false = markers are plain vanilla blocks (yellow/red concrete) with a floating "1"/"2";
+  #         players without the GatesPlus client mod can then join in too
+  # true  = custom textured marker blocks; EVERY player then needs the client mod
+  # (changing this needs a server restart). Players without the mod can't join then and don't see
+  # the tip below: tell them where to download it, e.g. in the MOTD or on Discord:
+  # https://www.curseforge.com/minecraft/mc-mods/gatesplus
+  custom-marker-blocks: false
+
+client-mod:
+  # When players without the (optional) client mod get a chat tip with the download link, at most once per login:
+  # session = at their first /gp create or /gp edit, join = when they join, off = never
+  tip: session
+
+# Default values for a new gate (stored with the gate itself); for the animation: see below
+defaults:
+  block: minecraft:dirt
+  indestructible: true
+  fireproof: true
+
+animation:
+  # false = off globally: no gate animates and nobody can turn it on
+  enabled: true
+  # false = players can't change the animation of their gate (/gp set animation)
+  allow-player-toggle: true
+  # whether a new gate is animated; per gate: /gp set animation
+  default-enabled: true
+  # total duration of the animation of a new gate (20 ticks = 1 second)
+  default-ticks: 20
+  # Direction in which a new gate opens (closing is the reverse); per gate: /gp set direction
+  #   vertical           = bottom to top
+  #   horizontal         = left to right (towards positive X or Z)
+  #   inverse-vertical   = top to bottom
+  #   inverse-horizontal = right to left
+  direction: vertical
+
+redstone:
+  check-interval-ticks: 4
+  # false = inverted redstone disabled for all gates
+  allow-inverted: true
+  # Players and mobs in the opening when the gate closes:
+  #   suffocate = the gate closes anyway, blocks end up inside them (they suffocate as in vanilla)
+  #   push      = the gate closes anyway, they are pushed out of the gate to the nearest side
+  #   wait      = the gate waits until the opening is clear
+  # Items and vehicles always hold the gate back. With a placed block in the opening,
+  # the gate closes up to that block and continues once it is gone.
+  entity-in-gate: suffocate
+
+# Gates made of blocks that are already in the world (build the wall first, then make it a gate).
+# The blocks stay in place when the gate is removed; nothing is paid or given back.
+existing-blocks:
+  # true  = clicking an allowed block selects that block itself (sneak + click = the air in front of it)
+  # false = clicking always selects the air in front; gates are only built in air
+  enabled: true
+  # true = these gates may be indestructible. Without a claim mod, players could then lock
+  #        each other's walls that way.
+  allow-indestructible: false
+
+protection:
+  # admins (permission gatesplus.admin.break) may break indestructible gates in creative
+  allow-op-break: false
+
+repair:
+  # false = /gp repair is disabled: a broken or incomplete gate must be repaired
+  #         by hand (fill the holes with the right block)
+  command-enabled: true
+  # maximum distance (in blocks) between player and gate for /gp repair; 0 = anywhere in the
+  # same dimension. Never from another dimension; admins can always repair.
+  max-distance: 32
+
+remove:
+  # the same for /gp remove, so removing a gate can't be used to teleport its blocks
+  max-distance: 32
+
+edit:
+  # the same for confirming /gp edit; the player must be near the gate and near its new place
+  max-distance: 32
+
+materials:
+  # false = building/repairing is free
+  require-blocks: true
+  # creative players pay nothing (and get nothing back either)
+  creative-free: true
+  return-on-remove: true
+  # more items returned than this -> they go into a chest that disappears once it is empty
+  chest-threshold: 60

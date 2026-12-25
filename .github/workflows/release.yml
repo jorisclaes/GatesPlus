@@ -1,0 +1,96 @@
+# A push to main publishes the version in gradle.properties on GitHub and CurseForge.
+# Nothing is published when that version already has a tag.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        name: Is this a new version?
+        run: |
+          version="$(python3 .github/scripts/release.py version)"
+          tag="$(git ls-remote --tags origin "refs/tags/$version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$tag" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$version is already released, nothing is published"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            mkdir -p dist
+            python3 .github/scripts/release.py notes > dist/notes.md
+            python3 .github/scripts/release.py curseforge > dist/curseforge.json
+          fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build, unit tests and server game tests
+        run: ./gradlew build
+      - name: Collect the release files
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: cp "build/libs/gatesplus-$VERSION.jar" dist/
+      - uses: actions/upload-artifact@v7
+        if: steps.version.outputs.publish == 'true'
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  # Separate jobs: when one site fails, "Re-run failed jobs" doesn't publish twice on the other.
+  github:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "$VERSION" "gatesplus-$VERSION.jar" --target "$GITHUB_SHA" \
+            --title "GatesPlus $VERSION" --notes-file notes.md
+
+  curseforge:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish on CurseForge
+        env:
+          TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$PROJECT" ]; then
+            echo "::error::Set the secret CURSEFORGE_TOKEN and the variable CURSEFORGE_PROJECT_ID, then re-run this job"
+            exit 1
+          fi
+          curl --silent --show-error --fail-with-body \
+            -H "X-Api-Token: $TOKEN" \
+            -F "metadata=<curseforge.json" \
+            -F "file=@gatesplus-$VERSION.jar" \
+            "https://minecraft.curseforge.com/api/projects/$PROJECT/upload-file"
