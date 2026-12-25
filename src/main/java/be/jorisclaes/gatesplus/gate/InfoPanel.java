@@ -35,7 +35,7 @@ public final class InfoPanel {
 		List<String> rows = new ArrayList<>();
 
 		rows.add(row(p, "gate", gate == null ? Messages.raw(p, "panel.new_gate") : "§f" + gate.name() + " §7(#" + gate.id() + ")"));
-		rows.add(row(p, "block", blockLabel(BlockFilter.normalize(s.block))));
+		rows.add(row(p, "block", blockLabel(BlockFilter.normalize(s.block)) + existingLabel(p, s.existing())));
 		rows.add(row(p, "trigger", s.trigger() == null ? Messages.raw(p, "panel.not_set")
 				: "§b" + s.trigger().getX() + " " + s.trigger().getY() + " " + s.trigger().getZ()));
 		String c1 = s.corner1() == null ? Messages.raw(p, "panel.not_set")
@@ -54,6 +54,8 @@ public final class InfoPanel {
 			rows.add(row(p, "blocks", countColor(gate.placedCount(), gate.totalCount()) + gate.placedCount() + " / "
 					+ gate.totalCount() + " §7" + Messages.raw(p, "panel.in_inventory", have)));
 			rows.add(row(p, "status", statusLabel(p, gate.status())));
+		} else if (total > 0 && s.existing()) {
+			rows.add(row(p, "blocks", "§f" + total));
 		} else if (total > 0) {
 			rows.add(row(p, "blocks", countColor(0, total) + "0 / " + total + " §7" + Messages.raw(p, "panel.in_inventory", have)));
 		}
@@ -72,12 +74,12 @@ public final class InfoPanel {
 	public static List<String> forGate(ServerPlayer p, Gate gate) {
 		List<String> rows = new ArrayList<>();
 		rows.add(row(p, "gate", "§f" + gate.name() + " §7(#" + gate.id() + ")"));
-		rows.add(row(p, "block", blockLabel(gate.block())));
+		rows.add(row(p, "block", blockLabel(gate.block()) + existingLabel(p, gate.existingBlocks())));
 		rows.add(row(p, "trigger", "§b" + gate.triggerX() + " " + gate.triggerY() + " " + gate.triggerZ()));
 		rows.add(row(p, "corners", "§f" + gate.minX() + " " + gate.minY() + " " + gate.minZ() + " §7/ §f"
 				+ gate.maxX() + " " + gate.maxY() + " " + gate.maxZ() + " §7(" + gate.dimension() + ")"));
 		rows.add(row(p, "blocks", countColor(gate.placedCount(), gate.totalCount()) + gate.placedCount() + " / "
-				+ gate.totalCount() + " §7" + Messages.raw(p, "panel.paid", gate.paidCount())));
+				+ gate.totalCount() + (gate.existingBlocks() ? "" : " §7" + Messages.raw(p, "panel.paid", gate.paidCount()))));
 		rows.add(row(p, "status", statusLabel(p, gate.status()) + " §7(" + Messages.raw(p, gate.isOpen() ? "panel.open" : "panel.closed") + ")"));
 		rows.add(row(p, "protection", Messages.raw(p, "panel.indestructible") + " " + check(gate.indestructible()) + "  "
 				+ Messages.raw(p, "panel.fireproof") + " " + check(gate.fireproof())));
@@ -85,6 +87,10 @@ public final class InfoPanel {
 		rows.add(row(p, "redstone", Messages.raw(p, gate.redstoneInverted() ? "panel.redstone_inverted" : "panel.redstone_normal")));
 		rows.add(row(p, "group", groupLabel(p, gate.groupId(), gate.ownerName())));
 		return rows;
+	}
+
+	private static String existingLabel(ServerPlayer p, boolean existing) {
+		return existing ? " §b" + Messages.raw(p, "panel.existing_blocks") : "";
 	}
 
 	private static String check(boolean v) {

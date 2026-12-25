@@ -113,6 +113,16 @@ redstone:
   # the gate closes up to that block and continues once it is gone.
   entity-in-gate: suffocate
 
+# Gates made of blocks that are already in the world (build the wall first, then make it a gate).
+# The blocks stay in place when the gate is removed; nothing is paid or given back.
+existing-blocks:
+  # true  = clicking an allowed block selects that block itself (sneak + click = the air in front of it)
+  # false = clicking always selects the air in front; gates are only built in air
+  enabled: true
+  # true = these gates may be indestructible. Without a claim mod, players could then lock
+  #        each other's walls that way.
+  allow-indestructible: false
+
 protection:
   # admins (permission gatesplus.admin.break) may break indestructible gates in creative
   allow-op-break: false

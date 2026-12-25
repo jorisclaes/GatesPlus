@@ -43,6 +43,47 @@ public final class CreateSession {
 	public boolean redstoneInverted;
 	public Integer groupId;
 
+	/** The selection consists of blocks that are already in the world (see {@link #enterExisting}). */
+	private boolean existing;
+	/** What those blocks must look like (create session only). */
+	private net.minecraft.world.level.block.state.BlockState existingState;
+	/** Editing a gate of existing blocks: its corners can't change. */
+	private boolean boxLocked;
+	private String blockBefore;
+	/** Set when existing blocks may not be indestructible: the choice to return to. */
+	private Boolean indestructibleBefore;
+
+	public boolean existing() { return existing; }
+	public net.minecraft.world.level.block.state.BlockState existingState() { return existingState; }
+	public boolean boxLocked() { return boxLocked; }
+
+	/** The first corner is an existing block: the gate will be made of blocks like that one. */
+	public void enterExisting(String blockId, net.minecraft.world.level.block.state.BlockState state,
+			boolean allowIndestructible) {
+		leaveExisting();
+		existing = true;
+		existingState = state;
+		blockBefore = block;
+		block = blockId;
+		indestructibleBefore = allowIndestructible ? null : indestructible;
+		if (!allowIndestructible) indestructible = false;
+	}
+
+	/** Back to a gate built in air, with the block and protection chosen before. */
+	public void leaveExisting() {
+		if (!existing || boxLocked) return;
+		existing = false;
+		existingState = null;
+		block = blockBefore;
+		if (indestructibleBefore != null) indestructible = indestructibleBefore;
+	}
+
+	/** Edit session of a gate of existing blocks. */
+	public void lockBox() {
+		existing = true;
+		boxLocked = true;
+	}
+
 	public CreateSession(Type type, UUID player, int gateId) {
 		this.type = type;
 		this.player = player;
@@ -210,6 +251,7 @@ public final class CreateSession {
 	/** Right-click: removes the last set point. Returns null when nothing is left. */
 	public Point undo() {
 		touch();
+		if (boxLocked && history.peek() != Point.TRIGGER) return null;
 		Point p = history.poll();
 		if (p == null) return null;
 		clear(p);
@@ -222,7 +264,7 @@ public final class CreateSession {
 	 */
 	public boolean clearCorner(Point which) {
 		touch();
-		if (which == Point.TRIGGER || (which == Point.CORNER1 ? corner1 : corner2) == null) return false;
+		if (boxLocked || which == Point.TRIGGER || (which == Point.CORNER1 ? corner1 : corner2) == null) return false;
 		history.remove(which);
 		clear(which);
 		return true;
@@ -245,7 +287,10 @@ public final class CreateSession {
 				triggerBlock = null;
 			}
 		}
-		if (corner1 == null && corner2 == null && trigger == null) dimension = null;
+		if (corner1 == null && corner2 == null) {
+			leaveExisting();
+			if (trigger == null) dimension = null;
+		}
 	}
 
 	public int sizeX() { return Math.abs(corner1.getX() - corner2.getX()) + 1; }

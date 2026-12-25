@@ -19,7 +19,8 @@ public record GatesPlusConfig(
 		Redstone redstone,
 		Protection protection,
 		Materials materials,
-		Repair repair) {
+		Repair repair,
+		ExistingBlocks existingBlocks) {
 
 	public enum StorageType { SQLITE, MYSQL }
 
@@ -77,4 +78,12 @@ public record GatesPlusConfig(
 	 * @param maxDistance    max distance (blocks) between the player and the gate for /gp repair; 0 = unlimited
 	 */
 	public record Repair(boolean commandEnabled, int maxDistance) {}
+
+	/**
+	 * Gates made of blocks that are already in the world.
+	 * @param enabled             clicking an allowed block selects the block itself instead of the air in front
+	 * @param allowIndestructible such a gate may be indestructible (without a claim mod anyone could then
+	 *                            lock somebody else's wall)
+	 */
+	public record ExistingBlocks(boolean enabled, boolean allowIndestructible) {}
 }

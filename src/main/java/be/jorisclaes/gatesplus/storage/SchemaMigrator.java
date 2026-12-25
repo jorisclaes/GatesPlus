@@ -15,18 +15,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Numbered, forward-only schema migrations. Each migration runs in a transaction.
- * A database newer than this mod knows is refused.
+ * Forward-only schema migrations. A schema version is the GatesPlus release that introduced it, so
+ * releases that don't change the database have no migration and leave the version as it is. The order
+ * of the list counts; version texts are never compared. Each migration runs in a transaction. A
+ * database with a version this mod doesn't know is refused.
  */
 public final class SchemaMigrator {
 	private static final Logger LOGGER = LoggerFactory.getLogger("gatesplus/storage");
 
-	/** Index i holds migration to version i+1. */
-	static final List<Function<SqlDialect, List<String>>> MIGRATIONS = List.of(SchemaMigrator::v1, SchemaMigrator::v2,
-			SchemaMigrator::v3);
+	/** @param release the GatesPlus release this schema belongs to, e.g. "beta-1.0.0" */
+	record Migration(String release, Function<SqlDialect, List<String>> statements) {}
 
-	public static int latestVersion() {
-		return MIGRATIONS.size();
+	/** In release order; never change the migration of a published release, add a new one. */
+	static final List<Migration> MIGRATIONS = List.of(new Migration("beta-1.0.0", SchemaMigrator::beta100));
+
+	public static String latestVersion() {
+		return MIGRATIONS.getLast().release();
 	}
 
 	private SchemaMigrator() {}
@@ -37,18 +41,19 @@ public final class SchemaMigrator {
 	public static void migrate(Connection c, SqlDialect dialect, Path sqliteFile) throws StorageException {
 		try {
 			try (Statement st = c.createStatement()) {
-				st.executeUpdate("CREATE TABLE IF NOT EXISTS gp_schema_version (version INT NOT NULL)" + dialect.tableSuffix);
+				st.executeUpdate("CREATE TABLE IF NOT EXISTS gp_schema_version (version VARCHAR(32) NOT NULL)" + dialect.tableSuffix);
 			}
-			int current = currentVersion(c);
-			int latest = latestVersion();
-			if (current > latest) {
-				throw new StorageException("Database schema version " + current
-						+ " is newer than this GatesPlus version supports (" + latest + "). Update the mod.");
+			String current = currentVersion(c);
+			int done = 0; // number of migrations this database already has
+			if (current != null) {
+				while (done < MIGRATIONS.size() && !MIGRATIONS.get(done).release().equals(current)) done++;
+				if (done == MIGRATIONS.size()) throw new StorageException(unknownVersion(current));
+				done++;
 			}
-			if (current == latest) return;
+			if (done == MIGRATIONS.size()) return;
 
-			if (current > 0 && sqliteFile != null && Files.exists(sqliteFile)) {
-				Path backup = sqliteFile.resolveSibling(sqliteFile.getFileName() + ".v" + current + ".bak");
+			if (current != null && sqliteFile != null && Files.exists(sqliteFile)) {
+				Path backup = sqliteFile.resolveSibling(sqliteFile.getFileName() + "." + current + ".bak");
 				Files.copy(sqliteFile, backup, StandardCopyOption.REPLACE_EXISTING);
 				LOGGER.info("Backed up database to {}", backup);
 			}
@@ -56,14 +61,15 @@ public final class SchemaMigrator {
 			boolean auto = c.getAutoCommit();
 			c.setAutoCommit(false);
 			try {
-				for (int v = current; v < latest; v++) {
+				for (int i = done; i < MIGRATIONS.size(); i++) {
+					Migration m = MIGRATIONS.get(i);
 					try (Statement st = c.createStatement()) {
-						for (String sql : MIGRATIONS.get(v).apply(dialect)) st.executeUpdate(sql);
-						if (v == 0) st.executeUpdate("INSERT INTO gp_schema_version (version) VALUES (1)");
-						else st.executeUpdate("UPDATE gp_schema_version SET version = " + (v + 1));
+						for (String sql : m.statements().apply(dialect)) st.executeUpdate(sql);
+						st.executeUpdate(i == 0 ? "INSERT INTO gp_schema_version (version) VALUES ('" + m.release() + "')"
+								: "UPDATE gp_schema_version SET version = '" + m.release() + "'");
 					}
 					c.commit();
-					LOGGER.info("Migrated GatesPlus database to schema version {}", v + 1);
+					LOGGER.info("GatesPlus database is now at version {}", m.release());
 				}
 			} catch (SQLException e) {
 				c.rollback();
@@ -76,28 +82,26 @@ public final class SchemaMigrator {
 		}
 	}
 
-	static int currentVersion(Connection c) throws SQLException {
+	/** Test builds before the first release numbered their schema 1, 2, 3. */
+	private static String unknownVersion(String version) {
+		if (version.matches("\\d+")) {
+			return "The database was made by a GatesPlus test build from before " + MIGRATIONS.getFirst().release()
+					+ " (version " + version + ") and can't be used any more. Nothing was changed. Remove the gates with"
+					+ " that test build first if you still need their blocks, then delete the database"
+					+ " (gatesplus.db, or the gp_ tables in MySQL) and start again.";
+		}
+		return "Database version " + version + " is newer than this GatesPlus version supports (" + latestVersion()
+				+ "). Update the mod.";
+	}
+
+	/** Release name of the database's schema, or null for a new database. */
+	static String currentVersion(Connection c) throws SQLException {
 		try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT version FROM gp_schema_version")) {
-			return rs.next() ? rs.getInt(1) : 0;
+			return rs.next() ? rs.getString(1) : null;
 		}
 	}
 
-	/** V3: room for the longer direction names ("inverse-horizontal"); SQLite ignores column lengths. */
-	private static List<String> v3(SqlDialect d) {
-		return d == SqlDialect.MYSQL ? List.of("ALTER TABLE gp_gates MODIFY direction VARCHAR(32) NOT NULL") : List.of();
-	}
-
-	/** V2: blocks that didn't fit in return chests, waiting for /gp claim. */
-	private static List<String> v2(SqlDialect d) {
-		return List.of(
-				"CREATE TABLE gp_pending_returns ("
-						+ "owner_uuid CHAR(36) NOT NULL, "
-						+ "item VARCHAR(128) NOT NULL, "
-						+ "amount INT NOT NULL, "
-						+ "PRIMARY KEY (owner_uuid, item))" + d.tableSuffix);
-	}
-
-	private static List<String> v1(SqlDialect d) {
+	private static List<String> beta100(SqlDialect d) {
 		String key = d.keyString;
 		return List.of(
 				"CREATE TABLE gp_groups ("
@@ -127,7 +131,7 @@ public final class SchemaMigrator {
 						+ "indestructible BOOLEAN NOT NULL, "
 						+ "fireproof BOOLEAN NOT NULL, "
 						+ "animation_enabled BOOLEAN NOT NULL, "
-						+ "direction VARCHAR(16) NOT NULL, "
+						+ "direction VARCHAR(32) NOT NULL, "
 						+ "animation_ticks INT NOT NULL, "
 						+ "redstone_inverted BOOLEAN NOT NULL, "
 						+ "is_open BOOLEAN NOT NULL, "
@@ -135,6 +139,8 @@ public final class SchemaMigrator {
 						+ "placed_count INT NOT NULL, "
 						+ "paid_count INT NOT NULL, "
 						+ "total_count INT NOT NULL, "
+						+ "existing_blocks BOOLEAN NOT NULL, "
+						+ "block_state VARCHAR(255) NULL, "
 						+ "created_at BIGINT NOT NULL, "
 						+ "UNIQUE (scope_key, name))" + d.tableSuffix,
 				"CREATE TABLE gp_return_chests ("
@@ -142,6 +148,12 @@ public final class SchemaMigrator {
 						+ "x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, "
 						+ "owner_uuid CHAR(36) NOT NULL, "
 						+ "created_at BIGINT NOT NULL, "
-						+ "PRIMARY KEY (dimension, x, y, z))" + d.tableSuffix);
+						+ "PRIMARY KEY (dimension, x, y, z))" + d.tableSuffix,
+				// blocks that didn't fit in return chests, waiting for /gp claim
+				"CREATE TABLE gp_pending_returns ("
+						+ "owner_uuid CHAR(36) NOT NULL, "
+						+ "item VARCHAR(128) NOT NULL, "
+						+ "amount INT NOT NULL, "
+						+ "PRIMARY KEY (owner_uuid, item))" + d.tableSuffix);
 	}
 }

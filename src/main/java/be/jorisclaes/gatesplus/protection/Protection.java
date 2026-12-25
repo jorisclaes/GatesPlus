@@ -32,6 +32,23 @@ public final class Protection {
 		return mod == null ? null : mod.gates();
 	}
 
+	/** True while {@link #mayBreak} asks other mods; our own listener then stays out of it. */
+	private static boolean probing;
+
+	/**
+	 * Whether the player could break this block by hand: spawn protection, game mode and every mod
+	 * that listens to the Fabric block break event (claims). Nothing is broken.
+	 */
+	public static boolean mayBreak(ServerPlayer player, ServerLevel level, BlockPos pos) {
+		if (!player.mayInteract(level, pos) || player.blockActionRestricted(level, pos, player.gameMode())) return false;
+		probing = true;
+		try {
+			return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, level.getBlockState(pos), null);
+		} finally {
+			probing = false;
+		}
+	}
+
 	public static void register() {
 		// markers break with one click (like the old instabreak blocks) and drop nothing; doing it on
 		// the attack also keeps the client mod (which shows them as instabreak blocks) in sync
@@ -46,6 +63,7 @@ public final class Protection {
 		});
 
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
+			if (probing) return true;
 			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel)) return true;
 			if (Wand.isWand(sp.getMainHandItem())) return false;
 			GateService s = gates();

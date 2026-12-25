@@ -31,6 +31,8 @@ class ConfigLoaderTest {
 		assertTrue(cfg.allowedBlocks().contains("minecraft:sand"));
 		assertTrue(cfg.session().markerSetsCorner());
 		assertFalse(cfg.session().customMarkerBlocks()); // vanilla clients can join by default
+		assertTrue(cfg.existingBlocks().enabled());
+		assertFalse(cfg.existingBlocks().allowIndestructible());
 		assertEquals("en", cfg.language());
 	}
 

@@ -10,9 +10,10 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.CrossCollisionBlock;
-import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,6 +37,7 @@ import be.jorisclaes.gatesplus.animation.GateAnimator;
 import be.jorisclaes.gatesplus.config.GatesPlusConfig;
 import be.jorisclaes.gatesplus.group.Group;
 import be.jorisclaes.gatesplus.group.GroupManager;
+import be.jorisclaes.gatesplus.protection.Protection;
 import be.jorisclaes.gatesplus.session.CreateSession;
 import be.jorisclaes.gatesplus.session.SessionManager;
 import be.jorisclaes.gatesplus.storage.StorageException;
@@ -121,7 +123,16 @@ public final class GateService {
 	// ------------------------------------------------------------------ world operations
 
 	private BlockState stateOf(Gate gate) {
-		return manager.blockOf(gate).defaultBlockState();
+		Block block = manager.blockOf(gate);
+		if (gate.blockState() != null) {
+			try {
+				BlockState s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, gate.blockState(), false).blockState();
+				if (s.is(block)) return s;
+			} catch (CommandSyntaxException e) {
+				GatesPlus.LOGGER.warn("Gate {}: unknown block state '{}', using the default one", gate.id(), gate.blockState());
+			}
+		}
+		return block.defaultBlockState();
 	}
 
 	/** Marker blocks inside the gate box disappear when the gate is built (they are free). */
@@ -252,17 +263,12 @@ public final class GateService {
 		save(gate);
 	}
 
-	/** Bars, panes, fences and walls: their shape depends on the blocks next to them. */
-	private static boolean connects(BlockState state) {
-		return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock;
-	}
-
 	/**
 	 * Places one gate block. setBlock only updates the neighbours, not the block itself, so blocks
 	 * that connect get their shape from the blocks around them first (like when a player places them).
 	 */
 	private static void placeBlock(ServerLevel level, BlockPos pos, BlockState state) {
-		level.setBlock(pos, connects(state) ? Block.updateFromNeighbourShapes(state, level, pos) : state, Block.UPDATE_ALL);
+		level.setBlock(pos, BlockFilter.connects(state) ? Block.updateFromNeighbourShapes(state, level, pos) : state, Block.UPDATE_ALL);
 	}
 
 	/** What the gate will look like once it is closed: bars, panes, fences and walls connect to each other and to the blocks around the gate. */
@@ -272,7 +278,7 @@ public final class GateService {
 		filled.removeAll(held);
 		Map<BlockPos, BlockState> out = new HashMap<>();
 		for (BlockPos pos : filled) out.put(pos, base);
-		if (!connects(base)) return out;
+		if (!BlockFilter.connects(base)) return out;
 		// top row first: the shape of a wall depends on the wall above it
 		for (int i = filled.size() - 1; i >= 0; i--) {
 			BlockPos pos = filled.get(i);
@@ -345,6 +351,7 @@ public final class GateService {
 
 	public void markNoTrigger(ServerLevel level, Gate gate) {
 		if (gate.status() == GateStatus.NO_TRIGGER) return;
+		settle(level, gate); // blocks that disappeared unnoticed must not come back later
 		gate.setStatus(GateStatus.NO_TRIGGER);
 		forceOpen(level, gate);
 		save(gate);
@@ -370,13 +377,20 @@ public final class GateService {
 		notifyGate(gate, "gate.trigger_restored", gate.name());
 	}
 
+	/** Finishes a running animation and brings placedCount in line with the blocks that are really there. */
+	private void settle(ServerLevel level, Gate gate) {
+		animator.cancel(gate);
+		if (!gate.isOpen()) verify(level, gate, level.getGameTime(), true);
+	}
+
 	/**
 	 * Safety net run before toggling and every few seconds: a closed gate with missing blocks
 	 * (fire, pistons, commands, ...) is marked broken.
 	 */
 	public boolean verify(ServerLevel level, Gate gate, long now, boolean force) {
-		// locked = in an edit session: markers may temporarily replace gate blocks
-		if (gate.isOpen() || animator.isAnimating(gate) || isLocked(gate)) return true;
+		// locked = in an edit session: markers may temporarily replace gate blocks (never those of a
+		// gate of existing blocks)
+		if (gate.isOpen() || animator.isAnimating(gate) || (isLocked(gate) && !gate.existingBlocks())) return true;
 		if (!force) {
 			Long last = lastVerify.get(gate.id());
 			if (last != null && now - last < 100) return true;
@@ -507,6 +521,8 @@ public final class GateService {
 		if (!s.hasBox()) return fail(player, "confirm.no_box");
 		if (s.trigger() == null) return fail(player, "confirm.no_trigger");
 		if (!GateManager.dimensionId(level).equals(s.dimension())) return fail(player, "confirm.wrong_dimension");
+		boolean fromWorld = s.existing();
+		if (fromWorld && edit) settle(level, existing); // counts only blocks that are really there
 
 		String name = nameArg != null ? nameArg : existing != null ? existing.name() : null;
 		if (name == null) return fail(player, "confirm.need_name");
@@ -530,6 +546,19 @@ public final class GateService {
 		cand.setAnimationTicks(s.animationTicks);
 		cand.setRedstoneInverted(s.redstoneInverted);
 		cand.setGroupId(s.groupId);
+		Block oldBlock = existing != null ? manager.blockOf(existing) : null;
+		boolean blockChanged = edit && block != oldBlock;
+		if (fromWorld) {
+			if (!cfg.existingBlocks().allowIndestructible()) cand.setIndestructible(false);
+			if (!edit) {
+				cand.setExistingBlocks(true);
+				cand.setBlockState(BlockStateParser.serialize(s.existingState()));
+			} else if (!sameBox(cand, existing)) {
+				return fail(player, "edit.box_fixed");
+			} else if (blockChanged) {
+				cand.setBlockState(null);
+			}
+		}
 
 		// limits
 		boolean bypass = Perms.BYPASS_LIMITS.check(player);
@@ -572,19 +601,28 @@ public final class GateService {
 		Gate triggerInGate = manager.gateAt(level, trigger);
 		if (triggerInGate != null && triggerInGate != existing) return fail(player, "trigger.inside_other");
 
-		// overlap + air-only
-		Block oldBlock = existing != null ? manager.blockOf(existing) : null;
+		// overlap + air-only (or, for a gate of existing blocks, only that block)
 		List<BlockPos> invalid = new ArrayList<>();
 		for (BlockPos pos : GateGeometry.positions(cand)) {
 			Gate other = manager.gateAt(level, pos);
 			if (other != null && other != existing) return fail(player, "confirm.overlap", other.name());
 			Gate otherTrigger = manager.gateWithTrigger(level, pos);
 			if (otherTrigger != null && otherTrigger != existing) return fail(player, "confirm.overlap_trigger", otherTrigger.name());
-			if (inTheWay(level, pos, existing, oldBlock)) invalid.add(pos);
+			// other blocks replace those of an open gate: its opening must be really empty
+			boolean strict = fromWorld && blockChanged && existing.isOpen();
+			if (strict ? !level.getBlockState(pos).isAir() : unusable(level, pos, s, existing, oldBlock)) invalid.add(pos);
 		}
 		if (!invalid.isEmpty()) {
 			sessions.showInvalid(player, invalid);
-			return fail(player, "confirm.not_air", invalid.size());
+			return fail(player, fromWorld && !edit ? "confirm.not_same" : "confirm.not_air", invalid.size());
+		}
+		// taking over (or taking out) blocks of the world: only blocks the player could break by hand
+		if (fromWorld && (!edit || blockChanged)) {
+			for (BlockPos pos : GateGeometry.positions(cand)) {
+				if (!Protection.mayBreak(player, level, pos)) {
+					return fail(player, "confirm.protected", pos.getX(), pos.getY(), pos.getZ());
+				}
+			}
 		}
 
 		if (edit) sessions.restoreReplacedGateBlocks(s);
@@ -602,8 +640,21 @@ public final class GateService {
 		return !sessions.isMarker(level, pos);
 	}
 
+	/** A position that stops this session's gate: see {@link #inTheWay}, or not the chosen existing block. */
+	public boolean unusable(ServerLevel level, BlockPos pos, CreateSession s, Gate existing, Block oldBlock) {
+		if (!s.existing() || s.boxLocked()) return inTheWay(level, pos, existing, oldBlock);
+		return BlockFilter.adoptableState(level.getBlockState(pos)) != s.existingState() || sessions.isMarker(level, pos);
+	}
+
+	private static boolean sameBox(Gate a, Gate b) {
+		return a.minX() == b.minX() && a.minY() == b.minY() && a.minZ() == b.minZ()
+				&& a.maxX() == b.maxX() && a.maxY() == b.maxY() && a.maxZ() == b.maxZ();
+	}
+
+	/** Creates the gate: paid for and built in air, or (existing blocks) made of what already stands there. */
 	private boolean applyCreate(ServerPlayer player, ServerLevel level, Gate cand, Block block) {
-		Materials.Investment inv = Materials.invest(player, block, cand.totalCount());
+		Materials.Investment inv = cand.existingBlocks() ? new Materials.Investment(cand.totalCount(), 0)
+				: Materials.invest(player, block, cand.totalCount());
 		cand.setPlacedCount(0);
 		cand.setPaidCount(0);
 		cand.invest(inv.placed(), inv.paid());
@@ -623,8 +674,10 @@ public final class GateService {
 		cand.setId(id);
 		manager.add(cand);
 		manager.refreshActive(level, cand);
-		clearMarkers(level, cand);
-		placeBlocksUpTo(level, cand, cand.placedCount());
+		if (!cand.existingBlocks()) {
+			clearMarkers(level, cand);
+			placeBlocksUpTo(level, cand, cand.placedCount());
+		}
 
 		Messages.send(player, "confirm.created", cand.name(), cand.id());
 		if (!complete) Messages.send(player, repairKey("gate.incomplete"), cand.name(), cand.placedCount(), cand.totalCount());
@@ -633,17 +686,20 @@ public final class GateService {
 
 	private boolean applyEdit(ServerPlayer player, ServerLevel level, Gate gate, Gate cand, Block newBlock, Block oldBlock) {
 		boolean blockChanged = newBlock != oldBlock;
-		boolean boxChanged = gate.minX() != cand.minX() || gate.minY() != cand.minY() || gate.minZ() != cand.minZ()
-				|| gate.maxX() != cand.maxX() || gate.maxY() != cand.maxY() || gate.maxZ() != cand.maxZ();
+		boolean boxChanged = !sameBox(gate, cand);
 
 		// take the old gate out of the world first
 		if (blockChanged || boxChanged) forceOpen(level, gate);
 
 		if (blockChanged) {
-			Materials.refund(level, player, oldBlock, gate.paidCount());
+			// existing blocks were never paid: all of them leave the world here, so all come back
+			// (not for creative players, who don't pay for the new ones either)
+			boolean free = player.isCreative() && cfg().materials().creativeFree();
+			int back = !gate.existingBlocks() ? gate.paidCount() : free ? 0 : gate.placedCount();
+			Materials.refund(level, player, oldBlock, back);
 			cand.setPlacedCount(0);
 			cand.setPaidCount(0);
-			Materials.Investment inv = Materials.invest(player, newBlock, cand.totalCount());
+			Materials.Investment inv = Materials.invest(player, newBlock, cand.totalCount(), gate.existingBlocks());
 			cand.invest(inv.placed(), inv.paid());
 		} else if (cand.placedCount() > cand.totalCount()) {
 			int paidBefore = cand.paidCount();
@@ -682,12 +738,24 @@ public final class GateService {
 
 	// ------------------------------------------------------------------ remove / repair
 
-	public void remove(ServerPlayer remover, Gate gate) {
+	/**
+	 * Removes a gate. The blocks of a gate of existing blocks stay in (or return to) the world.
+	 * @param admin remove it even when something in the opening keeps blocks from returning; the
+	 *              remover then gets those blocks
+	 * @return false when blocks can't return to the world (not for admins); nothing changed then
+	 */
+	public boolean remove(ServerPlayer remover, Gate gate, boolean admin) {
 		ServerLevel level = level(gate);
-		sessions.cancelEditsOf(gate);
-		if (level != null) {
-			forceOpen(level, gate);
-			if (remover != null) Materials.refund(level, remover, manager.blockOf(gate), gate.paidCount());
+		if (gate.existingBlocks()) {
+			if (!leaveBlocks(level, remover, gate, admin)) return false;
+			sessions.cancelEditsOf(gate);
+		} else {
+			sessions.cancelEditsOf(gate);
+			if (level != null) {
+				forceOpen(level, gate);
+				// chests appear next to the remover, who may be in another dimension than the gate
+				Materials.refund(remover.level(), remover, manager.blockOf(gate), gate.paidCount());
+			}
 		}
 		manager.remove(gate);
 		heldBack.remove(gate.id());
@@ -696,6 +764,27 @@ public final class GateService {
 		lastVerify.remove(gate.id());
 		int id = gate.id();
 		GatesPlus.get().storage().run(s -> s.deleteGate(id));
+		return true;
+	}
+
+	/** Puts every block of a gate of existing blocks that isn't in the world back in its place. */
+	private boolean leaveBlocks(ServerLevel level, ServerPlayer remover, Gate gate, boolean admin) {
+		List<BlockPos> free = new ArrayList<>();
+		int missing = gate.isOpen() ? gate.placedCount() : 0;
+		if (level != null) {
+			settle(level, gate);
+			if (!gate.isOpen()) missing = Math.max(0, gate.placedCount() - (gate.totalCount() - countMissing(level, gate)));
+			for (BlockPos pos : GateGeometry.positions(gate)) if (level.getBlockState(pos).isAir()) free.add(pos);
+		}
+		if (missing > free.size() && !admin) return false;
+		List<BlockPos> place = free.subList(0, Math.min(missing, free.size()));
+		if (!place.isEmpty()) {
+			BlockState state = stateOf(gate);
+			pushOut(level, gate, place);
+			for (BlockPos pos : place) placeBlock(level, pos, state);
+		}
+		Materials.giveBack(remover.level(), remover, manager.blockOf(gate), missing - place.size());
+		return true;
 	}
 
 	/**
@@ -730,13 +819,13 @@ public final class GateService {
 			Messages.send(player, "repair.obstructed", gate.name());
 			return;
 		}
-		Materials.Investment inv = Materials.invest(player, block, wanted);
+		Materials.Investment inv = Materials.invest(player, block, wanted, gate.existingBlocks());
 		if (inv.placed() == 0) {
 			Messages.send(player, "repair.no_blocks", gate.name(), gate.placedCount(), gate.totalCount(),
 					block.getName().getString());
 			return;
 		}
-		BlockState state = block.defaultBlockState();
+		BlockState state = stateOf(gate);
 		for (int i = 0; i < inv.placed() && i < holes.size(); i++) placeBlock(level, holes.get(i), state);
 		gate.invest(inv.placed(), inv.paid());
 		lastVerify.put(gate.id(), level.getGameTime());

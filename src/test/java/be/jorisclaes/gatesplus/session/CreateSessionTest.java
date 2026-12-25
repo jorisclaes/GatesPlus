@@ -105,4 +105,34 @@ class CreateSessionTest {
 		assertEquals(CreateSession.Mode.CORNERS, s.mode());
 		assertEquals(new BlockPos(4, 0, 0), s.corner2());
 	}
+
+	@Test
+	void existingBlocksLastUntilBothCornersAreGone() {
+		CreateSession s = session();
+		s.block = "minecraft:dirt";
+		s.indestructible = true;
+		s.enterExisting("minecraft:stone", null, false);
+		s.clickCorner(new BlockPos(0, 5, 0));
+		s.clickCorner(new BlockPos(3, 2, 0));
+		assertEquals("minecraft:stone", s.block);
+		assertFalse(s.indestructible);
+		s.undo();
+		assertTrue(s.existing()); // corner 1 is still an existing block
+		s.undo();
+		assertFalse(s.existing());
+		assertEquals("minecraft:dirt", s.block);
+		assertTrue(s.indestructible);
+	}
+
+	@Test
+	void editingAGateOfExistingBlocksKeepsItsCorners() {
+		CreateSession s = new CreateSession(CreateSession.Type.EDIT, UUID.randomUUID(), 4);
+		s.prefill("minecraft:overworld", new BlockPos(0, 5, 0), new BlockPos(3, 2, 0), new BlockPos(5, 2, 0), "minecraft:stone");
+		s.lockBox();
+		assertEquals(CreateSession.Point.TRIGGER, s.undo());
+		assertNull(s.undo());
+		assertFalse(s.clearCorner(CreateSession.Point.CORNER1));
+		assertTrue(s.hasBox());
+		assertTrue(s.existing());
+	}
 }

@@ -49,11 +49,19 @@ class SqlGateStorageTest {
 			assertEquals(GateStatus.INCOMPLETE, loaded.status());
 			assertNull(loaded.groupId());
 
+			assertFalse(loaded.existingBlocks());
+			assertNull(loaded.blockState());
+
+			loaded.setExistingBlocks(true);
+			loaded.setBlockState("minecraft:oak_log[axis=x]");
 			loaded.setOpen(true);
 			loaded.setGroupId(7);
 			s.updateGate(loaded);
 			Gate again = s.loadGates().getFirst();
 			assertTrue(again.isOpen());
+			assertTrue(again.existingBlocks());
+			assertEquals("minecraft:oak_log[axis=x]", again.blockState());
+			assertEquals(1234L, again.createdAt());
 			assertEquals(7, again.groupId());
 
 			s.deleteGate(id);
@@ -122,11 +130,35 @@ class SqlGateStorageTest {
 		}
 		try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + db);
 				var st = c.createStatement()) {
-			st.executeUpdate("UPDATE gp_schema_version SET version = 999");
+			try (var rs = st.executeQuery("SELECT version FROM gp_schema_version")) {
+				assertTrue(rs.next());
+				assertEquals("beta-1.0.0", rs.getString(1)); // = the release that introduced the schema
+			}
+			st.executeUpdate("UPDATE gp_schema_version SET version = 'release-9.0.0'");
 		}
 		try (SqlGateStorage s = SqlGateStorage.sqlite(db)) {
 			StorageException e = assertThrows(StorageException.class, s::init);
 			assertTrue(e.getMessage().contains("newer"), e.getMessage());
+		}
+	}
+
+	@Test
+	void databaseOfATestBuildIsRefusedAndKept(@TempDir Path dir) throws Exception {
+		Path db = dir.resolve("old.db");
+		try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + db); var st = c.createStatement()) {
+			st.executeUpdate("CREATE TABLE gp_schema_version (version INT NOT NULL)");
+			st.executeUpdate("INSERT INTO gp_schema_version (version) VALUES (3)");
+			st.executeUpdate("CREATE TABLE gp_gates (id INT)");
+			st.executeUpdate("INSERT INTO gp_gates (id) VALUES (12)");
+		}
+		try (SqlGateStorage s = SqlGateStorage.sqlite(db)) {
+			StorageException e = assertThrows(StorageException.class, s::init);
+			assertTrue(e.getMessage().contains("test build"), e.getMessage());
+		}
+		try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + db); var st = c.createStatement();
+				var rs = st.executeQuery("SELECT id FROM gp_gates")) {
+			assertTrue(rs.next());
+			assertEquals(12, rs.getInt(1));
 		}
 	}
 }

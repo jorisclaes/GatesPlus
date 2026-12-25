@@ -239,6 +239,10 @@ public final class GpCommand {
 			Messages.send(p, "set.block.not_allowed", shortId(id));
 			return 0;
 		}
+		if (s.existing() && s.type() == CreateSession.Type.CREATE) {
+			Messages.send(p, "set.block.existing");
+			return 0;
+		}
 		s.block = id;
 		Messages.send(p, "set.block.done", shortId(id));
 		gates().sessions().sync(p);
@@ -299,6 +303,10 @@ public final class GpCommand {
 		if (s == null) return 0;
 		if (!Perms.SET_INDESTRUCTIBLE.check(p)) {
 			Messages.send(p, "no_permission");
+			return 0;
+		}
+		if (on && s.existing() && !GatesPlus.get().config().existingBlocks().allowIndestructible()) {
+			Messages.send(p, "set.indestructible.existing");
 			return 0;
 		}
 		s.indestructible = on;
@@ -470,9 +478,15 @@ public final class GpCommand {
 		}
 		// own edit session of this gate: end it quietly first (markers give gate blocks back)
 		CreateSession own = gates().sessions().get(p);
-		if (own != null && own.type() == CreateSession.Type.EDIT && own.gateId() == g.id()) gates().sessions().end(p, false);
-		gates().remove(p, g);
-		Messages.send(p, "rm.done", g.name(), g.id());
+		// (a gate of existing blocks has no such markers and may refuse, so its session stays)
+		if (own != null && own.type() == CreateSession.Type.EDIT && own.gateId() == g.id() && !g.existingBlocks()) {
+			gates().sessions().end(p, false);
+		}
+		if (!gates().remove(p, g, admin)) {
+			Messages.send(p, "rm.blocked", g.name());
+			return 0;
+		}
+		Messages.send(p, g.existingBlocks() ? "rm.done_existing" : "rm.done", g.name(), g.id());
 		return 1;
 	}
 

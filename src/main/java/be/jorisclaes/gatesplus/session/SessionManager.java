@@ -35,6 +35,7 @@ import net.minecraft.world.phys.Vec3;
 
 import be.jorisclaes.gatesplus.GatesPlus;
 import be.jorisclaes.gatesplus.config.GatesPlusConfig;
+import be.jorisclaes.gatesplus.gate.BlockFilter;
 import be.jorisclaes.gatesplus.gate.Gate;
 import be.jorisclaes.gatesplus.gate.GateDirection;
 import be.jorisclaes.gatesplus.gate.GateManager;
@@ -71,6 +72,8 @@ public final class SessionManager {
 	/** A fake block display only one player sees; state = the real block it outlines. */
 	private record Highlight(int entityId, BlockState state) {}
 
+	/** Glow colour around a selection of existing blocks. */
+	private static final int EXISTING_GLOW = 0x55FF55;
 	/** Glow colour of blocks in the way. */
 	private static final int BLOCKED_GLOW = 0xFF2020;
 	/** Larger boxes are not scanned live (confirm still checks every block). */
@@ -133,11 +136,13 @@ public final class SessionManager {
 		s.groupId = gate.groupId();
 		sessions.put(player.getUUID(), s);
 		service.lock(gate);
+		if (gate.existingBlocks()) s.lockBox();
 		giveTools(player);
 		// the corners get real marker blocks, exactly as when the gate was created with the axe
 		// (a closed gate: the marker takes the place of the gate block until the session ends)
 		ServerLevel level = service.level(gate);
-		if (level != null) {
+		// (not for a gate of existing blocks: its corners can't change)
+		if (level != null && !s.boxLocked()) {
 			for (CreateSession.Point corner : new CreateSession.Point[] { CreateSession.Point.CORNER1, CreateSession.Point.CORNER2 }) {
 				BlockPos pos = corner == CreateSession.Point.CORNER1 ? s.corner1() : s.corner2();
 				if (level.isLoaded(pos)) placeWandMarker(player, level, s, pos, corner);
@@ -281,6 +286,10 @@ public final class SessionManager {
 		if (s == null || s.type() != CreateSession.Type.EDIT) return false;
 		Gate gate = service.manager().byId(s.gateId());
 		if (gate == null || service.manager().gateAt(level, pos) != gate) return false;
+		if (s.boxLocked()) {
+			Messages.actionBar(player, "edit.box_fixed");
+			return true;
+		}
 		BlockState old = level.getBlockState(pos);
 		if (!old.is(service.manager().blockOf(gate))) return false;
 		CreateSession.Point corner = MarkerBlocks.cornerOfItem(stack);
@@ -309,8 +318,9 @@ public final class SessionManager {
 		CreateSession s = get(player);
 		if (s == null || corner == null) return false;
 		String dim = GateManager.dimensionId(level);
-		if (s.dimension() != null && !s.dimension().equals(dim)) {
-			Messages.actionBar(player, "wand.other_dimension");
+		boolean otherDimension = s.dimension() != null && !s.dimension().equals(dim);
+		if (otherDimension || s.boxLocked()) {
+			Messages.actionBar(player, otherDimension ? "wand.other_dimension" : "edit.box_fixed");
 			// give the item back (survival consumed it); the block itself is removed by the caller
 			if (replaced == null && !player.hasInfiniteMaterials()) {
 				player.getInventory().add(MarkerBlocks.create(player, corner));
@@ -342,6 +352,57 @@ public final class SessionManager {
 		}
 		if (!hadBox && s.hasBox()) Messages.send(player, "wand.hint_trigger_marker");
 		sync(player);
+		return true;
+	}
+
+	/**
+	 * Decides what a click for a corner selects. The first corner chooses: an allowed block = that
+	 * block itself (gate of existing blocks), anything else or sneaking = the air in front of it. The
+	 * second corner follows the first.
+	 * @return true when the clicked block itself becomes the corner
+	 */
+	private boolean pickExisting(ServerPlayer player, ServerLevel level, CreateSession s, BlockPos clicked,
+			boolean otherCornerSet) {
+		if (otherCornerSet) return s.existing();
+		s.leaveExisting();
+		var cfg = GatesPlus.get().config().existingBlocks();
+		if (s.type() != CreateSession.Type.CREATE || !cfg.enabled() || player.isShiftKeyDown()) return false;
+		BlockState state = BlockFilter.adoptableState(level.getBlockState(clicked));
+		if (state == null || isMarker(level, clicked) || service.manager().gateAt(level, clicked) != null
+				|| service.manager().gateWithTrigger(level, clicked) != null) return false;
+		s.enterExisting(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), state, cfg.allowIndestructible());
+		Messages.send(player, "create.existing_mode", state.getBlock().getName().getString());
+		return true;
+	}
+
+	/**
+	 * Right-click with marker 1 or 2 on a block: for a gate of existing blocks that block becomes the
+	 * corner. The marker isn't placed (it would take the place of the player's block).
+	 * @return false when the marker should be placed as usual
+	 */
+	public boolean useMarkerOnExisting(ServerPlayer player, ServerLevel level, BlockPos pos, CreateSession.Point corner) {
+		CreateSession s = get(player);
+		if (s == null || s.type() != CreateSession.Type.CREATE || !GatesPlus.get().config().session().markersSetCorner()) return false;
+		String dim = GateManager.dimensionId(level);
+		if (s.dimension() != null && !s.dimension().equals(dim)) return false;
+		boolean otherSet = (corner == CreateSession.Point.CORNER1 ? s.corner2() : s.corner1()) != null;
+		if (!pickExisting(player, level, s, pos, otherSet)) return false;
+		s.setDimension(dim);
+		invalid.remove(player.getUUID());
+		boolean hadBox = s.hasBox();
+		s.setCorner(corner, pos);
+		removeStaleMarkers(player, s);
+		String key = corner == CreateSession.Point.CORNER1 ? "wand.corner1" : "wand.corner2";
+		String suffix = Messages.raw(player, "wand.on_existing");
+		if (s.hasBox()) {
+			Messages.actionBar(player, key + "_box", pos.getX(), pos.getY(), pos.getZ(), suffix,
+					s.sizeX(), s.sizeY(), s.sizeZ(), s.volume());
+		} else {
+			Messages.actionBar(player, key, pos.getX(), pos.getY(), pos.getZ(), suffix);
+		}
+		if (!hadBox && s.hasBox()) Messages.send(player, "wand.hint_trigger_marker");
+		sync(player);
+		resendFakeLater(player); // the server resends the clicked block over the fake corner
 		return true;
 	}
 
@@ -422,16 +483,23 @@ public final class SessionManager {
 		CreateSession.Point markerCorner = clickedMarker != null ? clickedMarker.corner()
 				: MarkerBlocks.cornerOfCustom(level.getBlockState(clicked));
 		// both corners are set: the third click picks the trigger block
-		if (markerCorner == null && s.mode() == CreateSession.Mode.TRIGGER) {
+		if ((markerCorner == null || s.boxLocked()) && s.mode() == CreateSession.Mode.TRIGGER) {
 			trySetTrigger(player, s, clicked);
 			sync(player);
 			return;
 		}
 		boolean hadBox = s.hasBox();
-		BlockPos pos = markerCorner != null || editedGateBlock(level, s, clicked) ? clicked : clicked.relative(face);
-		String suffix = markerCorner != null ? Messages.raw(player, "wand.on_marker") : "";
-		CreateSession.SetResult r = markerCorner != null ? s.setCorner(markerCorner, pos) : s.clickCorner(pos);
+		boolean picked = false;
 		if (markerCorner == null) {
+			picked = pickExisting(player, level, s, clicked, s.corner1() != null || s.corner2() != null);
+		} else if ((markerCorner == CreateSession.Point.CORNER1 ? s.corner2() : s.corner1()) == null) {
+			s.leaveExisting(); // a marker as first corner: a gate in air
+		}
+		BlockPos pos = markerCorner != null || picked || editedGateBlock(level, s, clicked) ? clicked : clicked.relative(face);
+		String suffix = markerCorner != null ? Messages.raw(player, "wand.on_marker")
+				: picked ? Messages.raw(player, "wand.on_existing") : "";
+		CreateSession.SetResult r = markerCorner != null ? s.setCorner(markerCorner, pos) : s.clickCorner(pos);
+		if (markerCorner == null && !picked) {
 			placeWandMarker(player, level, s, pos,
 					r == CreateSession.SetResult.CORNER1 ? CreateSession.Point.CORNER1 : CreateSession.Point.CORNER2);
 		}
@@ -648,7 +716,7 @@ public final class SessionManager {
 		List<BlockPos> out = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(a, b)) {
 			if (!level.isLoaded(p)) continue;
-			if (service.inTheWay(level, p, existing, oldBlock)) {
+			if (service.unusable(level, p, s, existing, oldBlock)) {
 				out.add(p.immutable());
 				if (out.size() >= SelectionSyncPayload.MAX_INVALID) break;
 			}
@@ -760,10 +828,21 @@ public final class SessionManager {
 	 */
 	private void showRangeMarks(ServerPlayer player, CreateSession s, List<BlockPos> outside) {
 		clearRangeMarks(player);
-		int[] b = rangeShell(s);
-		if (b == null) return;
 		ServerLevel level = player.level();
 		List<Integer> ids = new ArrayList<>();
+		if (s.existing() && s.hasBox() && (s.dimension() == null || s.dimension().equals(GateManager.dimensionId(level)))) {
+			// existing blocks aren't covered by fake glass: one green outline around all of them
+			Gate box = boxOf(s);
+			Integer id = sendFakeDisplay(player, level, new BlockPos(box.minX(), box.minY(), box.minZ()),
+					Blocks.STAINED_GLASS.lime().defaultBlockState(), new Vector3f(-0.01f, -0.01f, -0.01f),
+					new Vector3f(box.sizeX() + 0.02f, box.sizeY() + 0.02f, box.sizeZ() + 0.02f), EXISTING_GLOW);
+			if (id != null) ids.add(id);
+		}
+		int[] b = rangeShell(s);
+		if (b == null) {
+			rangeMarks.put(player.getUUID(), ids.stream().mapToInt(Integer::intValue).toArray());
+			return;
+		}
 		// six slabs, a little inset so they never z-fight with the faces of neighbouring blocks
 		int[][] slabs = {
 				{ b[0], b[1], b[2], b[3], b[1], b[5] }, { b[0], b[4], b[2], b[3], b[4], b[5] },
@@ -854,7 +933,7 @@ public final class SessionManager {
 		Map<BlockPos, BlockState> fake = new HashMap<>();
 		// never cover a block in the way: the player must see (and remove) it; it gets a red outline
 		Set<BlockPos> blocked = new HashSet<>(invalid.getOrDefault(player.getUUID(), List.of()));
-		if (s.hasBox()) {
+		if (s.hasBox() && !s.existing()) {
 			BlockPos a = s.corner1(), b = s.corner2();
 			int x1 = Math.min(a.getX(), b.getX()), x2 = Math.max(a.getX(), b.getX());
 			int y1 = Math.min(a.getY(), b.getY()), y2 = Math.max(a.getY(), b.getY());

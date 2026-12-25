@@ -40,7 +40,7 @@ Bekende 26.3-namen: `EntityTypes.BLOCK_DISPLAY`, `Blocks.STAINED_GLASS.lime()`, 
 - Nieuwe spelersmelding: sleutel in **zowel** `src/main/resources/gatesplus/lang/nl.yml` als `en.yml`. Quote YAML-sleutels `"on"`, `"off"`, `"yes"`, `"no"`. Let op: in sed betekent `&` in de vervanging "de gevonden tekst" – gebruik Python om taalbestanden te bewerken.
 - Nieuw commando / permissie / config-optie → ook `README.md` (Engels) en `README.nl.md` (gebruikershandleiding) bijwerken; nieuwe gebruikersbeslissing → lijst in `CLAUDE.md`.
 - Nieuwe permissie: enum in `util/Perms.java` + tabel in `README.md` en `README.nl.md`.
-- Schema-wijziging: nieuwe migratie toevoegen aan `SchemaMigrator.MIGRATIONS` (nooit V1 aanpassen).
+- Schema-wijziging: nieuwe migratie met het releasenummer toevoegen aan `SchemaMigrator.MIGRATIONS`; het schema van een uitgebrachte release nooit aanpassen (`beta-1.0.0` mag nog tot die release uit is).
 
 ## 4. Bouwen en testen
 

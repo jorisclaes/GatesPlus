@@ -14,10 +14,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
 
 import be.jorisclaes.gatesplus.GatesPlus;
 import be.jorisclaes.gatesplus.config.GatesPlusConfig;
@@ -78,6 +82,32 @@ public final class BlockFilter {
 		}
 		if (block == Blocks.BEDROCK || block == Blocks.BARRIER || block == Blocks.STRUCTURE_VOID) return "admin block";
 		return null;
+	}
+
+	/**
+	 * For a gate made of blocks that are already in the world: the state to put back when it closes,
+	 * i.e. the default state in the same orientation. Null when the block isn't allowed or differs in
+	 * another way (double slab, snow layers, waterlogged, ...): the gate would put back something else.
+	 */
+	public static BlockState adoptableState(BlockState state) {
+		if (state.isAir() || !allowed.containsValue(state.getBlock())) return null;
+		BlockState out = state.getBlock().defaultBlockState();
+		out = copy(state, out, BlockStateProperties.AXIS);
+		out = copy(state, out, BlockStateProperties.HORIZONTAL_AXIS);
+		out = copy(state, out, BlockStateProperties.FACING);
+		out = copy(state, out, BlockStateProperties.HORIZONTAL_FACING);
+		// bars, panes, fences and walls: their connections are computed again when the gate closes
+		if (connects(state)) return state.getFluidState().isEmpty() ? out : null;
+		return out == state ? out : null;
+	}
+
+	private static <T extends Comparable<T>> BlockState copy(BlockState from, BlockState to, Property<T> p) {
+		return from.hasProperty(p) ? to.setValue(p, from.getValue(p)) : to;
+	}
+
+	/** Bars, panes, fences and walls: their shape depends on the blocks next to them. */
+	static boolean connects(BlockState state) {
+		return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock;
 	}
 
 	public static Map<String, Block> allowed() {

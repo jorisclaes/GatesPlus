@@ -113,6 +113,16 @@ redstone:
   # de poort sluit tot aan dat blok en zakt verder zodra het weg is.
   entity-in-gate: suffocate
 
+# Poorten van blokken die al in de wereld staan (eerst de muur bouwen, dan er een poort van maken).
+# De blokken blijven staan als de poort verwijderd wordt; er wordt niets betaald of teruggegeven.
+existing-blocks:
+  # true  = klikken op een toegestaan blok kiest dat blok zelf (sneak + klik = de lucht ervoor)
+  # false = klikken kiest altijd de lucht ervoor; poorten worden alleen in lucht gebouwd
+  enabled: true
+  # true = deze poorten mogen onbreekbaar zijn. Zonder claim-mod kunnen spelers dan
+  #        elkaars muren vergrendelen.
+  allow-indestructible: false
+
 protection:
   # admins (permissie gatesplus.admin.break) mogen onbreekbare poorten breken in creative
   allow-op-break: false

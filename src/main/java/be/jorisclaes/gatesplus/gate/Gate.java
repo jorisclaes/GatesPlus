@@ -27,6 +27,10 @@ public final class Gate {
 	private GateStatus status;
 	private int placedCount;
 	private int paidCount;
+	/** Made of blocks that were already in the world: they stay there when the gate is removed. */
+	private boolean existingBlocks;
+	/** Exact state of those blocks ("minecraft:oak_log[axis=x]"), or null = the default state of the block. */
+	private String blockState;
 	private final long createdAt;
 
 	public Gate(int id, UUID ownerUuid, String ownerName, String name, long createdAt) {
@@ -58,6 +62,8 @@ public final class Gate {
 		status = other.status;
 		placedCount = other.placedCount;
 		paidCount = other.paidCount;
+		existingBlocks = other.existingBlocks;
+		blockState = other.blockState;
 	}
 
 	// ---- identity / ownership ----
@@ -147,10 +153,18 @@ public final class Gate {
 	public int paidCount() { return paidCount; }
 	public void setPaidCount(int c) { this.paidCount = c; }
 
-	/** Adds invested blocks, of which {@code paid} were paid for. */
+	public boolean existingBlocks() { return existingBlocks; }
+	public void setExistingBlocks(boolean v) { this.existingBlocks = v; }
+	public String blockState() { return blockState; }
+	public void setBlockState(String s) { this.blockState = s; }
+
+	/**
+	 * Adds invested blocks, of which {@code paid} were paid for. A gate of existing blocks never
+	 * counts paid blocks: its blocks stay in the world on removal, so refunding them would dupe.
+	 */
 	public void invest(int count, int paid) {
 		placedCount = Math.min(totalCount(), placedCount + count);
-		paidCount = Math.min(placedCount, paidCount + paid);
+		paidCount = existingBlocks ? 0 : Math.min(placedCount, paidCount + paid);
 	}
 
 	/** Removes invested blocks; the unpaid part decreases first. */

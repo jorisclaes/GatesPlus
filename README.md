@@ -93,6 +93,23 @@ Now put a lever on (or next to) the trigger block. Lever on = gate open, lever o
 
 With markers only, placing a marker always sets its corner immediately, and breaking it removes that corner again (there is no axe to undo with).
 
+## A gate of existing blocks
+
+Build your wall first, then turn it into a gate:
+
+1. `/gp create` and **left click a corner block of your wall**. If that is an [allowed block](#configuration), the click selects the block itself and the gate takes over its material.
+2. Left click the block in the other corner, then the trigger block.
+3. `/gp confirm <name>`. You pay nothing.
+
+- **All the same.** All blocks in the selection must be the same block, without holes and with the same orientation (e.g. logs). Anything that doesn't match is marked red. Double slabs and waterlogged blocks can't be used.
+- **Want a new gate in the air** against such a block? **Sneak + click** for the first corner puts the corner in the air in front of it. The second corner simply follows the first.
+- **With marker blocks** it works too: right click the corner block with "1" or "2". The marker is not placed then.
+- **Removing** leaves the blocks where they are, so you get nothing back. If the gate is open, the blocks return first. If the opening isn't clear, `/gp remove` refuses until you clear it. An admin can always remove the gate: blocks that can't return go to the admin's inventory or into chests.
+- **Changing** works with `/gp edit`, except for the corners. `/gp set block` swaps the material: you pay the new blocks and get the old ones back. Those new blocks stay as well when the gate is removed.
+- **Breakable.** By default these gates can't be indestructible (`existing-blocks.allow-indestructible`), so nobody can lock someone else's wall.
+
+> **For server admins:** a player can only make a gate of blocks they may break themselves. GatesPlus checks spawn protection and claim mods that use the Fabric block break event; other claim mods are not recognised. Without a claim mod the server doesn't know who owns a block, so someone can also use another player's wall as a gate. An admin undoes that with `/gp remove`. `existing-blocks.enabled: false` turns the feature off.
+
 ## The selection axe and marker blocks
 
 During `/gp create` or `/gp edit` you hold a glowing **wooden axe** (the selection axe).
@@ -100,6 +117,7 @@ During `/gp create` or `/gp edit` you hold a glowing **wooden axe** (the selecti
 | Action | What happens |
 |---|---|
 | **Left click** a block | Sets a corner on the **air block in front of** the face you click and places that corner's **marker block** there (yellow "1" or red "2"), just as if you had placed the marker yourself. First click = corner 1, second = corner 2, third = the **trigger block** (the clicked block itself). To correct corner 2, right click first. If there is water or grass there, only you see the marker. |
+| **Left click** an allowed block (first corner) | Puts the corner **on that block itself**: a [gate of existing blocks](#a-gate-of-existing-blocks). **Sneak + left click** = the air block in front after all. |
 | **Left click** a marker block | Sets the corner **on the marker block itself** (see below). |
 | **Right click** | Removes the last point you set: first the trigger block, then corner 2, then corner 1. That corner's marker disappears too (a marker from your inventory comes back as an item). |
 | **Left click** a block of the gate you are editing (`/gp edit`) | Sets the corner **on that gate block**; the marker temporarily takes its place (this is how you put back an undone corner of a closed gate). The gate block returns on confirm/cancel. |
@@ -170,7 +188,7 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp info [id\|name]` | All details of a gate. Without a name in a session: your session's data (including unconfirmed changes). |
 | `/gp repair [id\|name]` | Fills in missing blocks from your inventory. Without a name: the gate you are editing. The server may disable or restrict this (`repair` config). |
 | `/gp claim` | Collects stored blocks (when there was no room for chests on removal): as many chests as fit here, the rest stays stored. |
-| `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back. Without a name: the gate you are editing (the session ends). |
+| `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back (a gate of existing blocks stays standing). Without a name: the gate you are editing (the session ends). |
 | `/gp config reload` | Reloads `config.yml` and the language files (admin). Vanilla `/reload` does this too. |
 | `/gp config export [en\|nl]` | Writes `config.yml` again with explanations in that language, keeping your values (admin). |
 | `/gp devstats` | Turns dev mode on/off (admin), see [below](#info-window-and-dev-mode). |
@@ -194,7 +212,7 @@ Every gate has an **id** that is unique on the whole server (`#12`) and a **name
 
 ## How a gate works
 
-- **Only in air.** A gate is only built where there is air (and marker blocks). If something is in the way, you already see those blocks in red while selecting, and `/gp confirm` refuses until you have removed them yourself. GatesPlus never replaces or removes existing blocks, so you cannot use it for mining.
+- **Only in air**, except for a [gate of existing blocks](#a-gate-of-existing-blocks). A new gate is only built where there is air (and marker blocks). If something is in the way, you already see those blocks in red while selecting, and `/gp confirm` refuses until you have removed them yourself. GatesPlus never replaces or removes existing blocks, so you cannot use it for mining.
 - **Shape.** Any rectangular box: a wall, a floor (trapdoor) or a thick block, within the limits in the config.
 - **Trigger block.** Exactly one per gate, at most `max-trigger-distance` blocks (5 by default) from the gate. It can be a normal block you put a lever on, or a lever, button or pressure plate itself.
 - **Closed by default.** Without power on the trigger the gate is closed; with power it opens (or the other way round with `/gp set redstone inverted`).
@@ -340,6 +358,10 @@ redstone:
   allow-inverted: true
   entity-in-gate: suffocate  # suffocate | push | wait (players/mobs in the opening when closing)
 
+existing-blocks:             # gates made of blocks that are already there
+  enabled: true              # false = clicking always selects the air in front of the block
+  allow-indestructible: false # true = these gates may be indestructible
+
 protection:
   allow-op-break: false
 
@@ -361,7 +383,9 @@ materials:
 - **SQLite** (default): a file `config/gatesplus/gatesplus.db`, nothing to set up.
 - **MySQL**: set `storage.type: mysql`, fill in the details and restart the server. The tables are created automatically.
 
-The database has a schema version and is upgraded automatically when the mod is updated (with SQLite a backup is made first).
+The database remembers the GatesPlus release that introduced its structure (e.g. `beta-1.0.0`) and is upgraded automatically on an update when needed (with SQLite a backup is made first).
+
+**Coming from a test build from before `beta-1.0.0`:** that database is refused (and not deleted). Remove your gates with the old version first if you still need the blocks, then delete `gatesplus.db` and restart.
 
 ## Languages and custom messages
 
@@ -379,7 +403,7 @@ The gate belongs to another player (for example another account). Admins see all
 There is an item or a vehicle in the opening (or a player/animal with `entity-in-gate: wait`), the gate is broken/incomplete (red name in `/gp list`), or the trigger still has power.
 
 **I can't build a gate: something is in the way.**
-Gates are only built in air. Remove the blocks marked in red, or use marker blocks for corners in mid-air.
+A new gate is only built in air. To turn a wall that is already there into a gate, click the blocks of that wall themselves. Otherwise remove the blocks marked in red, or use marker blocks for corners in mid-air.
 
 ## License
 

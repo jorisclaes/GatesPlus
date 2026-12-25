@@ -26,9 +26,17 @@ public final class Materials {
 	 * require-blocks get them for free but unpaid, so nothing is refunded later.
 	 */
 	public static Investment invest(ServerPlayer player, Block block, int wanted) {
+		return invest(player, block, wanted, false);
+	}
+
+	/**
+	 * @param alwaysPay also take blocks when require-blocks is off: blocks of a gate of existing blocks
+	 *                  stay in the world on removal, so free ones could be farmed (creative stays free)
+	 */
+	public static Investment invest(ServerPlayer player, Block block, int wanted, boolean alwaysPay) {
 		GatesPlusConfig.Materials cfg = GatesPlus.get().config().materials();
 		if (wanted <= 0) return new Investment(0, 0);
-		if (!cfg.requireBlocks() || (player.isCreative() && cfg.creativeFree())) {
+		if ((!cfg.requireBlocks() && !alwaysPay) || (player.isCreative() && cfg.creativeFree())) {
 			return new Investment(wanted, 0);
 		}
 		int taken = take(player, block.asItem(), wanted);
@@ -64,8 +72,13 @@ public final class Materials {
 	 * when more than chest-threshold items come back.
 	 */
 	public static void refund(ServerLevel level, ServerPlayer player, Block block, int count) {
+		if (GatesPlus.get().config().materials().returnOnRemove()) giveBack(level, player, block, count);
+	}
+
+	/** Like {@link #refund}, but also when return-on-remove is off. */
+	public static void giveBack(ServerLevel level, ServerPlayer player, Block block, int count) {
+		if (count <= 0) return;
 		GatesPlusConfig.Materials cfg = GatesPlus.get().config().materials();
-		if (count <= 0 || !cfg.returnOnRemove()) return;
 		Item item = block.asItem();
 		List<ItemStack> stacks = new ArrayList<>();
 		int max = new ItemStack(item).getMaxStackSize();

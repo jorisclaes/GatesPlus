@@ -26,7 +26,7 @@ public final class SqlGateStorage implements GateStorage {
 	private static final String GATE_COLUMNS = "owner_uuid, owner_name, group_id, scope_key, name, dimension, "
 			+ "min_x, min_y, min_z, max_x, max_y, max_z, trigger_x, trigger_y, trigger_z, trigger_block, block, "
 			+ "indestructible, fireproof, animation_enabled, direction, animation_ticks, redstone_inverted, "
-			+ "is_open, status, placed_count, paid_count, total_count, created_at";
+			+ "is_open, status, placed_count, paid_count, total_count, existing_blocks, block_state, created_at";
 
 	private final SqlDialect dialect;
 	private final HikariConfig hikariConfig;
@@ -121,6 +121,8 @@ public final class SqlGateStorage implements GateStorage {
 				g.setStatus(GateStatus.valueOf(rs.getString("status")));
 				g.setPlacedCount(rs.getInt("placed_count"));
 				g.setPaidCount(rs.getInt("paid_count"));
+				g.setExistingBlocks(rs.getBoolean("existing_blocks"));
+				g.setBlockState(rs.getString("block_state"));
 				out.add(g);
 			}
 		} catch (SQLException | IllegalArgumentException e) {
@@ -131,13 +133,13 @@ public final class SqlGateStorage implements GateStorage {
 
 	@Override
 	public int insertGate(Gate g) throws StorageException {
-		String placeholders = "?, ".repeat(29);
+		String placeholders = "?, ".repeat(31);
 		String sql = "INSERT INTO gp_gates (" + GATE_COLUMNS + ") VALUES ("
 				+ placeholders.substring(0, placeholders.length() - 2) + ")";
 		try (Connection c = dataSource.getConnection();
 				PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			bindGate(ps, g);
-			ps.setLong(29, g.createdAt());
+			ps.setLong(31, g.createdAt());
 			ps.executeUpdate();
 			try (ResultSet keys = ps.getGeneratedKeys()) {
 				if (!keys.next()) throw new StorageException("No id generated for gate " + g.name());
@@ -154,14 +156,14 @@ public final class SqlGateStorage implements GateStorage {
 		try (Connection c = dataSource.getConnection();
 				PreparedStatement ps = c.prepareStatement("UPDATE gp_gates SET " + set + " WHERE id = ?")) {
 			bindGate(ps, g);
-			ps.setInt(29, g.id());
+			ps.setInt(31, g.id());
 			ps.executeUpdate();
 		} catch (SQLException e) {
 			throw new StorageException("Updating gate failed: " + e.getMessage(), e);
 		}
 	}
 
-	/** Binds parameters 1..28 (everything except created_at). */
+	/** Binds parameters 1..30 (everything except created_at). */
 	private static void bindGate(PreparedStatement ps, Gate g) throws SQLException {
 		int i = 1;
 		ps.setString(i++, g.ownerUuid().toString());
@@ -192,7 +194,9 @@ public final class SqlGateStorage implements GateStorage {
 		ps.setString(i++, g.status().name());
 		ps.setInt(i++, g.placedCount());
 		ps.setInt(i++, g.paidCount());
-		ps.setInt(i, g.totalCount());
+		ps.setInt(i++, g.totalCount());
+		ps.setBoolean(i++, g.existingBlocks());
+		ps.setString(i, g.blockState());
 	}
 
 	@Override

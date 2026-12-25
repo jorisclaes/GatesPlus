@@ -22,6 +22,19 @@ class GateTest {
 	}
 
 	@Test
+	void existingBlocksNeverCountAsPaid() {
+		Gate g = new Gate(1, UUID.randomUUID(), "a", "g", 0);
+		g.setBox(0, 0, 0, 3, 3, 0); // 16 blocks
+		g.setExistingBlocks(true);
+		g.invest(16, 0);
+		g.lose(3);
+		g.invest(3, 3); // hole filled by hand or with /gp repair: stays in the world, so no refund
+		assertEquals(16, g.placedCount());
+		assertEquals(0, g.paidCount());
+		assertTrue(g.copy().existingBlocks());
+	}
+
+	@Test
 	void investCapsAtTotal() {
 		Gate g = new Gate(1, UUID.randomUUID(), "a", "g", 0);
 		g.setBox(0, 0, 0, 1, 1, 0);

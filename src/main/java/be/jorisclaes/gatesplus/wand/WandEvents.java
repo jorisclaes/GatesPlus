@@ -46,6 +46,10 @@ public final class WandEvents {
 				return InteractionResult.PASS;
 			}
 			var sessions = GatesPlus.get().gates().sessions();
+			if (sessions.useMarkerOnExisting(sp, sl, hit.getBlockPos(), point)) {
+				sp.containerMenu.sendAllDataToRemote(); // a vanilla client thinks it placed the item
+				return InteractionResult.SUCCESS;
+			}
 			if (sessions.placeMarkerOnGate(sp, sl, hit.getBlockPos(), stack)) return InteractionResult.SUCCESS;
 			if (be.jorisclaes.gatesplus.marker.MarkerBlocks.custom()) return InteractionResult.PASS; // MarkerBlock.setPlacedBy
 			// vanilla marker: place it like a normal block, then let the session track it by position

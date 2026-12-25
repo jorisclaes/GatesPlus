@@ -31,6 +31,7 @@ wand:
   corner1_box: "&6Hoek 1 &7gezet op &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blokken"
   corner2_box: "&cHoek 2 &7gezet op &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blokken"
   on_marker: " &a(markerblok)"
+  on_existing: " &a(bestaand blok)"
   hint_trigger_click: "&7Linkerklik nu op het &btrigger-blok&7 (3). Hoek 2 fout? Rechterklik = laatste punt weg."
   hint_trigger_marker: "&7Kies nu het &btrigger-blok&7: rechtsklik erop met marker &b3&7, of linkerklik met de bijl."
   trigger_set: "&bTrigger-blok &7gezet op &f{0} {1} {2}"
@@ -61,16 +62,19 @@ create:
   started_markers: "&aSessie gestart! &7Plaats de markerblokken: &61 &7= linksboven, &c2 &7= rechtsonder. Rechtsklik daarna met &b3 &7op het trigger-blok. Kapotslaan haalt die hoek weer weg."
   no_client_mod: "&7Tip: met de GatesPlus client-mod zie je mooiere markers en het info-venster als HUD (nu: nepblokken en de zijbalk)."
   max_gates: "&cJe hebt al het maximum aantal poorten ({0})."
+  existing_mode: "&aPoort van bestaande blokken: &f{0}&a. &7Kies de andere hoek ook op een blok; alles ertussen moet hetzelfde blok zijn. Toch een nieuwe poort in de lucht? Rechterklik en dan &fsneak + klik&7."
 
 edit:
   started: "&aJe bewerkt poort &f{0} &7(#{1})&a. Pas aan en bevestig met /gp confirm [nieuwe naam]."
   in_use: "&cPoort {0} wordt al bewerkt door iemand anders."
   gone: "&cDeze poort bestaat niet meer."
+  box_fixed: "&cDe hoeken van een poort van bestaande blokken liggen vast. Andere maat: verwijder de poort (de blokken blijven staan) en maak ze opnieuw."
 
 set:
   block:
     done: "&aBlok ingesteld op &f{0}"
     not_allowed: "&c{0} is niet toegestaan. Zie /gp list blocks."
+    existing: "&cDeze poort neemt het materiaal van de blokken die er staan. Daarna kan je het wijzigen met /gp edit."
   animation:
     "on": "&aAnimatie aan."
     "off": "&7Animatie uit."
@@ -92,6 +96,7 @@ set:
   indestructible:
     "on": "&aDe poort wordt onbreekbaar. &7Bevestig met /gp confirm."
     "off": "&eDe poort wordt breekbaar. &7Bevestig met /gp confirm."
+    existing: "&cPoorten van bestaande blokken kunnen op deze server niet onbreekbaar zijn."
   fireproof:
     "on": "&aDe poort wordt vuurvast. &7Bevestig met /gp confirm."
     "off": "&eDe poort wordt brandbaar. &7Bevestig met /gp confirm."
@@ -113,6 +118,8 @@ confirm:
   overlap: "&cDe poort overlapt met poort {0}."
   overlap_trigger: "&cDe poort overlapt met het trigger-blok van poort {0}."
   not_air: "&cEen poort kan alleen in lucht gebouwd worden: {0} blok(ken) staan in de weg (rood gemarkeerd)."
+  not_same: "&cAlle blokken moeten hetzelfde zijn (ook dezelfde richting, geen gaten): {0} plaats(en) kloppen niet (rood gemarkeerd)."
+  protected: "&cJe mag het blok op {0} {1} {2} niet breken, dus je kan er geen poort van maken of het vervangen."
   created: "&aPoort &f{0} &7(#{1}) &agebouwd!"
   updated: "&aPoort &f{0} &7(#{1}) &abijgewerkt."
 
@@ -155,6 +162,8 @@ info:
 
 rm:
   done: "&aPoort {0} (#{1}) verwijderd."
+  done_existing: "&aPoort {0} (#{1}) verwijderd. &7De blokken blijven staan."
+  blocked: "&cEr staat iets in de opening van poort {0}, waardoor niet alle blokken terug kunnen. Maak de opening vrij en probeer opnieuw."
   not_owner: "&cAlleen de eigenaar (of een admin) mag poort {0} verwijderen."
   need_gate: "&cGeef een poort op (/gp remove <id|naam>) of start eerst /gp edit <poort>."
   new_gate: "&7Deze poort bestaat nog niet; stop de sessie met /gp cancel."
@@ -229,6 +238,7 @@ panel:
   not_set: "&cniet gezet"
   in_inventory: "(je hebt er {0})"
   paid: "({0} betaald)"
+  existing_blocks: "(bestaande blokken)"
   "yes": "ja"
   "no": "nee"
   "on": "aan"

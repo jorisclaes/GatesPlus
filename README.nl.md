@@ -93,6 +93,23 @@ Zet nu een hendel op (of naast) het trigger-blok. Hendel aan = poort open, hende
 
 Met alleen markers zet het plaatsen van een marker altijd meteen de hoek, en haalt kapotslaan die hoek weer weg (er is geen bijl om ongedaan te maken).
 
+## Een poort van bestaande blokken
+
+Bouw eerst je muur en maak er daarna een poort van:
+
+1. `/gp create` en **linkerklik op een hoekblok van je muur**. Is dat een [toegestaan blok](#configuratie), dan kiest de klik dat blok zelf en neemt de poort dat materiaal over.
+2. Linkerklik op het blok in de andere hoek, en dan op het trigger-blok.
+3. `/gp confirm <naam>`. Je betaalt niets.
+
+- **Alles hetzelfde.** Alle blokken in de selectie moeten hetzelfde blok zijn, zonder gaten en in dezelfde richting (bv. boomstammen). Wat niet klopt, wordt rood gemarkeerd. Dubbele slabs en blokken met water erin kunnen niet.
+- **Toch een nieuwe poort in de lucht** tegen zo'n blok? Gebruik **sneak + klik** voor de eerste hoek; dan komt de hoek op de lucht ervoor. De tweede hoek volgt vanzelf de eerste.
+- **Met markerblokken** werkt het ook: rechtsklik met "1" of "2" op het hoekblok. De marker wordt dan niet geplaatst.
+- **Verwijderen** laat de blokken gewoon staan; je krijgt dus niets terug. Staat de poort open, dan komen de blokken eerst terug. Is de opening niet vrij, dan weigert `/gp remove` tot je ze vrijmaakt. Een admin kan altijd verwijderen: blokken die niet terug kunnen, krijgt de admin in de inventory of in kisten.
+- **Aanpassen** kan met `/gp edit`, behalve de hoeken. Met `/gp set block` ruil je het materiaal: je betaalt de nieuwe blokken en krijgt de oude terug. Ook die nieuwe blokken blijven staan bij verwijderen.
+- **Breekbaar.** Deze poorten kunnen standaard niet onbreekbaar zijn (`existing-blocks.allow-indestructible`), zodat niemand de muur van een ander kan vergrendelen.
+
+> **Voor serverbeheerders:** een speler kan alleen een poort maken van blokken die hij zelf mag breken. GatesPlus controleert de spawn-bescherming en claim-mods die het Fabric-event voor blokken breken gebruiken; andere claim-mods worden niet herkend. Zonder claim-mod weet de server niet van wie een blok is en kan iemand dus ook andermans muur als poort gebruiken. Een admin herstelt dat met `/gp remove`. Met `existing-blocks.enabled: false` zet je de functie uit.
+
 ## De selectiebijl en markerblokken
 
 Tijdens `/gp create` of `/gp edit` heb je een gloeiende **houten bijl** (de selectiebijl).
@@ -100,6 +117,7 @@ Tijdens `/gp create` of `/gp edit` heb je een gloeiende **houten bijl** (de sele
 | Actie | Wat er gebeurt |
 |---|---|
 | **Linkerklik** op een blok | Zet een hoek op het **luchtblok vóór** het vlak waarop je klikt, en plaatst daar het **markerblok** van die hoek (gele "1" of rode "2"), net alsof je de marker zelf zette. Eerste klik = hoek 1, tweede = hoek 2, derde = het **trigger-blok** (het blok zelf waarop je klikt). Hoek 2 verbeteren: eerst rechterklik. Staat daar water of gras, dan zie alleen jij de marker. |
+| **Linkerklik** op een toegestaan blok (eerste hoek) | Zet de hoek **op dat blok zelf**: een [poort van bestaande blokken](#een-poort-van-bestaande-blokken). **Sneak + linkerklik** = toch het luchtblok ervoor. |
 | **Linkerklik** op een markerblok | Zet de hoek **op het markerblok zelf** (zie hieronder). |
 | **Rechterklik** | Haalt het laatst gezette punt weg: eerst het trigger-blok, dan hoek 2, dan hoek 1. De marker van die hoek verdwijnt mee (een marker uit je inventory komt terug als item). |
 | **Linkerklik** op een blok van de poort die je bewerkt (`/gp edit`) | Zet de hoek **op dat poortblok**; de marker neemt tijdelijk zijn plaats in (zo zet je een ongedane hoek van een dichte poort terug). Bij confirm/cancel komt het poortblok terug. |
@@ -170,7 +188,7 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp info [id\|naam]` | Alle details van een poort. Zonder naam in een sessie: de gegevens van je sessie (ook nog niet bevestigde wijzigingen). |
 | `/gp repair [id\|naam]` | Vult ontbrekende blokken aan uit je inventory. Zonder naam: de poort die je nu bewerkt. Kan door de server uitgezet of beperkt zijn (`repair`-config). |
 | `/gp claim` | Haalt bewaarde blokken op (als er bij verwijderen geen plaats was voor kisten): zoveel kisten als hier passen, de rest blijft bewaard. |
-| `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug. Zonder naam: de poort die je nu bewerkt (de sessie stopt). |
+| `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug (een poort van bestaande blokken blijft staan). Zonder naam: de poort die je nu bewerkt (de sessie stopt). |
 | `/gp config reload` | Herlaadt `config.yml` en de taalbestanden (admin). De gewone `/reload` doet dit ook. |
 | `/gp config export [en\|nl]` | Schrijft `config.yml` opnieuw met uitleg in die taal, met behoud van je waarden (admin). |
 | `/gp devstats` | Zet de dev-modus aan/uit (admin), zie [hieronder](#info-venster-en-dev-modus). |
@@ -194,7 +212,7 @@ Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam
 
 ## Hoe een poort werkt
 
-- **Alleen in lucht.** Een poort wordt alleen gebouwd waar lucht is (en markerblokken). Staat er iets in de weg, dan zie je die blokken al tijdens het selecteren in het rood en weigert `/gp confirm` tot je ze zelf weggehaald hebt. GatesPlus vervangt of verwijdert nooit bestaande blokken, dus je kunt er niet mee minen.
+- **Alleen in lucht**, behalve een [poort van bestaande blokken](#een-poort-van-bestaande-blokken). Een nieuwe poort wordt alleen gebouwd waar lucht is (en markerblokken). Staat er iets in de weg, dan zie je die blokken al tijdens het selecteren in het rood en weigert `/gp confirm` tot je ze zelf weggehaald hebt. GatesPlus vervangt of verwijdert nooit bestaande blokken, dus je kunt er niet mee minen.
 - **Vorm.** Elke rechthoekige doos: een muur, een vloer (valluik) of een dik blok, binnen de limieten uit de config.
 - **Trigger-blok.** Precies één per poort, maximaal `max-trigger-distance` blokken (standaard 5) van de poort. Het mag een gewoon blok zijn waar je een hendel op zet, of zelf een hendel, knop of drukplaat.
 - **Standaard dicht.** Zonder stroom op de trigger is de poort dicht; met stroom gaat ze open (of omgekeerd met `/gp set redstone inverted`).
@@ -340,6 +358,10 @@ redstone:
   allow-inverted: true
   entity-in-gate: suffocate  # suffocate | push | wait (spelers/mobs in de opening bij sluiten)
 
+existing-blocks:             # poorten van blokken die er al staan
+  enabled: true              # false = klikken kiest altijd de lucht voor het blok
+  allow-indestructible: false # true = deze poorten mogen onbreekbaar zijn
+
 protection:
   allow-op-break: false
 
@@ -361,7 +383,9 @@ materials:
 - **SQLite** (standaard): een bestand `config/gatesplus/gatesplus.db`, niets in te stellen.
 - **MySQL**: zet `storage.type: mysql`, vul de gegevens in en herstart de server. De tabellen worden automatisch aangemaakt.
 
-De database heeft een schemaversie; bij een update van de mod wordt ze automatisch bijgewerkt (bij SQLite wordt eerst een back-up gemaakt).
+De database onthoudt de GatesPlus-release die haar structuur bepaalde (bv. `beta-1.0.0`) en wordt bij een update automatisch bijgewerkt als dat nodig is (bij SQLite wordt eerst een back-up gemaakt).
+
+**Van een testversie van vóór `beta-1.0.0`:** die database wordt geweigerd (en niet gewist). Verwijder eerst je poorten met de oude versie als je de blokken nog nodig hebt, wis dan `gatesplus.db` en herstart.
 
 ## Talen en meldingen aanpassen
 
@@ -379,7 +403,7 @@ De poort hoort bij een andere speler (bijvoorbeeld een andere account). Admins z
 Er ligt een item of staat een voertuig in de opening (of een speler/dier bij `entity-in-gate: wait`), de poort is kapot/onvolledig (naam is rood in `/gp list`), of de trigger krijgt nog stroom.
 
 **Ik kan geen poort bouwen: "staat in de weg".**
-Poorten worden alleen in lucht gebouwd. Haal de rood gemarkeerde blokken weg of gebruik markerblokken voor hoeken in de lucht.
+Een nieuwe poort wordt alleen in lucht gebouwd. Wil je een poort maken van een muur die er al staat, klik dan op de blokken van die muur zelf. Haal anders de rood gemarkeerde blokken weg of gebruik markerblokken voor hoeken in de lucht.
 
 ## Licentie
 

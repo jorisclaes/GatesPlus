@@ -31,6 +31,7 @@ wand:
   corner1_box: "&6Corner 1 &7set at &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blocks"
   corner2_box: "&cCorner 2 &7set at &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blocks"
   on_marker: " &a(marker block)"
+  on_existing: " &a(existing block)"
   hint_trigger_click: "&7Now left-click the &btrigger block&7 (3). Corner 2 wrong? Right-click = remove last point."
   hint_trigger_marker: "&7Now choose the &btrigger block&7: right-click it with marker &b3&7, or left-click it with the axe."
   trigger_set: "&bTrigger block &7set at &f{0} {1} {2}"
@@ -61,16 +62,19 @@ create:
   started_markers: "&aSession started! &7Place the marker blocks: &61 &7= top left, &c2 &7= bottom right. Then right-click the trigger block with &b3&7. Breaking one removes that corner again."
   no_client_mod: "&7Tip: with the GatesPlus client mod you get nicer markers and the info panel as a HUD (now: fake blocks and the sidebar)."
   max_gates: "&cYou already have the maximum number of gates ({0})."
+  existing_mode: "&aGate of existing blocks: &f{0}&a. &7Choose the other corner on a block too; everything in between must be the same block. Want a new gate in the air instead? Right-click, then &fsneak + click&7."
 
 edit:
   started: "&aYou are editing gate &f{0} &7(#{1})&a. Make changes and confirm with /gp confirm [new name]."
   in_use: "&cGate {0} is already being edited by someone else."
   gone: "&cThis gate no longer exists."
+  box_fixed: "&cThe corners of a gate of existing blocks can't change. Another size: remove the gate (the blocks stay) and create it again."
 
 set:
   block:
     done: "&aBlock set to &f{0}"
     not_allowed: "&c{0} is not allowed. See /gp list blocks."
+    existing: "&cThis gate takes its material from the blocks that are there. You can change it afterwards with /gp edit."
   animation:
     "on": "&aAnimation on."
     "off": "&7Animation off."
@@ -92,6 +96,7 @@ set:
   indestructible:
     "on": "&aThe gate will be indestructible. &7Confirm with /gp confirm."
     "off": "&eThe gate will be breakable. &7Confirm with /gp confirm."
+    existing: "&cGates of existing blocks can't be indestructible on this server."
   fireproof:
     "on": "&aThe gate will be fireproof. &7Confirm with /gp confirm."
     "off": "&eThe gate will be flammable. &7Confirm with /gp confirm."
@@ -113,6 +118,8 @@ confirm:
   overlap: "&cThe gate overlaps gate {0}."
   overlap_trigger: "&cThe gate overlaps the trigger block of gate {0}."
   not_air: "&cA gate can only be built in air: {0} block(s) are in the way (marked red)."
+  not_same: "&cAll blocks must be the same (same orientation, no holes): {0} position(s) don't match (marked red)."
+  protected: "&cYou may not break the block at {0} {1} {2}, so you can't make a gate of it or replace it."
   created: "&aGate &f{0} &7(#{1}) &abuilt!"
   updated: "&aGate &f{0} &7(#{1}) &aupdated."
 
@@ -155,6 +162,8 @@ info:
 
 rm:
   done: "&aGate {0} (#{1}) removed."
+  done_existing: "&aGate {0} (#{1}) removed. &7The blocks stay."
+  blocked: "&cSomething is in the opening of gate {0}, so not all blocks can return. Clear the opening and try again."
   not_owner: "&cOnly the owner (or an admin) may remove gate {0}."
   need_gate: "&cName a gate (/gp remove <id|name>) or start /gp edit <gate> first."
   new_gate: "&7This gate doesn't exist yet; stop the session with /gp cancel."
@@ -229,6 +238,7 @@ panel:
   not_set: "&cnot set"
   in_inventory: "(you have {0})"
   paid: "({0} paid)"
+  existing_blocks: "(existing blocks)"
   "yes": "yes"
   "no": "no"
   "on": "on"
