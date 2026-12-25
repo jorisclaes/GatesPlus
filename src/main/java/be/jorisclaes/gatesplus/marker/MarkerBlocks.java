@@ -35,6 +35,9 @@ import be.jorisclaes.gatesplus.util.Messages;
  * marker is only recognised by its position (the session tracks it) and gets a floating label.</li>
  * </ul>
  * Only obtainable with /gp get markerblock; breaking them drops nothing.
+ *
+ * The third marker (trigger, light blue) is never placed: right-clicking a block with it makes that
+ * block the trigger. In both modes it is a tagged vanilla item, so it needs no registration.
  */
 public final class MarkerBlocks {
 	private static final String TAG = "gatesplus_marker";
@@ -90,7 +93,11 @@ public final class MarkerBlocks {
 
 	/** The vanilla marker block (yellow / red concrete). */
 	public static Block vanillaBlockFor(CreateSession.Point corner) {
-		return corner == CreateSession.Point.CORNER1 ? Blocks.CONCRETE.yellow() : Blocks.CONCRETE.red();
+		return switch (corner) {
+			case CORNER1 -> Blocks.CONCRETE.yellow();
+			case CORNER2 -> Blocks.CONCRETE.red();
+			case TRIGGER -> Blocks.CONCRETE.lightBlue();
+		};
 	}
 
 	/** The own textured marker block, or null when it is not registered (dedicated server, vanilla mode). */
@@ -100,14 +107,21 @@ public final class MarkerBlocks {
 
 	/** A fresh marker item for this corner. */
 	public static ItemStack create(ServerPlayer player, CreateSession.Point corner) {
-		boolean one = corner == CreateSession.Point.CORNER1;
-		if (custom) return new ItemStack(one ? topLeftItem : bottomRightItem);
-		ItemStack stack = new ItemStack(blockFor(corner).asItem());
+		if (custom && corner != CreateSession.Point.TRIGGER) {
+			return new ItemStack(corner == CreateSession.Point.CORNER1 ? topLeftItem : bottomRightItem);
+		}
+		ItemStack stack = new ItemStack(vanillaBlockFor(corner).asItem());
+		int number = corner.ordinal() + 1; // "1", "2" or "3"
+		String name = switch (corner) {
+			case CORNER1 -> "get.marker.item1";
+			case CORNER2 -> "get.marker.item2";
+			case TRIGGER -> "get.marker.item3";
+		};
 		CompoundTag tag = new CompoundTag();
-		tag.putInt(TAG, one ? 1 : 2);
+		tag.putInt(TAG, number);
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		stack.set(DataComponents.CUSTOM_NAME,
-				Component.literal(Messages.raw(player, one ? "get.marker.item1" : "get.marker.item2")));
+				Component.literal(Messages.raw(player, name)));
 		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		return stack;
 	}
@@ -122,6 +136,7 @@ public final class MarkerBlocks {
 		return switch (data.copyTag().getIntOr(TAG, 0)) {
 			case 1 -> CreateSession.Point.CORNER1;
 			case 2 -> CreateSession.Point.CORNER2;
+			case 3 -> CreateSession.Point.TRIGGER;
 			default -> null;
 		};
 	}
@@ -130,7 +145,8 @@ public final class MarkerBlocks {
 	public static CreateSession.Point vanillaMarkerCorner(ItemStack stack) {
 		if (stack.isEmpty() || !stack.has(DataComponents.CUSTOM_DATA)) return null;
 		Item item = stack.getItem();
-		if (item != Blocks.CONCRETE.yellow().asItem() && item != Blocks.CONCRETE.red().asItem()) return null;
+		if (item != Blocks.CONCRETE.yellow().asItem() && item != Blocks.CONCRETE.red().asItem()
+				&& item != Blocks.CONCRETE.lightBlue().asItem()) return null;
 		return cornerOfItem(stack);
 	}
 
@@ -156,9 +172,9 @@ public final class MarkerBlocks {
 		if (player.getInventory().add(create(player, corner))) player.containerMenu.broadcastChanges();
 	}
 
-	/** Gives one top-left (1) and one bottom-right (2) marker; a full inventory drops them at the player. */
+	/** Gives one top-left (1), one bottom-right (2) and one trigger (3) marker; a full inventory drops them at the player. */
 	public static void giveSet(ServerPlayer player) {
-		for (CreateSession.Point corner : new CreateSession.Point[] { CreateSession.Point.CORNER1, CreateSession.Point.CORNER2 }) {
+		for (CreateSession.Point corner : CreateSession.Point.values()) {
 			if (hasItem(player, corner)) continue;
 			ItemStack stack = create(player, corner);
 			if (!player.getInventory().add(stack) || !stack.isEmpty()) {

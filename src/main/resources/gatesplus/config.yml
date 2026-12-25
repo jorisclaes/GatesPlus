@@ -70,8 +70,8 @@ session:
   timeout-minutes: 10
   # Selection tool: axe = only the axe, markers = only the marker blocks,
   # both = either one (/gp create gives the axe, get markers with /gp get markerblock).
-  # With markers, /gp create gives the 2 marker blocks right away; choose the trigger
-  # by looking at it and typing /gp set trigger.
+  # With markers, /gp create gives the marker blocks right away (corner 1, corner 2, trigger 3);
+  # choose the trigger by right-clicking a block with marker 3.
   selection-tool: both
   # true = placing a marker block sets its corner immediately (like clicking with the axe)
   # false = markers are only an aid; click them with the axe to set the corner

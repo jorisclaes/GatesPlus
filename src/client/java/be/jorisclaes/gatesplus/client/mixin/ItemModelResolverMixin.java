@@ -18,7 +18,7 @@ import be.jorisclaes.gatesplus.marker.MarkerBlocks;
 import be.jorisclaes.gatesplus.session.CreateSession;
 
 /**
- * Vanilla marker items (tagged yellow / red concrete) are drawn with the model of the own marker
+ * Vanilla marker items (tagged yellow / red / light blue concrete) are drawn with the model of the own marker
  * blocks, in the inventory, the hotbar and the hand. Client-side only; the item stays concrete.
  */
 @Mixin(ItemModelResolver.class)
@@ -29,7 +29,11 @@ public abstract class ItemModelResolverMixin {
 			ItemDisplayContext context, Level level, ItemOwner owner, int seed) {
 		CreateSession.Point corner = MarkerBlocks.vanillaMarkerCorner(stack);
 		if (corner == null) return model;
-		Identifier id = GatesPlus.id(corner == CreateSession.Point.CORNER1 ? "marker_top_left" : "marker_bottom_right");
+		Identifier id = GatesPlus.id(switch (corner) {
+			case CORNER1 -> "marker_top_left";
+			case CORNER2 -> "marker_bottom_right";
+			case TRIGGER -> "marker_trigger";
+		});
 		return id;
 	}
 }

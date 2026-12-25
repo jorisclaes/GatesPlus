@@ -2,9 +2,9 @@
 help: |-
   &6&lGatesPlus &7– poorten van (bijna) elk blok
   &e/gp create &7– start een nieuwe poort (je krijgt de selectiebijl)
-  &e/gp get markerblock &7– markerblokken voor linksboven (1) en rechtsonder (2)
+  &e/gp get markerblock &7– markerblokken voor linksboven (1), rechtsonder (2) en trigger (3)
   &e/gp set block <blok> &7– kies het blok (&e/gp list blocks&7)
-  &e/gp set trigger &7– kies het trigger-blok (met de bijl, of het blok waar je naar kijkt)
+  &e/gp set trigger &7– kies het trigger-blok (hoeft niet: na beide hoeken kan je er meteen op klikken)
   &e/gp set direction <vertical|horizontal|inverse-vertical|inverse-horizontal> &7– richting van de animatie
   &e/gp set animation <enabled|disabled> &7– animatie aan/uit
   &e/gp set redstone <normal|inverted> &7– omgekeerde redstone
@@ -31,7 +31,8 @@ wand:
   corner1_box: "&6Hoek 1 &7gezet op &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blokken"
   corner2_box: "&cHoek 2 &7gezet op &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blokken"
   on_marker: " &a(markerblok)"
-  hint_trigger: "&7Kies nu het trigger-blok met &e/gp set trigger&7, of pas eerst het blok aan met &e/gp set block&7."
+  hint_trigger_click: "&7Linkerklik nu op het &btrigger-blok&7 (3). Hoek 2 fout? Rechterklik = laatste punt weg."
+  hint_trigger_marker: "&7Kies nu het &btrigger-blok&7: rechtsklik erop met marker &b3&7, of linkerklik met de bijl."
   trigger_set: "&bTrigger-blok &7gezet op &f{0} {1} {2}"
   trigger_replaced: "&bTrigger-blok &7verplaatst naar &f{0} {1} {2}"
   nothing_to_undo: "&7Niets meer om ongedaan te maken."
@@ -44,9 +45,10 @@ get:
   marker:
     item1: "Marker linksboven (1)"
     item2: "Marker rechtsonder (2)"
+    item3: "Marker trigger (3)"
     no_session: "&cMarkerblokken krijg je alleen tijdens een sessie: start eerst /gp create of /gp edit <poort>."
-    done: "&aJe kreeg 2 markerblokken: &6linksboven (1) &aen &crechtsonder (2)&a. &7Plaats ze: elk blok zet meteen zijn eigen hoek. Opnieuw plaatsen verplaatst de marker; ze verdwijnen als de poort gebouwd wordt."
-    done_click: "&aJe kreeg 2 markerblokken: &6linksboven (1) &aen &crechtsonder (2)&a. &7Plaats ze en klik erop met de bijl om de hoek te zetten; ze verdwijnen als de poort gebouwd wordt."
+    done: "&aJe kreeg 3 markerblokken: &6linksboven (1)&a, &crechtsonder (2) &aen &btrigger (3)&a. &7Plaats 1 en 2: elk blok zet meteen zijn eigen hoek. Rechtsklik daarna met 3 op het trigger-blok. Opnieuw plaatsen verplaatst de marker; ze verdwijnen als de poort gebouwd wordt."
+    done_click: "&aJe kreeg 3 markerblokken: &6linksboven (1)&a, &crechtsonder (2) &aen &btrigger (3)&a. &7Plaats 1 en 2 en klik erop met de bijl om de hoek te zetten. Rechtsklik daarna met 3 op het trigger-blok. Ze verdwijnen als de poort gebouwd wordt."
     disabled: "&cMarkerblokken staan uit op deze server: selecteer met de bijl."
 
 session:
@@ -55,8 +57,8 @@ session:
   timeout: "&7Je sessie is gestopt na {0} minuten zonder activiteit."
 
 create:
-  started: "&aSessie gestart! &7Linkerklik = hoek 1 (linksboven) en hoek 2 (rechtsonder), rechterklik = laatste punt weg."
-  started_markers: "&aSessie gestart! &7Plaats de markerblokken: &61 &7= linksboven, &c2 &7= rechtsonder. Kapotslaan haalt die hoek weer weg."
+  started: "&aSessie gestart! &7Linkerklik = hoek 1 (linksboven), hoek 2 (rechtsonder) en dan het trigger-blok, rechterklik = laatste punt weg."
+  started_markers: "&aSessie gestart! &7Plaats de markerblokken: &61 &7= linksboven, &c2 &7= rechtsonder. Rechtsklik daarna met &b3 &7op het trigger-blok. Kapotslaan haalt die hoek weer weg."
   no_client_mod: "&7Tip: met de GatesPlus client-mod zie je mooiere markers en het info-venster als HUD (nu: nepblokken en de zijbalk)."
   max_gates: "&cJe hebt al het maximum aantal poorten ({0})."
 
@@ -102,7 +104,7 @@ confirm:
   need_name: "&cGeef een naam: /gp confirm <naam>"
   bad_name: "&cOngeldige naam '{0}': gebruik 1-32 letters, cijfers, _ of - (niet enkel cijfers)."
   no_box: "&cZet eerst beide hoeken met de bijl."
-  no_trigger: "&cKies eerst een trigger-blok met /gp set trigger."
+  no_trigger: "&cKies eerst een trigger-blok: linkerklik erop met de bijl of rechtsklik met marker 3."
   wrong_dimension: "&cJe moet in dezelfde dimensie staan als je selectie."
   too_big_dims: "&cTe groot: {0} breed, {1} hoog, {2} diep (max {3}/{4}/{5})."
   too_big: "&cTe groot: {0} blokken (max {1})."
@@ -117,6 +119,7 @@ confirm:
 trigger:
   inside_gate: "&cHet trigger-blok mag niet in de poort liggen."
   inside_other: "&cHet trigger-blok ligt in een andere poort."
+  not_air: "&cDaar staat geen echt blok; kies een blok als trigger."
   too_far: "&cTe ver: het trigger-blok mag max {0} blokken van de poort liggen."
   is_air: "&cHet trigger-blok bestaat niet meer; kies een nieuw met /gp set trigger."
   taken: "&cDat blok is al de trigger van poort {0}."

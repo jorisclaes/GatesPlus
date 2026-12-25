@@ -149,7 +149,7 @@ public final class SessionManager {
 
 	/**
 	 * The selection tool of config session.selection-tool: the axe (axe/both), or the two marker
-	 * blocks instead of the axe (markers).
+	 * blocks and the trigger marker instead of the axe (markers).
 	 */
 	private static void giveTools(ServerPlayer player) {
 		if (GatesPlus.get().config().session().selectionTool().axe()) Wand.give(player);
@@ -340,7 +340,7 @@ public final class SessionManager {
 		} else {
 			Messages.actionBar(player, key, pos.getX(), pos.getY(), pos.getZ(), suffix);
 		}
-		if (!hadBox && s.hasBox()) Messages.send(player, "wand.hint_trigger");
+		if (!hadBox && s.hasBox()) Messages.send(player, "wand.hint_trigger_marker");
 		sync(player);
 		return true;
 	}
@@ -413,12 +413,6 @@ public final class SessionManager {
 		s.setDimension(dim);
 		invalid.remove(player.getUUID());
 
-		if (s.mode() == CreateSession.Mode.TRIGGER) {
-			trySetTrigger(player, s, clicked);
-			sync(player);
-			return;
-		}
-
 		// A corner marker selects itself and always sets its own corner (top-left = 1,
 		// bottom-right = 2). A block of the gate being edited selects itself (the marker takes its
 		// place until the session ends), so an undone corner of a closed gate can be set again.
@@ -427,6 +421,12 @@ public final class SessionManager {
 		CreateSession.PlacedMarker clickedMarker = markerAt(level, clicked);
 		CreateSession.Point markerCorner = clickedMarker != null ? clickedMarker.corner()
 				: MarkerBlocks.cornerOfCustom(level.getBlockState(clicked));
+		// both corners are set: the third click picks the trigger block
+		if (markerCorner == null && s.mode() == CreateSession.Mode.TRIGGER) {
+			trySetTrigger(player, s, clicked);
+			sync(player);
+			return;
+		}
 		boolean hadBox = s.hasBox();
 		BlockPos pos = markerCorner != null || editedGateBlock(level, s, clicked) ? clicked : clicked.relative(face);
 		String suffix = markerCorner != null ? Messages.raw(player, "wand.on_marker") : "";
@@ -443,18 +443,23 @@ public final class SessionManager {
 		} else {
 			Messages.actionBar(player, key, pos.getX(), pos.getY(), pos.getZ(), suffix);
 		}
-		if (!hadBox && s.hasBox()) Messages.send(player, "wand.hint_trigger");
+		if (!hadBox && s.hasBox()) Messages.send(player, "wand.hint_trigger_click");
 		sync(player);
 	}
 
 	/**
-	 * Makes the block at pos the trigger (wand click in trigger mode, or the block the player looks
-	 * at with /gp set trigger when markers are the only selection tool). Needs both corners.
+	 * Makes the block at pos the trigger (wand click once both corners are set, right-click with
+	 * marker 3, or the block the player looks at with /gp set trigger when markers are the only
+	 * selection tool). Needs both corners.
 	 * @return true when the trigger was set
 	 */
 	private boolean trySetTrigger(ServerPlayer player, CreateSession s, BlockPos pos) {
 		ServerLevel level = player.level();
 		BlockState state = level.getBlockState(pos);
+		if (state.isAir()) { // a fake block (glass frame) of a player without the client mod
+			Messages.actionBar(player, "trigger.not_air");
+			return false;
+		}
 		Gate tmp = boxOf(s);
 		int max = GatesPlus.get().config().limits().maxTriggerDistance();
 		if (tmp.contains(pos.getX(), pos.getY(), pos.getZ())) {
@@ -469,6 +474,27 @@ public final class SessionManager {
 		Messages.actionBar(player, r == CreateSession.SetResult.TRIGGER ? "wand.trigger_set" : "wand.trigger_replaced",
 				pos.getX(), pos.getY(), pos.getZ());
 		return true;
+	}
+
+	/** Right-click on a block with marker 3: that block becomes the trigger. */
+	public void onTriggerMarkerUsed(ServerPlayer player, BlockPos pos) {
+		CreateSession s = get(player);
+		if (s == null) {
+			Messages.actionBar(player, "wand.no_session");
+			return;
+		}
+		if (!s.hasBox()) {
+			Messages.actionBar(player, "set.trigger.need_corners");
+			return;
+		}
+		if (s.dimension() != null && !s.dimension().equals(GateManager.dimensionId(player.level()))) {
+			Messages.actionBar(player, "wand.other_dimension");
+			return;
+		}
+		invalid.remove(player.getUUID());
+		trySetTrigger(player, s, pos);
+		sync(player);
+		resendFakeLater(player); // the server resends the clicked block, maybe over a fake one
 	}
 
 	/**
@@ -486,7 +512,7 @@ public final class SessionManager {
 		net.minecraft.world.phys.HitResult hit = player.pick(player.blockInteractionRange(), 1.0f, false);
 		if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bh) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
 			Messages.send(player, "set.trigger.look_at");
-			sync(player); // trigger mode is on: show the area the trigger may be in
+			sync(player); // show the area the trigger may be in
 			return false;
 		}
 		invalid.remove(player.getUUID());
@@ -854,7 +880,7 @@ public final class SessionManager {
 		fakeBlocks.put(player.getUUID(), new HashSet<>(fake.keySet()));
 	}
 
-	/** The trigger range is only shown after /gp set trigger (trigger mode). */
+	/** The trigger range is shown as soon as both corners are set (trigger mode). */
 	private static boolean showTriggerRange(CreateSession s) {
 		return s.hasBox() && s.mode() == CreateSession.Mode.TRIGGER;
 	}

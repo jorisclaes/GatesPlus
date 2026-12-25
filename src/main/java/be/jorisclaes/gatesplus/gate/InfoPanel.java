@@ -64,7 +64,7 @@ public final class InfoPanel {
 		rows.add(row(p, "group", groupLabel(p, s.groupId, gate != null ? gate.ownerName() : p.getGameProfile().name())));
 
 		String title = Messages.raw(p, s.type() == CreateSession.Type.EDIT ? "panel.title_edit" : "panel.title_create");
-		if (s.mode() == CreateSession.Mode.TRIGGER) title += " §b" + Messages.raw(p, "panel.trigger_mode");
+		if (s.mode() == CreateSession.Mode.TRIGGER && s.trigger() == null) title += " §b" + Messages.raw(p, "panel.trigger_mode");
 		return new PanelPayload(PanelPayload.INFO, title, rows);
 	}
 

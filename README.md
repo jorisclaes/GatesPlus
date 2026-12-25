@@ -71,9 +71,8 @@ SQLite, MySQL, YAML and the LuckPerms integration are included in the jar; there
 /gp create                    start a new gate, you get the selection axe
   left click                  corner 1 (top left)
   left click                  corner 2 (bottom right)
+  left click                  on the trigger block: the block that controls the gate
 /gp set block stone_bricks    choose the block (optional, dirt by default)
-/gp set trigger               the axe now picks the trigger block
-  left click                  on the block that controls the gate
 /gp confirm frontdoor         build the gate
 ```
 
@@ -87,9 +86,9 @@ Now put a lever on (or next to) the trigger block. Lever on = gate open, lever o
 
 | Value | What you get with `/gp create` / `/gp edit` | Choosing the trigger |
 |---|---|---|
-| `both` (default) | the selection axe; get marker blocks with `/gp get markerblock` | `/gp set trigger` + left click with the axe |
-| `axe` | only the selection axe (`/gp get markerblock` is disabled) | `/gp set trigger` + left click with the axe |
-| `markers` | the two marker blocks right away, no axe | look at the block and type `/gp set trigger` |
+| `both` (default) | the selection axe; get marker blocks with `/gp get markerblock` | third left click with the axe, or right click with marker "3" |
+| `axe` | only the selection axe (`/gp get markerblock` is disabled) | third left click with the axe |
+| `markers` | the three marker blocks right away, no axe | right click the block with marker "3" (or look at it and type `/gp set trigger`) |
 
 With markers only, placing a marker always sets its corner immediately, and breaking it removes that corner again (there is no axe to undo with).
 
@@ -99,13 +98,13 @@ During `/gp create` or `/gp edit` you hold a glowing **wooden axe** (the selecti
 
 | Action | What happens |
 |---|---|
-| **Left click** a block | Sets a corner on the **air block in front of** the face you click and places that corner's **marker block** there (yellow "1" or red "2"), just as if you had placed the marker yourself. First click = corner 1, second = corner 2, after that you move corner 2 (the old marker disappears). If there is water or grass there, only you see the marker. |
+| **Left click** a block | Sets a corner on the **air block in front of** the face you click and places that corner's **marker block** there (yellow "1" or red "2"), just as if you had placed the marker yourself. First click = corner 1, second = corner 2, third = the **trigger block** (the clicked block itself). To correct corner 2, right click first. If there is water or grass there, only you see the marker. |
 | **Left click** a marker block | Sets the corner **on the marker block itself** (see below). |
 | **Right click** | Removes the last point you set: first the trigger block, then corner 2, then corner 1. That corner's marker disappears too (a marker from your inventory comes back as an item). |
 | **Left click** a block of the gate you are editing (`/gp edit`) | Sets the corner **on that gate block**; the marker temporarily takes its place (this is how you put back an undone corner of a closed gate). The gate block returns on confirm/cancel. |
-| **Left click** in trigger mode | Picks the trigger block (after `/gp set trigger`). |
+| **Left click** once both corners are set | Picks (or moves) the trigger block; `/gp set trigger` is not needed. The same goes for `/gp edit`. |
 
-You see your selection immediately: corner 1 **gold**, corner 2 **red**, the edge of the gate **green**, the trigger block **bright cyan** with a thick edge and a pulsing white outline (also through walls). After `/gp set trigger` (trigger mode) you also see a **cyan frame** (lines only) around the gate: the area the trigger block must be in (`max-trigger-distance`). Without the client mod that frame is **light blue glass** on the edges, only in air. The 1-block layer **just outside** that area turns **red**: the trigger block cannot be there (or any further away). Air in that layer becomes transparent red, real blocks get a red outline like blocks in the way (the nearest 512). Blocks that prevent building are marked **red** right away (without the client mod: a red glowing outline, also through walls); remove them and the marking disappears by itself.
+You see your selection immediately: corner 1 **gold**, corner 2 **red**, the edge of the gate **green**, the trigger block **bright cyan** with a thick edge and a pulsing white outline (also through walls). As soon as both corners are set you also see a **cyan frame** (lines only) around the gate: the area the trigger block must be in (`max-trigger-distance`). Without the client mod that frame is **light blue glass** on the edges, only in air. The 1-block layer **just outside** that area turns **red**: the trigger block cannot be there (or any further away). Air in that layer becomes transparent red, real blocks get a red outline like blocks in the way (the nearest 512). Blocks that prevent building are marked **red** right away (without the client mod: a red glowing outline, also through walls); remove them and the marking disappears by itself.
 
 ### Marker blocks
 
@@ -115,7 +114,7 @@ To set a corner in mid-air, use marker blocks:
 /gp get markerblock
 ```
 
-You get two: a **yellow "1"** (top left, corner 1) and a **red "2"** (bottom right, corner 2). By default they are yellow and red concrete blocks with a glint; once placed they get a floating number above them. (With `session.custom-marker-blocks: true` they are custom blocks with the number on the texture.) Place them where the corners should be: **placing one sets the corner immediately**, just like clicking it with the axe (which also works). Each block always sets its own corner, no matter in which order you place them. A server admin can turn this off with `session.marker-sets-corner: false`; you then still have to click the marker with the axe after placing it.
+You get three: a **yellow "1"** (top left, corner 1), a **red "2"** (bottom right, corner 2) and a **light blue "3"** (trigger). **Right click the trigger block with the "3"** once both corners are set; that marker is not placed and stays in your inventory, so you can choose again. By default they are yellow, red and light blue concrete blocks with a glint; once placed "1" and "2" get a floating number above them. (With `session.custom-marker-blocks: true` they are custom blocks with the number on the texture.) Place "1" and "2" where the corners should be: **placing one sets the corner immediately**, just like clicking it with the axe (which also works). Each block always sets its own corner, no matter in which order you place them. A server admin can turn this off with `session.marker-sets-corner: false`; you then still have to click the marker with the axe after placing it.
 
 - There is never more than **one "1" and one "2"**: place a marker again and the old one disappears, and the corner moves along.
 - **With `/gp edit`** the corners of the gate get real marker blocks right away, just like when creating one (in a closed gate they temporarily replace the gate block).
@@ -142,14 +141,14 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp edit <id\|name>` | Starts an edit session for an existing gate; everything you change with `/gp set` is only saved on `/gp confirm`. |
 | `/gp confirm <name>` | Builds the gate (with `/gp edit`: `/gp confirm` or `/gp confirm <new name>`). |
 | `/gp cancel` | Stops the session without changing anything. |
-| `/gp get markerblock` | Gives you the two marker blocks (only in a session; not with `session.selection-tool: axe`). |
+| `/gp get markerblock` | Gives you the three marker blocks (only in a session; not with `session.selection-tool: axe`). |
 
 ### Settings (during `/gp create` or `/gp edit`)
 
 | Command | Description |
 |---|---|
 | `/gp set block <block>` | The block of the gate, e.g. `stone` or `minecraft:oak_planks`. See `/gp list blocks`. |
-| `/gp set trigger` | Lets the axe pick the trigger block (only after both corners). |
+| `/gp set trigger` | Pick the trigger block with the axe (only after both corners). Usually not needed: the third click already does this. |
 | `/gp set direction vertical` | Opens from bottom to top (default). |
 | `/gp set direction horizontal` | Opens from left to right (towards positive X or Z). |
 | `/gp set direction inverse-vertical` | Opens from top to bottom. |

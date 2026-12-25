@@ -2,9 +2,9 @@
 help: |-
   &6&lGatesPlus &7– gates made of (almost) any block
   &e/gp create &7– start a new gate (you get the selection axe)
-  &e/gp get markerblock &7– marker blocks for top left (1) and bottom right (2)
+  &e/gp get markerblock &7– marker blocks for top left (1), bottom right (2) and trigger (3)
   &e/gp set block <block> &7– choose the block (&e/gp list blocks&7)
-  &e/gp set trigger &7– choose the trigger block (with the axe, or the block you look at)
+  &e/gp set trigger &7– choose the trigger block (optional: after both corners you can click it right away)
   &e/gp set direction <vertical|horizontal|inverse-vertical|inverse-horizontal> &7– animation direction
   &e/gp set animation <enabled|disabled> &7– animation on/off
   &e/gp set redstone <normal|inverted> &7– inverted redstone
@@ -31,7 +31,8 @@ wand:
   corner1_box: "&6Corner 1 &7set at &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blocks"
   corner2_box: "&cCorner 2 &7set at &f{0} {1} {2}{3} &7– {4}×{5}×{6} = &f{7} &7blocks"
   on_marker: " &a(marker block)"
-  hint_trigger: "&7Now choose the trigger block with &e/gp set trigger&7, or change the block first with &e/gp set block&7."
+  hint_trigger_click: "&7Now left-click the &btrigger block&7 (3). Corner 2 wrong? Right-click = remove last point."
+  hint_trigger_marker: "&7Now choose the &btrigger block&7: right-click it with marker &b3&7, or left-click it with the axe."
   trigger_set: "&bTrigger block &7set at &f{0} {1} {2}"
   trigger_replaced: "&bTrigger block &7moved to &f{0} {1} {2}"
   nothing_to_undo: "&7Nothing left to undo."
@@ -44,9 +45,10 @@ get:
   marker:
     item1: "Marker top left (1)"
     item2: "Marker bottom right (2)"
+    item3: "Marker trigger (3)"
     no_session: "&cYou only get marker blocks during a session: start /gp create or /gp edit <gate> first."
-    done: "&aYou got 2 marker blocks: &6top left (1) &aand &cbottom right (2)&a. &7Place them: each block sets its own corner right away. Placing one again moves that marker; they disappear when the gate is built."
-    done_click: "&aYou got 2 marker blocks: &6top left (1) &aand &cbottom right (2)&a. &7Place them and click them with the axe to set the corner; they disappear when the gate is built."
+    done: "&aYou got 3 marker blocks: &6top left (1)&a, &cbottom right (2) &aand &btrigger (3)&a. &7Place 1 and 2: each block sets its own corner right away. Then right-click the trigger block with 3. Placing one again moves that marker; they disappear when the gate is built."
+    done_click: "&aYou got 3 marker blocks: &6top left (1)&a, &cbottom right (2) &aand &btrigger (3)&a. &7Place 1 and 2 and click them with the axe to set the corner. Then right-click the trigger block with 3. They disappear when the gate is built."
     disabled: "&cMarker blocks are turned off on this server: select with the axe."
 
 session:
@@ -55,8 +57,8 @@ session:
   timeout: "&7Your session stopped after {0} minutes without activity."
 
 create:
-  started: "&aSession started! &7Left-click = corner 1 (top left) and corner 2 (bottom right), right-click = remove last point."
-  started_markers: "&aSession started! &7Place the marker blocks: &61 &7= top left, &c2 &7= bottom right. Breaking one removes that corner again."
+  started: "&aSession started! &7Left-click = corner 1 (top left), corner 2 (bottom right) and then the trigger block, right-click = remove last point."
+  started_markers: "&aSession started! &7Place the marker blocks: &61 &7= top left, &c2 &7= bottom right. Then right-click the trigger block with &b3&7. Breaking one removes that corner again."
   no_client_mod: "&7Tip: with the GatesPlus client mod you get nicer markers and the info panel as a HUD (now: fake blocks and the sidebar)."
   max_gates: "&cYou already have the maximum number of gates ({0})."
 
@@ -102,7 +104,7 @@ confirm:
   need_name: "&cGive a name: /gp confirm <name>"
   bad_name: "&cInvalid name '{0}': use 1-32 letters, digits, _ or - (not only digits)."
   no_box: "&cSet both corners with the axe first."
-  no_trigger: "&cChoose a trigger block with /gp set trigger first."
+  no_trigger: "&cChoose a trigger block first: left-click it with the axe or right-click it with marker 3."
   wrong_dimension: "&cYou must be in the same dimension as your selection."
   too_big_dims: "&cToo big: {0} wide, {1} high, {2} deep (max {3}/{4}/{5})."
   too_big: "&cToo big: {0} blocks (max {1})."
@@ -117,6 +119,7 @@ confirm:
 trigger:
   inside_gate: "&cThe trigger block can't be inside the gate."
   inside_other: "&cThe trigger block is inside another gate."
+  not_air: "&cThere is no real block there; choose a block as trigger."
   too_far: "&cToo far: the trigger block must be within {0} blocks of the gate."
   is_air: "&cThe trigger block no longer exists; choose a new one with /gp set trigger."
   taken: "&cThat block is already the trigger of gate {0}."

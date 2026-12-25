@@ -282,8 +282,6 @@ public final class GpCommand {
 			Messages.send(p, "set.trigger.need_corners");
 			return 0;
 		}
-		// trigger mode shows the area the trigger may be in
-		s.enterTriggerMode();
 		// config session.selection-tool: markers = no axe; the block the player looks at becomes the trigger
 		if (!GatesPlus.get().config().session().selectionTool().axe()) {
 			return gates().sessions().setTriggerLookedAt(p) ? 1 : 0;
@@ -403,7 +401,7 @@ public final class GpCommand {
 				Messages.raw(p, g.isOpen() ? "panel.open" : "panel.closed"), InfoPanel.statusLabel(p, g.status()));
 	}
 
-	/** Gives one top-left (corner 1) and one bottom-right (corner 2) marker block. */
+	/** Gives the marker blocks: top-left (corner 1), bottom-right (corner 2) and trigger (3). */
 	private static int getMarkers(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer p = player(c);
 		// marker blocks are a selection tool: only while creating or editing a gate

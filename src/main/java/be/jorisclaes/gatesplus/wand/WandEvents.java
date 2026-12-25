@@ -32,7 +32,16 @@ public final class WandEvents {
 		// edit session: a marker on a block of the gate being edited takes that block's place
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			var stack = player.getItemInHand(hand);
-			if (!be.jorisclaes.gatesplus.marker.MarkerBlocks.isMarkerItem(stack)) return InteractionResult.PASS;
+			var point = be.jorisclaes.gatesplus.marker.MarkerBlocks.cornerOfItem(stack);
+			if (point == null) return InteractionResult.PASS;
+			if (point == be.jorisclaes.gatesplus.session.CreateSession.Point.TRIGGER) {
+				// marker 3 is never placed: the clicked block becomes the trigger
+				if (player instanceof ServerPlayer sp) {
+					GatesPlus.get().gates().sessions().onTriggerMarkerUsed(sp, hit.getBlockPos());
+					sp.containerMenu.sendAllDataToRemote(); // a vanilla client thinks it placed the item
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (!(player instanceof ServerPlayer sp) || !(level instanceof net.minecraft.server.level.ServerLevel sl)) {
 				return InteractionResult.PASS;
 			}
@@ -40,13 +49,12 @@ public final class WandEvents {
 			if (sessions.placeMarkerOnGate(sp, sl, hit.getBlockPos(), stack)) return InteractionResult.SUCCESS;
 			if (be.jorisclaes.gatesplus.marker.MarkerBlocks.custom()) return InteractionResult.PASS; // MarkerBlock.setPlacedBy
 			// vanilla marker: place it like a normal block, then let the session track it by position
-			var corner = be.jorisclaes.gatesplus.marker.MarkerBlocks.cornerOfItem(stack);
 			if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem item)) return InteractionResult.PASS;
 			var ctx = new net.minecraft.world.item.context.BlockPlaceContext(sp, hand, stack, hit);
 			InteractionResult result = item.place(ctx);
 			if (result.consumesAction()) {
 				net.minecraft.core.BlockPos placed = ctx.getClickedPos();
-				if (!sessions.onMarkerPlaced(sp, sl, placed, corner)) sl.removeBlock(placed, false);
+				if (!sessions.onMarkerPlaced(sp, sl, placed, point)) sl.removeBlock(placed, false);
 			}
 			return result;
 		});

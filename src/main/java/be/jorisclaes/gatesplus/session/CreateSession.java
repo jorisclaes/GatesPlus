@@ -30,7 +30,6 @@ public final class CreateSession {
 	private BlockPos corner2;
 	private BlockPos trigger;
 	private String triggerBlock;
-	private Mode mode = Mode.CORNERS;
 	private final Deque<Point> history = new ArrayDeque<>();
 	private long lastActivityMillis = System.currentTimeMillis();
 
@@ -58,7 +57,8 @@ public final class CreateSession {
 	public BlockPos corner2() { return corner2; }
 	public BlockPos trigger() { return trigger; }
 	public String triggerBlock() { return triggerBlock; }
-	public Mode mode() { return mode; }
+	/** Both corners set: the next left-click picks the trigger block (1, 2, 3). */
+	public Mode mode() { return hasBox() ? Mode.TRIGGER : Mode.CORNERS; }
 	public boolean hasBox() { return corner1 != null && corner2 != null; }
 	public long lastActivityMillis() { return lastActivityMillis; }
 
@@ -158,13 +158,6 @@ public final class CreateSession {
 		}
 	}
 
-	/** Switches the wand to trigger mode; only possible once both corners are set. */
-	public boolean enterTriggerMode() {
-		if (!hasBox()) return false;
-		mode = Mode.TRIGGER;
-		return true;
-	}
-
 	public void setDimension(String dimension) {
 		this.dimension = dimension;
 	}
@@ -245,7 +238,6 @@ public final class CreateSession {
 			case CORNER1 -> corner1 = null;
 		}
 		if (p != Point.TRIGGER) {
-			mode = Mode.CORNERS;
 			// a trigger without a complete box makes no sense; drop it as well
 			if (trigger != null) {
 				history.remove(Point.TRIGGER);

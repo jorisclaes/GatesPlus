@@ -71,9 +71,8 @@ SQLite, MySQL, YAML en de LuckPerms-koppeling zitten al in de jar; je hoeft niet
 /gp create                    start een nieuwe poort, je krijgt de selectiebijl
   linkerklik                  hoek 1 (linksboven)
   linkerklik                  hoek 2 (rechtsonder)
+  linkerklik                  op het trigger-blok: het blok dat de poort bedient
 /gp set block stone_bricks    kies het blok (optioneel, standaard dirt)
-/gp set trigger               de bijl kiest nu het trigger-blok
-  linkerklik                  op het blok dat de poort bedient
 /gp confirm voordeur          bouw de poort
 ```
 
@@ -87,9 +86,9 @@ Zet nu een hendel op (of naast) het trigger-blok. Hendel aan = poort open, hende
 
 | Waarde | Wat je krijgt bij `/gp create` / `/gp edit` | Trigger kiezen |
 |---|---|---|
-| `both` (standaard) | de selectiebijl; markerblokken haal je met `/gp get markerblock` | `/gp set trigger` + linkerklik met de bijl |
-| `axe` | alleen de selectiebijl (`/gp get markerblock` staat uit) | `/gp set trigger` + linkerklik met de bijl |
-| `markers` | meteen de twee markerblokken, geen bijl | kijk naar het blok en typ `/gp set trigger` |
+| `both` (standaard) | de selectiebijl; markerblokken haal je met `/gp get markerblock` | derde linkerklik met de bijl, of rechtsklik met marker "3" |
+| `axe` | alleen de selectiebijl (`/gp get markerblock` staat uit) | derde linkerklik met de bijl |
+| `markers` | meteen de drie markerblokken, geen bijl | rechtsklik op het blok met marker "3" (of kijk ernaar en typ `/gp set trigger`) |
 
 Met alleen markers zet het plaatsen van een marker altijd meteen de hoek, en haalt kapotslaan die hoek weer weg (er is geen bijl om ongedaan te maken).
 
@@ -99,13 +98,13 @@ Tijdens `/gp create` of `/gp edit` heb je een gloeiende **houten bijl** (de sele
 
 | Actie | Wat er gebeurt |
 |---|---|
-| **Linkerklik** op een blok | Zet een hoek op het **luchtblok vóór** het vlak waarop je klikt, en plaatst daar het **markerblok** van die hoek (gele "1" of rode "2"), net alsof je de marker zelf zette. Eerste klik = hoek 1, tweede = hoek 2, daarna verplaats je hoek 2 (de oude marker verdwijnt). Staat daar water of gras, dan zie alleen jij de marker. |
+| **Linkerklik** op een blok | Zet een hoek op het **luchtblok vóór** het vlak waarop je klikt, en plaatst daar het **markerblok** van die hoek (gele "1" of rode "2"), net alsof je de marker zelf zette. Eerste klik = hoek 1, tweede = hoek 2, derde = het **trigger-blok** (het blok zelf waarop je klikt). Hoek 2 verbeteren: eerst rechterklik. Staat daar water of gras, dan zie alleen jij de marker. |
 | **Linkerklik** op een markerblok | Zet de hoek **op het markerblok zelf** (zie hieronder). |
 | **Rechterklik** | Haalt het laatst gezette punt weg: eerst het trigger-blok, dan hoek 2, dan hoek 1. De marker van die hoek verdwijnt mee (een marker uit je inventory komt terug als item). |
 | **Linkerklik** op een blok van de poort die je bewerkt (`/gp edit`) | Zet de hoek **op dat poortblok**; de marker neemt tijdelijk zijn plaats in (zo zet je een ongedane hoek van een dichte poort terug). Bij confirm/cancel komt het poortblok terug. |
-| **Linkerklik** in trigger-modus | Kiest het trigger-blok (na `/gp set trigger`). |
+| **Linkerklik** als beide hoeken gezet zijn | Kiest (of verplaatst) het trigger-blok; `/gp set trigger` is niet nodig. Ook zo bij `/gp edit`. |
 
-Je ziet je selectie meteen: hoek 1 **goud**, hoek 2 **rood**, de rand van de poort **groen**, het trigger-blok **felcyaan** met een dikke rand en een pulserende witte omlijning (ook door muren heen). Na `/gp set trigger` (trigger-modus) zie je ook een **cyaan kader** (alleen lijnen) rond de poort: het gebied waarin het trigger-blok moet liggen (`max-trigger-distance`). Zonder client-mod is dat kader **lichtblauw glas** op de randen, alleen in de lucht. De laag van 1 blok **net buiten** dat gebied kleurt **rood**: daar (en verder) kan het trigger-blok niet staan. De lucht in die laag wordt doorschijnend rood, echte blokken krijgen een rode omlijning zoals blokken in de weg (de dichtste 512). Blokken die het bouwen tegenhouden, worden meteen **rood** gemarkeerd (zonder client-mod: rode gloei-omlijning, ook door muren heen); haal ze weg en de markering verdwijnt vanzelf.
+Je ziet je selectie meteen: hoek 1 **goud**, hoek 2 **rood**, de rand van de poort **groen**, het trigger-blok **felcyaan** met een dikke rand en een pulserende witte omlijning (ook door muren heen). Zodra beide hoeken gezet zijn, zie je ook een **cyaan kader** (alleen lijnen) rond de poort: het gebied waarin het trigger-blok moet liggen (`max-trigger-distance`). Zonder client-mod is dat kader **lichtblauw glas** op de randen, alleen in de lucht. De laag van 1 blok **net buiten** dat gebied kleurt **rood**: daar (en verder) kan het trigger-blok niet staan. De lucht in die laag wordt doorschijnend rood, echte blokken krijgen een rode omlijning zoals blokken in de weg (de dichtste 512). Blokken die het bouwen tegenhouden, worden meteen **rood** gemarkeerd (zonder client-mod: rode gloei-omlijning, ook door muren heen); haal ze weg en de markering verdwijnt vanzelf.
 
 ### Markerblokken
 
@@ -115,7 +114,7 @@ Om een hoek midden in de lucht te zetten gebruik je markerblokken:
 /gp get markerblock
 ```
 
-Je krijgt er twee: een **gele "1"** (linksboven, hoek 1) en een **rode "2"** (rechtsonder, hoek 2). Standaard zijn het gele en rode betonblokken met een glinster; geplaatst krijgen ze een zwevend cijfer erboven. (Met `session.custom-marker-blocks: true` zijn het eigen blokken met het cijfer op de textuur.) Plaats ze waar de hoeken moeten komen: **plaatsen zet meteen de hoek**, net alsof je er met de bijl op klikt (klikken met de bijl mag ook). Elk blok zet altijd zijn eigen hoek, in welke volgorde je ze ook plaatst. Een serverbeheerder kan dit uitzetten met `session.marker-sets-corner: false`; dan moet je na het plaatsen nog met de bijl op de marker klikken.
+Je krijgt er drie: een **gele "1"** (linksboven, hoek 1), een **rode "2"** (rechtsonder, hoek 2) en een **lichtblauwe "3"** (trigger). Met de "3" **rechtsklik je op het trigger-blok** nadat beide hoeken gezet zijn; die marker wordt niet geplaatst en blijft in je inventory, zodat je opnieuw kunt kiezen. Standaard zijn het gele, rode en lichtblauwe betonblokken met een glinster; geplaatst krijgen "1" en "2" een zwevend cijfer erboven. (Met `session.custom-marker-blocks: true` zijn het eigen blokken met het cijfer op de textuur.) Plaats "1" en "2" waar de hoeken moeten komen: **plaatsen zet meteen de hoek**, net alsof je er met de bijl op klikt (klikken met de bijl mag ook). Elk blok zet altijd zijn eigen hoek, in welke volgorde je ze ook plaatst. Een serverbeheerder kan dit uitzetten met `session.marker-sets-corner: false`; dan moet je na het plaatsen nog met de bijl op de marker klikken.
 
 - Er staat altijd hoogstens **één "1" en één "2"**: plaats je een marker opnieuw, dan verdwijnt de oude en verhuist de hoek mee.
 - **Bij `/gp edit`** krijgen de hoeken van de poort meteen echte markerblokken, net zoals bij het maken (bij een dichte poort nemen ze tijdelijk de plaats van het poortblok in).
@@ -142,14 +141,14 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp edit <id\|naam>` | Start een bewerk-sessie voor een bestaande poort; alles wat je met `/gp set` aanpast, wordt pas opgeslagen bij `/gp confirm`. |
 | `/gp confirm <naam>` | Bouwt de poort (bij `/gp edit`: `/gp confirm` of `/gp confirm <nieuwe naam>`). |
 | `/gp cancel` | Stopt de sessie zonder iets te veranderen. |
-| `/gp get markerblock` | Geeft de twee markerblokken (alleen in een sessie; niet als `session.selection-tool: axe`). |
+| `/gp get markerblock` | Geeft de drie markerblokken (alleen in een sessie; niet als `session.selection-tool: axe`). |
 
 ### Instellingen (tijdens `/gp create` of `/gp edit`)
 
 | Commando | Uitleg |
 |---|---|
 | `/gp set block <blok>` | Het blok van de poort, bv. `stone` of `minecraft:oak_planks`. Zie `/gp list blocks`. |
-| `/gp set trigger` | Laat de bijl het trigger-blok kiezen (pas na beide hoeken). |
+| `/gp set trigger` | Kies het trigger-blok met de bijl (pas na beide hoeken). Meestal niet nodig: de derde klik doet dit al. |
 | `/gp set direction vertical` | Opent van onder naar boven (standaard). |
 | `/gp set direction horizontal` | Opent van links naar rechts (richting positieve X of Z). |
 | `/gp set direction inverse-vertical` | Opent van boven naar onder. |
