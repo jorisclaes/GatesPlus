@@ -98,6 +98,6 @@ class ConfigLoaderTest {
 	@Test
 	void writesDefaultFileOnFirstLoad(@TempDir Path dir) throws Exception {
 		ConfigLoader.load(dir, new ArrayList<>());
-		assertTrue(Files.readString(dir.resolve("config.yml")).contains("GatesPlus configuratie"));
+		assertTrue(Files.readString(dir.resolve("config.yml")).contains("GatesPlus configuration"));
 	}
 }

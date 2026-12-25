@@ -99,5 +99,8 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 
 **Overig**
 - Licentie: **LGPL-3.0-only** (`LICENSE` = LGPL, `COPYING` = GPL; gekozen door de gebruiker).
+- Bibliotheek in `gradle.properties` bijgewerkt → ook `THIRD-PARTY-LICENSES.md` en `licenses/` nakijken (zitten in de jar).
+- Commentaar in `config.yml` en configmeldingen zijn **Engels**.
+- De eerste publieke release wordt een **alpha**; versienummer pas wijzigen als de gebruiker het vraagt.
 - Config in YAML, opslag SQLite of MySQL met schemaversie. Standaardtaal van de meldingen is **Engels** (`language: en`); `nl` en `auto` instelbaar.
 - `runClient` gebruikt een vaste naam `Dev` en `-Xmx5G` (gekozen door de gebruiker, 15 GB RAM in de pc).

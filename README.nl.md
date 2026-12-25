@@ -375,4 +375,4 @@ Poorten worden alleen in lucht gebouwd. Haal de rood gemarkeerde blokken weg of 
 
 ## Licentie
 
-GatesPlus valt onder de **GNU Lesser General Public License v3.0** (LGPL-3.0-only). Zie [LICENSE](LICENSE) en [COPYING](COPYING) (de GPL-3.0, waarop de LGPL voortbouwt).
+GatesPlus valt onder de **GNU Lesser General Public License v3.0** (LGPL-3.0-only). Zie [LICENSE](LICENSE) en [COPYING](COPYING) (de GPL-3.0, waarop de LGPL voortbouwt). De meegeleverde bibliotheken hebben hun eigen licentie, zie [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

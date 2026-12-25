@@ -63,8 +63,8 @@ public final class ConfigLoader {
 		if (r.added().isEmpty()) return;
 		Files.writeString(file.resolveSibling("config.yml.bak"), user, StandardCharsets.UTF_8);
 		Files.writeString(file, r.text(), StandardCharsets.UTF_8);
-		warnings.add("config.yml aangevuld met nieuwe opties (standaardwaarde): " + String.join(", ", r.added())
-				+ " - oude versie bewaard als config.yml.bak");
+		warnings.add("config.yml completed with new options (default values): " + String.join(", ", r.added())
+				+ " - previous version saved as config.yml.bak");
 	}
 
 	public static GatesPlusConfig parse(Reader reader, List<String> warnings) {
@@ -95,7 +95,7 @@ public final class ConfigLoader {
 		Node d = n.child("defaults");
 		String direction = d.str("direction", "vertical").toLowerCase(Locale.ROOT);
 		if (!direction.equals("vertical") && !direction.equals("horizontal")) {
-			warnings.add("defaults.direction moet vertical of horizontal zijn, kreeg '" + direction + "'");
+			warnings.add("defaults.direction must be vertical or horizontal, got '" + direction + "'");
 			direction = "vertical";
 		}
 		Defaults defaults = new Defaults(d.str("block", "minecraft:dirt"), d.bool("indestructible", true),
@@ -108,7 +108,7 @@ public final class ConfigLoader {
 
 		String language = n.str("language", "en").toLowerCase(Locale.ROOT);
 		if (!List.of("nl", "en", "auto").contains(language)) {
-			warnings.add("language moet nl, en of auto zijn, kreeg '" + language + "'");
+			warnings.add("language must be nl, en or auto, got '" + language + "'");
 			language = "en";
 		}
 
@@ -149,7 +149,7 @@ public final class ConfigLoader {
 			Object v = map.get(key);
 			if (v == null) return def;
 			if (v instanceof Boolean b) return b;
-			warnings.add(path + key + " moet true of false zijn, kreeg '" + v + "'");
+			warnings.add(path + key + " must be true or false, got '" + v + "'");
 			return def;
 		}
 
@@ -159,12 +159,12 @@ public final class ConfigLoader {
 			if (v instanceof Number num) {
 				int i = num.intValue();
 				if (i < min || i > max) {
-					warnings.add(path + key + " moet tussen " + min + " en " + max + " liggen, kreeg " + i);
+					warnings.add(path + key + " must be between " + min + " and " + max + ", got " + i);
 					return Math.clamp(i, min, max);
 				}
 				return i;
 			}
-			warnings.add(path + key + " moet een getal zijn, kreeg '" + v + "'");
+			warnings.add(path + key + " must be a number, got '" + v + "'");
 			return def;
 		}
 
@@ -174,7 +174,7 @@ public final class ConfigLoader {
 			try {
 				return Enum.valueOf(type, String.valueOf(v).toUpperCase(Locale.ROOT));
 			} catch (IllegalArgumentException e) {
-				warnings.add(path + key + " heeft ongeldige waarde '" + v + "'");
+				warnings.add(path + key + " has an invalid value '" + v + "'");
 				return def;
 			}
 		}
@@ -187,7 +187,7 @@ public final class ConfigLoader {
 				for (Object o : list) if (o != null) out.add(String.valueOf(o).trim());
 				return List.copyOf(out);
 			}
-			warnings.add(path + key + " moet een lijst zijn");
+			warnings.add(path + key + " must be a list");
 			return def;
 		}
 	}

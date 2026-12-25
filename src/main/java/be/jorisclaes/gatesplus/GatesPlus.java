@@ -165,7 +165,7 @@ public class GatesPlus implements ModInitializer {
 			config = ConfigLoader.load(configDir, warnings);
 		} catch (IOException | RuntimeException e) {
 			LOGGER.error("Could not read GatesPlus config, keeping previous values", e);
-			warnings.add("config.yml kon niet gelezen worden: " + e.getMessage());
+			warnings.add("config.yml could not be read: " + e.getMessage());
 			if (config == null) {
 				config = ConfigLoader.parse(new java.io.StringReader(""), new ArrayList<>());
 			}

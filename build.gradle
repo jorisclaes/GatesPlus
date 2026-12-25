@@ -88,6 +88,9 @@ jar {
 	from(["LICENSE", "COPYING"]) {
 		rename { "${it}_$projectName"}
 	}
+	// license texts of the bundled (jar-in-jar) libraries
+	from("THIRD-PARTY-LICENSES.md") { into "META-INF" }
+	from("licenses") { into "META-INF/licenses" }
 }
 
 // configure the maven publication

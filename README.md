@@ -375,4 +375,4 @@ Gates are only built in air. Remove the blocks marked in red, or use marker bloc
 
 ## License
 
-GatesPlus is licensed under the **GNU Lesser General Public License v3.0** (LGPL-3.0-only). See [LICENSE](LICENSE) and [COPYING](COPYING) (the GPL-3.0, which the LGPL builds on).
+GatesPlus is licensed under the **GNU Lesser General Public License v3.0** (LGPL-3.0-only). See [LICENSE](LICENSE) and [COPYING](COPYING) (the GPL-3.0, which the LGPL builds on). The bundled libraries have their own licenses, see [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

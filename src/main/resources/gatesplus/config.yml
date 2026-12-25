@@ -1,16 +1,16 @@
 # ============================================================
-#  GatesPlus configuratie
-#  Na aanpassen: /gp reload (opslag-instellingen vereisen een herstart)
+#  GatesPlus configuration
+#  After a change: /gp reload (storage settings need a restart)
 # ============================================================
 
-# Taal van de meldingen: en | nl | auto (volgt de taal van de speler)
+# Language of the messages: en | nl | auto (follows each player's language)
 language: en
 
 storage:
   # sqlite | mysql
   type: sqlite
   sqlite:
-    # relatief t.o.v. config/gatesplus/
+    # relative to config/gatesplus/
     file: gatesplus.db
   mysql:
     host: localhost
@@ -26,15 +26,15 @@ limits:
   max-width: 16
   max-height: 16
   max-depth: 4
-  # maximale afstand (in blokken) tussen trigger-blok en de poort
+  # maximum distance (in blocks) between the trigger block and the gate
   max-trigger-distance: 5
   max-groups-per-player: 5
   max-members-per-group: 20
   max-concurrent-animations: 50
 
-# Blokken waarvan een poort gemaakt mag worden.
-# Ongeschikte blokken (kisten, fakkels, vloeistoffen, deuren, ...) worden automatisch
-# weggefilterd en gelogd. Vallende blokken (zand, grind) worden vastgezet.
+# Blocks that gates may be made of.
+# Unsuitable blocks (chests, torches, fluids, doors, ...) are filtered out automatically
+# and logged. Falling blocks (sand, gravel) are held in place.
 allowed-blocks:
   - minecraft:dirt
   - minecraft:stone
@@ -53,7 +53,7 @@ allowed-blocks:
   - minecraft:deepslate_bricks
   - minecraft:polished_blackstone_bricks
 
-# Hekken, ruiten en tralies zijn geen volle blokken maar wel toegestaan als ze hier staan.
+# Fences, panes and bars are not full blocks, but they are allowed when listed here.
 non-full-block-whitelist:
   - minecraft:iron_bars
   - minecraft:glass_pane
@@ -63,65 +63,65 @@ non-full-block-whitelist:
   - minecraft:nether_brick_fence
 
 session:
-  # sessie stopt automatisch na zoveel minuten zonder activiteit
+  # a session stops automatically after this many minutes without activity
   timeout-minutes: 10
-  # Selectiegereedschap: axe = alleen de bijl, markers = alleen de markerblokken,
-  # both = allebei (bij /gp create krijg je de bijl, markers via /gp get markerblock).
-  # Met markers krijg je bij /gp create meteen de 2 markerblokken; de trigger kies je dan
-  # door ernaar te kijken en /gp set trigger te typen.
+  # Selection tool: axe = only the axe, markers = only the marker blocks,
+  # both = either one (/gp create gives the axe, get markers with /gp get markerblock).
+  # With markers, /gp create gives the 2 marker blocks right away; choose the trigger
+  # by looking at it and typing /gp set trigger.
   selection-tool: both
-  # true = een markerblok plaatsen zet meteen zijn hoek (zoals klikken met de bijl)
-  # false = markers zijn alleen een hulpmiddel; klik erop met de bijl om de hoek te zetten
+  # true = placing a marker block sets its corner immediately (like clicking with the axe)
+  # false = markers are only an aid; click them with the axe to set the corner
   marker-sets-corner: true
-  # false = markers zijn gewone vanilla blokken (gele/rode beton) met een zwevend "1"/"2";
-  #         spelers zonder de GatesPlus client-mod kunnen dan ook meedoen
-  # true  = eigen markerblokken met textuur; dan heeft ELKE speler de client-mod nodig
-  # (wijzigen vraagt een herstart van de server)
+  # false = markers are plain vanilla blocks (yellow/red concrete) with a floating "1"/"2";
+  #         players without the GatesPlus client mod can then join in too
+  # true  = custom textured marker blocks; EVERY player then needs the client mod
+  # (changing this needs a server restart)
   custom-marker-blocks: false
 
-# Standaardwaarden voor een nieuwe poort (worden aan de poort zelf gekoppeld)
+# Default values for a new gate (stored with the gate itself)
 defaults:
   block: minecraft:dirt
   indestructible: true
   fireproof: true
   animation-enabled: true
-  # vertical (van onder naar boven) | horizontal (van links naar rechts)
+  # vertical (bottom to top) | horizontal (left to right)
   direction: vertical
   animation-ticks: 20
 
 animation:
-  # false = globaal uit: geen enkele poort animeert en niemand kan het aanzetten
+  # false = off globally: no gate animates and nobody can turn it on
   enabled: true
   allow-player-toggle: true
 
 redstone:
   check-interval-ticks: 4
-  # false = omgekeerde redstone uitgeschakeld voor alle poorten
+  # false = inverted redstone disabled for all gates
   allow-inverted: true
-  # Spelers en mobs in de opening als de poort sluit:
-  #   suffocate = poort sluit toch, blokken komen in hen (stikken zoals in vanilla)
-  #   push      = poort sluit toch, ze worden naar de dichtste kant uit de poort geduwd
-  #   wait      = poort wacht tot de opening vrij is
-  # Items en voertuigen houden de poort altijd tegen. Een geplaatst blok in de opening:
-  # de poort sluit tot aan dat blok en zakt verder zodra het weg is.
+  # Players and mobs in the opening when the gate closes:
+  #   suffocate = the gate closes anyway, blocks end up inside them (they suffocate as in vanilla)
+  #   push      = the gate closes anyway, they are pushed out of the gate to the nearest side
+  #   wait      = the gate waits until the opening is clear
+  # Items and vehicles always hold the gate back. With a placed block in the opening,
+  # the gate closes up to that block and continues once it is gone.
   entity-in-gate: suffocate
 
 protection:
-  # admins (permissie gatesplus.admin.break) mogen onbreekbare poorten breken in creative
+  # admins (permission gatesplus.admin.break) may break indestructible gates in creative
   allow-op-break: false
 
 repair:
-  # false = /gp repair staat uit: een kapotte of onvolledige poort moet met de hand
-  #         hersteld worden (de gaten vullen met het juiste blok)
+  # false = /gp repair is disabled: a broken or incomplete gate must be repaired
+  #         by hand (fill the holes with the right block)
   command-enabled: true
-  # maximale afstand (in blokken) tussen speler en poort voor /gp repair; 0 = onbeperkt
+  # maximum distance (in blocks) between player and gate for /gp repair; 0 = unlimited
   max-distance: 0
 
 materials:
-  # false = bouwen/repareren is gratis
+  # false = building/repairing is free
   require-blocks: true
-  # creative spelers betalen niets (en krijgen ook niets terug)
+  # creative players pay nothing (and get nothing back either)
   creative-free: true
   return-on-remove: true
-  # meer items terug dan dit -> ze komen in een kist die verdwijnt als ze leeg is
+  # more items returned than this -> they go into a chest that disappears once it is empty
   chest-threshold: 60
