@@ -29,32 +29,31 @@ public final class GateGeometry {
 
 	/** Number of animation rows for the gate's direction. */
 	public static int rowCount(Gate g) {
-		return switch (g.direction()) {
-			case VERTICAL -> g.sizeY();
-			case HORIZONTAL -> alongX(g) ? g.sizeX() : g.sizeZ();
-		};
+		if (g.direction().vertical()) return g.sizeY();
+		return alongX(g) ? g.sizeX() : g.sizeZ();
 	}
 
-	/** Row index of a position: 0 = bottom row (vertical) or left-most column (horizontal). */
+	/**
+	 * Row index of a position in opening order: 0 = the row that opens first and closes last
+	 * (vertical: bottom row, horizontal: left-most column; inverse: the opposite side).
+	 */
 	public static int row(Gate g, BlockPos p) {
-		return switch (g.direction()) {
-			case VERTICAL -> p.getY() - g.minY();
-			case HORIZONTAL -> alongX(g) ? p.getX() - g.minX() : p.getZ() - g.minZ();
-		};
+		int offset = g.direction().vertical() ? p.getY() - g.minY()
+				: alongX(g) ? p.getX() - g.minX() : p.getZ() - g.minZ();
+		return g.direction().inverse() ? rowCount(g) - 1 - offset : offset;
 	}
 
 	/** Position of row {@code row} on the line through {@code linePos} (the other coordinates). */
 	public static BlockPos onRow(Gate g, BlockPos linePos, int row) {
-		return switch (g.direction()) {
-			case VERTICAL -> new BlockPos(linePos.getX(), g.minY() + row, linePos.getZ());
-			case HORIZONTAL -> alongX(g) ? new BlockPos(g.minX() + row, linePos.getY(), linePos.getZ())
-					: new BlockPos(linePos.getX(), linePos.getY(), g.minZ() + row);
-		};
+		int offset = g.direction().inverse() ? rowCount(g) - 1 - row : row;
+		if (g.direction().vertical()) return new BlockPos(linePos.getX(), g.minY() + offset, linePos.getZ());
+		return alongX(g) ? new BlockPos(g.minX() + offset, linePos.getY(), linePos.getZ())
+				: new BlockPos(linePos.getX(), linePos.getY(), g.minZ() + offset);
 	}
 
 	/**
 	 * Positions a closing gate leaves empty because of a block in its opening. Every line along the
-	 * closing direction fills in closing order (vertical: top down) and stops at the first
+	 * closing direction fills in closing order (vertical: top down, inverse: bottom up) and stops at the first
 	 * obstruction: that position and everything after it on the line is held back.
 	 */
 	public static Set<BlockPos> heldBack(Gate g, Predicate<BlockPos> obstruction) {

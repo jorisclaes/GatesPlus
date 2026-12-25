@@ -50,6 +50,15 @@ class LangFilesTest {
 	}
 
 	@Test
+	void everyDirectionHasTexts() throws IOException {
+		Map<String, String> en = load("en");
+		for (String d : be.jorisclaes.gatesplus.gate.GateDirection.ids()) {
+			assertTrue(en.containsKey("set.direction." + d), d);
+			assertTrue(en.containsKey("panel.direction." + d), d);
+		}
+	}
+
+	@Test
 	void everyKeyUsedInCodeExists() throws IOException {
 		Map<String, String> nl = load("nl");
 		Set<String> used = new TreeSet<>();

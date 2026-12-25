@@ -107,7 +107,7 @@ public final class SessionManager {
 		s.indestructible = d.indestructible();
 		s.fireproof = d.fireproof();
 		s.animationEnabled = d.animationEnabled();
-		s.direction = GateDirection.parse(d.direction());
+		s.direction = GatesPlus.get().config().animation().direction();
 		s.animationTicks = d.animationTicks();
 		s.redstoneInverted = false;
 		s.groupId = null;

@@ -5,7 +5,7 @@ help: |-
   &e/gp get markerblock &7– marker blocks for top left (1) and bottom right (2)
   &e/gp set block <block> &7– choose the block (&e/gp list blocks&7)
   &e/gp set trigger &7– choose the trigger block (with the axe, or the block you look at)
-  &e/gp set direction <vertical|horizontal> &7– animation direction
+  &e/gp set direction <vertical|horizontal|inverse-vertical|inverse-horizontal> &7– animation direction
   &e/gp set animation <enabled|disabled> &7– animation on/off
   &e/gp set redstone <normal|inverted> &7– inverted redstone
   &e/gp set indestructible <on|off> &7– indestructible or breakable
@@ -77,6 +77,8 @@ set:
   direction:
     vertical: "&aDirection: bottom to top."
     horizontal: "&aDirection: left to right."
+    inverse-vertical: "&aDirection: top to bottom."
+    inverse-horizontal: "&aDirection: right to left."
   trigger:
     need_corners: "&cSet both corners first."
     mode: "&bTrigger mode: &7left-click the block that should operate the gate (max {0} blocks from the gate)."
@@ -184,6 +186,11 @@ storage:
 reload:
   done: "&aGatesPlus reloaded ({0} allowed blocks)."
 
+config:
+  exported: "&aconfig.yml written again with explanations in '{0}'. Your values are kept; the previous file is config.yml.bak."
+  dropped: "&eUnknown options left out (still in config.yml.bak): &f{0}"
+  export_failed: "&cconfig.yml not written: {0}"
+
 group:
   bad_name: "&cInvalid group name '{0}'."
   exists: "&cThe group {0} already exists."
@@ -235,6 +242,8 @@ panel:
   direction:
     vertical: "vertical"
     horizontal: "horizontal"
+    inverse-vertical: "inverse vertical"
+    inverse-horizontal: "inverse horizontal"
   status:
     ok: "OK"
     incomplete: "INCOMPLETE – /gp repair"

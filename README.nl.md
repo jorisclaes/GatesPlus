@@ -150,8 +150,10 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 |---|---|
 | `/gp set block <blok>` | Het blok van de poort, bv. `stone` of `minecraft:oak_planks`. Zie `/gp list blocks`. |
 | `/gp set trigger` | Laat de bijl het trigger-blok kiezen (pas na beide hoeken). |
-| `/gp set direction vertical` | Animatie van onder naar boven (standaard). |
-| `/gp set direction horizontal` | Animatie van links naar rechts. |
+| `/gp set direction vertical` | Opent van onder naar boven (standaard). |
+| `/gp set direction horizontal` | Opent van links naar rechts (richting positieve X of Z). |
+| `/gp set direction inverse-vertical` | Opent van boven naar onder. |
+| `/gp set direction inverse-horizontal` | Opent van rechts naar links. |
 | `/gp set animation enabled\|disabled` | Animatie aan of uit voor deze poort. |
 | `/gp set redstone normal\|inverted` | `inverted`: de poort is open **zonder** stroom. |
 | `/gp set indestructible on\|off` | Onbreekbaar of breekbaar. |
@@ -170,6 +172,7 @@ Je kunt de bijl en markerblokken niet droppen, niet in een kist of hopper steken
 | `/gp claim` | Haalt bewaarde blokken op (als er bij verwijderen geen plaats was voor kisten): zoveel kisten als hier passen, de rest blijft bewaard. |
 | `/gp remove [id\|naam]` | Verwijdert de poort; je krijgt je betaalde blokken terug. Zonder naam: de poort die je nu bewerkt (de sessie stopt). |
 | `/gp reload` | Herlaadt `config.yml` en de taalbestanden (admin). |
+| `/gp config export [en\|nl]` | Schrijft `config.yml` opnieuw met uitleg in die taal, met behoud van je waarden (admin). |
 | `/gp devstats` | Zet de dev-modus aan/uit (admin), zie [hieronder](#info-venster-en-dev-modus). |
 
 ### Groepen
@@ -200,11 +203,12 @@ Elke poort heeft een **id** dat uniek is op de hele server (`#12`) en een **naam
   - `push`: de poort sluit toch; wie erin staat, wordt naar de dichtste kant uit de poort geduwd.
   - `wait`: de poort wacht met sluiten tot de opening vrij is.
 - **Items en voertuigen** in de opening houden de poort altijd tegen.
-- **Een blok in de opening.** De poort sluit **tot aan dat blok** (verticaal: van boven tot op het blok; horizontaal: tot ertegen) en vervangt het nooit. Wordt het blok weggehaald, dan sluit de poort vanzelf verder. De eigenaar krijgt één melding.
+- **Een blok in de opening.** De poort sluit **tot aan dat blok** (verticaal: van boven tot op het blok; inverse-vertical: van onder naar boven; horizontaal: tot ertegen) en vervangt het nooit. Wordt het blok weggehaald, dan sluit de poort vanzelf verder. De eigenaar krijgt één melding.
 - **Animatie.** Rij per rij: de volgende rij begint pas als de vorige klaar is.
   - Openen (verticaal): van onder naar boven, elke rij trekt zich omhoog terug.
   - Sluiten (verticaal): van boven naar beneden, iets trager dan openen; elke rij wordt een echt blok zodra ze klaar is.
-  - Horizontaal: van links naar rechts.
+  - Horizontaal: opent van links naar rechts (richting positieve X of Z, dus van de andere kant van de poort gezien gespiegeld).
+  - `inverse-vertical` en `inverse-horizontal` doen hetzelfde in de omgekeerde richting: openen van boven naar onder (elke rij trekt zich omlaag terug) of van rechts naar links. Sluiten is altijd het omgekeerde van openen.
   - De totale duur stel je in met `animation-ticks` (20 ticks = 1 seconde). Een server-admin kan animaties volledig uitzetten; dan kan niemand ze aanzetten.
 - **Trigger vernietigd.** De poort gaat open. Zet je er weer een blok neer, dan werkt ze meteen opnieuw.
 - **Zand en grind** blijven gewoon hangen als ze deel zijn van een poort.
@@ -274,7 +278,7 @@ GatesPlus werkt met [LuckPerms](https://luckperms.net/) (via fabric-permissions-
 | `gatesplus.admin.edit` | operator | poorten van anderen bekijken/bewerken, `/gp list all` |
 | `gatesplus.admin.remove` | operator | poorten van anderen verwijderen |
 | `gatesplus.admin.break` | operator | onbreekbare poorten breken in creative (met `allow-op-break`) |
-| `gatesplus.admin.reload` | operator | `/gp reload` |
+| `gatesplus.admin.reload` | operator | `/gp reload`, `/gp config export` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
 
 ## Configuratie
@@ -282,6 +286,8 @@ GatesPlus werkt met [LuckPerms](https://luckperms.net/) (via fabric-permissions-
 Alles staat in `config/gatesplus/config.yml`. Na een wijziging: `/gp reload` (behalve `storage`, daarvoor moet de server herstarten).
 
 **Na een update van GatesPlus** worden nieuwe opties automatisch aan je bestaande `config.yml` toegevoegd, met hun standaardwaarde en uitleg. Je eigen waarden en commentaar blijven staan; de vorige versie wordt bewaard als `config.yml.bak`. In de serverlog staat welke opties erbij kwamen.
+
+**Uitleg in een andere taal.** Een nieuwe `config.yml` is in het Engels. `/gp config export nl` (of `en`) schrijft het bestand opnieuw met de uitleg in die taal; zonder taal telt de optie `language`. Al je waarden blijven behouden, maar commentaar dat je zelf toevoegde en onbekende opties niet: het vorige bestand wordt bewaard als `config.yml.bak`. Het commando verandert de taal van de meldingen niet; daarvoor dient `language`.
 
 ```yaml
 language: en                 # en (standaard) | nl | auto (volgt de taal van elke speler)
@@ -320,12 +326,12 @@ defaults:                    # standaardwaarden voor een nieuwe poort
   indestructible: true
   fireproof: true
   animation-enabled: true
-  direction: vertical        # vertical | horizontal
   animation-ticks: 20        # totale duur van de animatie (20 = 1 seconde)
 
 animation:
   enabled: true              # false = geen enkele poort animeert, niemand kan het aanzetten
   allow-player-toggle: true
+  direction: vertical        # voor nieuwe poorten: vertical | horizontal | inverse-vertical | inverse-horizontal
 
 redstone:
   check-interval-ticks: 4

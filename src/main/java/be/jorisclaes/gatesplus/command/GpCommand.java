@@ -3,6 +3,7 @@ package be.jorisclaes.gatesplus.command;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.UUID;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -23,6 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import be.jorisclaes.gatesplus.GatesPlus;
+import be.jorisclaes.gatesplus.config.ConfigLoader;
 import be.jorisclaes.gatesplus.gate.BlockFilter;
 import be.jorisclaes.gatesplus.gate.Gate;
 import be.jorisclaes.gatesplus.gate.GateDirection;
@@ -64,9 +67,7 @@ public final class GpCommand {
 						.then(literal("animation")
 								.then(literal("enabled").executes(c -> setAnimation(c, true)))
 								.then(literal("disabled").executes(c -> setAnimation(c, false))))
-						.then(literal("direction")
-								.then(literal("vertical").executes(c -> setDirection(c, GateDirection.VERTICAL)))
-								.then(literal("horizontal").executes(c -> setDirection(c, GateDirection.HORIZONTAL))))
+						.then(directions())
 						.then(literal("trigger").executes(GpCommand::setTrigger))
 						.then(literal("redstone")
 								.then(literal("normal").executes(c -> setRedstone(c, false)))
@@ -99,9 +100,20 @@ public final class GpCommand {
 				.then(literal("claim").executes(GpCommand::claim))
 				.then(GroupCommands.build())
 				.then(literal("reload").requires(Perms.ADMIN_RELOAD.require()).executes(GpCommand::reload))
+				.then(literal("config").requires(Perms.ADMIN_RELOAD.require())
+						.then(literal("export")
+								.executes(c -> exportConfig(c, null))
+								.then(literal("en").executes(c -> exportConfig(c, "en")))
+								.then(literal("nl").executes(c -> exportConfig(c, "nl")))))
 				.then(literal("devstats").requires(Perms.ADMIN_DEVSTATS.require()).executes(GpCommand::devstats)));
 
 		dispatcher.register(literal("gatesplus").requires(Perms.USE.require()).redirect(root));
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> directions() {
+		LiteralArgumentBuilder<CommandSourceStack> node = literal("direction");
+		for (GateDirection d : GateDirection.values()) node.then(literal(d.id()).executes(c -> setDirection(c, d)));
+		return node;
 	}
 
 	static String str(CommandContext<CommandSourceStack> c, String name) {
@@ -536,6 +548,23 @@ public final class GpCommand {
 		c.getSource().sendSuccess(() -> Messages.get(p, "reload.done", BlockFilter.allowedIds().size()), true);
 		for (String w : warnings) c.getSource().sendSuccess(() -> Component.literal("§e⚠ " + w), false);
 		return 1;
+	}
+
+	/** Writes config.yml again with comments in the chosen language (default: the server language), keeping the values. */
+	private static int exportConfig(CommandContext<CommandSourceStack> c, String language) {
+		ServerPlayer p = c.getSource().getPlayer();
+		try {
+			ConfigLoader.Export r = ConfigLoader.export(GatesPlus.get().configDir(), language, Messages.languageOf(p));
+			c.getSource().sendSuccess(() -> Messages.get(p, "config.exported", r.language()), true);
+			if (!r.dropped().isEmpty()) {
+				c.getSource().sendSuccess(() -> Messages.get(p, "config.dropped", String.join(", ", r.dropped())), false);
+			}
+			return 1;
+		} catch (IOException e) {
+			GatesPlus.LOGGER.error("Could not export config.yml", e);
+			c.getSource().sendFailure(Messages.get(p, "config.export_failed", e.getMessage()));
+			return 0;
+		}
 	}
 
 	private static int devstats(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

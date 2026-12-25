@@ -24,7 +24,7 @@ class SqlGateStorageTest {
 		g.setIndestructible(true);
 		g.setFireproof(false);
 		g.setAnimationEnabled(true);
-		g.setDirection(GateDirection.HORIZONTAL);
+		g.setDirection(GateDirection.INVERSE_HORIZONTAL);
 		g.setAnimationTicks(20);
 		g.setStatus(GateStatus.INCOMPLETE);
 		g.invest(10, 4);
@@ -45,7 +45,7 @@ class SqlGateStorageTest {
 			assertEquals(28, loaded.totalCount());
 			assertEquals(10, loaded.placedCount());
 			assertEquals(4, loaded.paidCount());
-			assertEquals(GateDirection.HORIZONTAL, loaded.direction());
+			assertEquals(GateDirection.INVERSE_HORIZONTAL, loaded.direction());
 			assertEquals(GateStatus.INCOMPLETE, loaded.status());
 			assertNull(loaded.groupId());
 

@@ -25,7 +25,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 import be.jorisclaes.gatesplus.gate.Gate;
-import be.jorisclaes.gatesplus.gate.GateDirection;
 import be.jorisclaes.gatesplus.gate.GateGeometry;
 import be.jorisclaes.gatesplus.mixin.BlockDisplayAccessor;
 import be.jorisclaes.gatesplus.mixin.DisplayAccessor;
@@ -39,6 +38,7 @@ import be.jorisclaes.gatesplus.mixin.DisplayAccessor;
  *   (vertical: bottom row first, retracting upwards; horizontal: left column first, retracting right);
  * - closing: the reverse order (vertical: top row first, growing down), a bit slower;
  *   each row becomes real blocks as soon as it is done.
+ * The inverse directions mirror this (vertical: opens top row first, retracting downwards).
  * In both directions a row only starts when the previous row has finished.
  */
 public final class GateAnimator {
@@ -162,7 +162,7 @@ public final class GateAnimator {
 		for (BlockPos pos : GateGeometry.positions(gate)) {
 			if (skip.contains(pos)) continue;
 			int row = GateGeometry.row(gate, pos);
-			// opening: first row first; closing: last row first (vertical: top row first, going down)
+			// opening: first row first; closing: last row first (vertical: top row first, going down; see GateGeometry.row)
 			anim.rows.get(opening ? row : rowCount - 1 - row).positions.add(pos);
 		}
 
@@ -284,13 +284,14 @@ public final class GateAnimator {
 				new Vector3f(1.002f, 1.002f, 1.002f), new Quaternionf());
 	}
 
-	/** A block squashed to zero thickness against its far side (top, or the "right" side). */
+	/** A block squashed to zero thickness against its far side (top or "right"; inverse: bottom or "left"). */
 	private static Transformation collapsed(Gate gate) {
-		if (gate.direction() == GateDirection.VERTICAL) {
-			return new Transformation(new Vector3f(0, 1, 0), new Quaternionf(), new Vector3f(1, 0, 1), new Quaternionf());
+		float side = gate.direction().inverse() ? 0 : 1;
+		if (gate.direction().vertical()) {
+			return new Transformation(new Vector3f(0, side, 0), new Quaternionf(), new Vector3f(1, 0, 1), new Quaternionf());
 		}
 		return GateGeometry.alongX(gate)
-				? new Transformation(new Vector3f(1, 0, 0), new Quaternionf(), new Vector3f(0, 1, 1), new Quaternionf())
-				: new Transformation(new Vector3f(0, 0, 1), new Quaternionf(), new Vector3f(1, 1, 0), new Quaternionf());
+				? new Transformation(new Vector3f(side, 0, 0), new Quaternionf(), new Vector3f(0, 1, 1), new Quaternionf())
+				: new Transformation(new Vector3f(0, 0, side), new Quaternionf(), new Vector3f(1, 1, 0), new Quaternionf());
 	}
 }

@@ -150,8 +150,10 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 |---|---|
 | `/gp set block <block>` | The block of the gate, e.g. `stone` or `minecraft:oak_planks`. See `/gp list blocks`. |
 | `/gp set trigger` | Lets the axe pick the trigger block (only after both corners). |
-| `/gp set direction vertical` | Animation from bottom to top (default). |
-| `/gp set direction horizontal` | Animation from left to right. |
+| `/gp set direction vertical` | Opens from bottom to top (default). |
+| `/gp set direction horizontal` | Opens from left to right (towards positive X or Z). |
+| `/gp set direction inverse-vertical` | Opens from top to bottom. |
+| `/gp set direction inverse-horizontal` | Opens from right to left. |
 | `/gp set animation enabled\|disabled` | Animation on or off for this gate. |
 | `/gp set redstone normal\|inverted` | `inverted`: the gate is open **without** power. |
 | `/gp set indestructible on\|off` | Indestructible or breakable. |
@@ -170,6 +172,7 @@ You cannot drop the axe and marker blocks, put them in a chest or hopper, or pla
 | `/gp claim` | Collects stored blocks (when there was no room for chests on removal): as many chests as fit here, the rest stays stored. |
 | `/gp remove [id\|name]` | Removes the gate; you get the blocks you paid back. Without a name: the gate you are editing (the session ends). |
 | `/gp reload` | Reloads `config.yml` and the language files (admin). |
+| `/gp config export [en\|nl]` | Writes `config.yml` again with explanations in that language, keeping your values (admin). |
 | `/gp devstats` | Turns dev mode on/off (admin), see [below](#info-window-and-dev-mode). |
 
 ### Group commands
@@ -200,11 +203,12 @@ Every gate has an **id** that is unique on the whole server (`#12`) and a **name
   - `push`: the gate closes anyway; whoever is in it is pushed out of the gate to the nearest side.
   - `wait`: the gate waits to close until the opening is clear.
 - **Items and vehicles** in the opening always hold the gate back.
-- **A block in the opening.** The gate closes **up to that block** (vertical: from the top down onto the block; horizontal: up against it) and never replaces it. Once the block is removed, the gate continues closing by itself. The owner gets one message.
+- **A block in the opening.** The gate closes **up to that block** (vertical: from the top down onto the block; inverse-vertical: from the bottom up; horizontal: up against it) and never replaces it. Once the block is removed, the gate continues closing by itself. The owner gets one message.
 - **Animation.** Row by row: the next row only starts when the previous one is done.
   - Opening (vertical): from bottom to top, each row retracts upwards.
   - Closing (vertical): from top to bottom, slightly slower than opening; each row becomes a real block as soon as it is done.
-  - Horizontal: from left to right.
+  - Horizontal: opens from left to right (towards positive X or Z, so it looks mirrored from the other side of the gate).
+  - `inverse-vertical` and `inverse-horizontal` do the same in the opposite direction: opening from top to bottom (each row retracts downwards) or from right to left. Closing is always the reverse of opening.
   - Set the total duration with `animation-ticks` (20 ticks = 1 second). A server admin can turn animations off completely; nobody can then turn them on.
 - **Trigger destroyed.** The gate opens. Put a block back and it works again immediately.
 - **Sand and gravel** simply stay in place when they are part of a gate.
@@ -274,7 +278,7 @@ GatesPlus works with [LuckPerms](https://luckperms.net/) (through fabric-permiss
 | `gatesplus.admin.edit` | operator | viewing/editing other players' gates, `/gp list all` |
 | `gatesplus.admin.remove` | operator | removing other players' gates |
 | `gatesplus.admin.break` | operator | breaking indestructible gates in creative (with `allow-op-break`) |
-| `gatesplus.admin.reload` | operator | `/gp reload` |
+| `gatesplus.admin.reload` | operator | `/gp reload`, `/gp config export` |
 | `gatesplus.admin.devstats` | operator | `/gp devstats` |
 
 ## Configuration
@@ -282,6 +286,8 @@ GatesPlus works with [LuckPerms](https://luckperms.net/) (through fabric-permiss
 Everything is in `config/gatesplus/config.yml`. After a change: `/gp reload` (except for `storage`, which needs a server restart).
 
 **After updating GatesPlus**, new options are added to your existing `config.yml` automatically, with their default value and explanation. Your own values and comments are kept; the previous version is saved as `config.yml.bak`. The server log lists the options that were added.
+
+**Explanations in another language.** A new `config.yml` is in English. `/gp config export nl` (or `en`) writes the file again with the explanations in that language; without a language it uses the `language` option. All your values are kept, but comments you added yourself and unknown options are not: the previous file is saved as `config.yml.bak`. The command does not change the language of the messages; set `language` for that.
 
 ```yaml
 language: en                 # en (default) | nl | auto (follows each player's language)
@@ -320,12 +326,12 @@ defaults:                    # default values for a new gate
   indestructible: true
   fireproof: true
   animation-enabled: true
-  direction: vertical        # vertical | horizontal
   animation-ticks: 20        # total duration of the animation (20 = 1 second)
 
 animation:
   enabled: true              # false = no gate animates and nobody can turn it on
   allow-player-toggle: true
+  direction: vertical        # for new gates: vertical | horizontal | inverse-vertical | inverse-horizontal
 
 redstone:
   check-interval-ticks: 4

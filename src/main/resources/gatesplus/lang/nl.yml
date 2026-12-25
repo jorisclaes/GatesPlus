@@ -5,7 +5,7 @@ help: |-
   &e/gp get markerblock &7– markerblokken voor linksboven (1) en rechtsonder (2)
   &e/gp set block <blok> &7– kies het blok (&e/gp list blocks&7)
   &e/gp set trigger &7– kies het trigger-blok (met de bijl, of het blok waar je naar kijkt)
-  &e/gp set direction <vertical|horizontal> &7– richting van de animatie
+  &e/gp set direction <vertical|horizontal|inverse-vertical|inverse-horizontal> &7– richting van de animatie
   &e/gp set animation <enabled|disabled> &7– animatie aan/uit
   &e/gp set redstone <normal|inverted> &7– omgekeerde redstone
   &e/gp set indestructible <on|off> &7– onbreekbaar of breekbaar
@@ -77,6 +77,8 @@ set:
   direction:
     vertical: "&aRichting: van onder naar boven."
     horizontal: "&aRichting: van links naar rechts."
+    inverse-vertical: "&aRichting: van boven naar onder."
+    inverse-horizontal: "&aRichting: van rechts naar links."
   trigger:
     need_corners: "&cZet eerst beide hoeken."
     mode: "&bTrigger-modus: &7linkerklik op het blok dat de poort moet bedienen (max {0} blokken van de poort)."
@@ -184,6 +186,11 @@ storage:
 reload:
   done: "&aGatesPlus herladen ({0} toegestane blokken)."
 
+config:
+  exported: "&aconfig.yml opnieuw geschreven met uitleg in '{0}'. Je waarden zijn behouden; het vorige bestand is config.yml.bak."
+  dropped: "&eOnbekende opties weggelaten (staan nog in config.yml.bak): &f{0}"
+  export_failed: "&cconfig.yml niet geschreven: {0}"
+
 group:
   bad_name: "&cOngeldige groepsnaam '{0}'."
   exists: "&cDe groep {0} bestaat al."
@@ -235,6 +242,8 @@ panel:
   direction:
     vertical: "verticaal"
     horizontal: "horizontaal"
+    inverse-vertical: "omgekeerd verticaal"
+    inverse-horizontal: "omgekeerd horizontaal"
   status:
     ok: "OK"
     incomplete: "ONVOLLEDIG – /gp repair"

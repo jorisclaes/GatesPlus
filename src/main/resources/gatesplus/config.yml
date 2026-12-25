@@ -1,6 +1,7 @@
 # ============================================================
 #  GatesPlus configuration
 #  After a change: /gp reload (storage settings need a restart)
+#  Write this file again in another language (keeps your values): /gp config export <en|nl>
 # ============================================================
 
 # Language of the messages: en | nl | auto (follows each player's language)
@@ -85,14 +86,18 @@ defaults:
   indestructible: true
   fireproof: true
   animation-enabled: true
-  # vertical (bottom to top) | horizontal (left to right)
-  direction: vertical
   animation-ticks: 20
 
 animation:
   # false = off globally: no gate animates and nobody can turn it on
   enabled: true
   allow-player-toggle: true
+  # Direction in which a new gate opens (closing is the reverse); per gate: /gp set direction
+  #   vertical           = bottom to top
+  #   horizontal         = left to right (towards positive X or Z)
+  #   inverse-vertical   = top to bottom
+  #   inverse-horizontal = right to left
+  direction: vertical
 
 redstone:
   check-interval-ticks: 4

@@ -2,6 +2,8 @@ package be.jorisclaes.gatesplus.config;
 
 import java.util.List;
 
+import be.jorisclaes.gatesplus.gate.GateDirection;
+
 /**
  * Immutable snapshot of config.yml. A reload produces a new instance.
  */
@@ -49,9 +51,10 @@ public record GatesPlusConfig(
 	}
 
 	public record Defaults(String block, boolean indestructible, boolean fireproof, boolean animationEnabled,
-			String direction, int animationTicks) {}
+			int animationTicks) {}
 
-	public record Animation(boolean enabled, boolean allowPlayerToggle) {}
+	/** @param direction default direction of a new gate */
+	public record Animation(boolean enabled, boolean allowPlayerToggle, GateDirection direction) {}
 
 	/** What a closing gate does with players and mobs in its opening. */
 	public enum EntityInGate {

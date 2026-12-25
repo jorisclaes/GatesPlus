@@ -13,6 +13,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import be.jorisclaes.gatesplus.gate.GateDirection;
+
 class ConfigLoaderTest {
 	@Test
 	void bundledDefaultParsesWithoutWarnings() throws Exception {
@@ -42,13 +44,12 @@ class ConfigLoaderTest {
 				  max-width: -3
 				animation:
 				  enabled: nope
-				defaults:
 				  direction: diagonal
 				"""), warnings);
 		assertEquals(GatesPlusConfig.StorageType.MYSQL, cfg.storage().type());
 		assertEquals(1, cfg.limits().maxWidth());
 		assertTrue(cfg.animation().enabled());
-		assertEquals("vertical", cfg.defaults().direction());
+		assertEquals(GateDirection.VERTICAL, cfg.animation().direction());
 		assertEquals(5, cfg.limits().maxGatesPerPlayer());
 		assertEquals("en", cfg.language()); // missing language = English
 		assertTrue(cfg.session().markerSetsCorner());
@@ -93,6 +94,87 @@ class ConfigLoaderTest {
 				  custom-marker-blocks: true
 				"""), new ArrayList<>());
 		assertTrue(cfg.session().customMarkerBlocks());
+	}
+
+	@Test
+	void templatesDifferOnlyInComments() throws Exception {
+		assertEquals(withoutComments(ConfigLoader.template("en")), withoutComments(ConfigLoader.template("nl")));
+		assertTrue(ConfigLoader.template("nl").contains("GatesPlus configuratie"));
+	}
+
+	private static List<String> withoutComments(String s) {
+		return s.lines().filter(l -> !l.strip().startsWith("#")).toList();
+	}
+
+	@Test
+	void oldDirectionMovesToAnimationWithItsValue(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("config.yml");
+		String old = ConfigLoader.template("en").replaceAll("(?m)^  direction: vertical\n", "")
+				.replace("  animation-ticks: 20", "  # my note\n  direction: horizontal\n  animation-ticks: 35");
+		Files.writeString(file, old);
+		List<String> warnings = new ArrayList<>();
+		GatesPlusConfig cfg = ConfigLoader.load(dir, warnings);
+		assertEquals(GateDirection.HORIZONTAL, cfg.animation().direction());
+		assertEquals(35, cfg.defaults().animationTicks());
+		String text = Files.readString(file);
+		assertEquals(1, text.split("(?m)^  direction:", -1).length - 1, text);
+		assertTrue(text.indexOf("  direction: horizontal") > text.indexOf("\nanimation:"), text);
+		assertEquals(old, Files.readString(dir.resolve("config.yml.bak")));
+		assertEquals(1, warnings.size(), warnings.toString());
+		List<String> again = new ArrayList<>();
+		assertEquals(cfg, ConfigLoader.load(dir, again));
+		assertEquals(List.of(), again);
+	}
+
+	@Test
+	void compactLayoutStillReadsOldDirectionAndIsNotDamaged(@TempDir Path dir) throws Exception {
+		String user = "defaults: { direction: inverse-horizontal }\nanimation: { enabled: false }\n";
+		Files.writeString(dir.resolve("config.yml"), user);
+		GatesPlusConfig cfg = ConfigLoader.load(dir, new ArrayList<>());
+		assertEquals(GateDirection.INVERSE_HORIZONTAL, cfg.animation().direction());
+		assertFalse(cfg.animation().enabled());
+		assertEquals(user, Files.readString(dir.resolve("config.yml")));
+		// export turns it into the normal layout with the same settings
+		ConfigLoader.export(dir, "nl", "en");
+		List<String> warnings = new ArrayList<>();
+		GatesPlusConfig after = ConfigLoader.load(dir, warnings);
+		assertFalse(after.animation().enabled());
+		assertEquals(GateDirection.INVERSE_HORIZONTAL, after.animation().direction());
+		assertEquals(List.of(), warnings);
+	}
+
+	@Test
+	void exportKeepsValuesAndChangesLanguage(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("config.yml");
+		String user = ConfigLoader.template("en")
+				.replace("language: en", "language: nl")
+				.replace("password: \"\"", "password: 'p#a: \"x\" 01'")
+				.replace("user: root", "user: '123'")
+				.replace("max-width: 16", "max-width: 40\n  my-own-key: 3")
+				.replace("  direction: vertical", "  direction: inverse-vertical")
+				.replaceAll("(?s)allowed-blocks:\n.*?\n\n", "allowed-blocks:\n  - minecraft:sand\n  - minecraft:stone\n\n")
+				.replaceAll("(?s)non-full-block-whitelist:\n.*?\n\n", "non-full-block-whitelist: []\n\n");
+		Files.writeString(file, user);
+		GatesPlusConfig before = ConfigLoader.load(dir, new ArrayList<>());
+		assertEquals("p#a: \"x\" 01", before.storage().mysql().password());
+
+		ConfigLoader.Export r = ConfigLoader.export(dir, null, "en"); // null = language option in the file
+		assertEquals("nl", r.language());
+		assertEquals(List.of("limits.my-own-key"), r.dropped());
+		assertTrue(Files.readString(file).contains("GatesPlus configuratie"));
+		assertEquals(user, Files.readString(dir.resolve("config.yml.bak")));
+		assertEquals(before, ConfigLoader.load(dir, new ArrayList<>()));
+
+		assertEquals("en", ConfigLoader.export(dir, "en", "en").language());
+		assertTrue(Files.readString(file).contains("GatesPlus configuration"));
+		assertEquals(before, ConfigLoader.load(dir, new ArrayList<>())); // "language: nl" is a setting: kept
+	}
+
+	@Test
+	void exportRefusesBrokenYaml(@TempDir Path dir) throws Exception {
+		Files.writeString(dir.resolve("config.yml"), "limits: [oops\n");
+		assertThrows(java.io.IOException.class, () -> ConfigLoader.export(dir, "en", "en"));
+		assertEquals("limits: [oops\n", Files.readString(dir.resolve("config.yml")));
 	}
 
 	@Test

@@ -16,6 +16,7 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 import be.jorisclaes.gatesplus.config.GatesPlusConfig.*;
+import be.jorisclaes.gatesplus.gate.GateDirection;
 
 /**
  * Loads config.yml. The bundled default file (with comments) is copied on first start;
@@ -23,6 +24,8 @@ import be.jorisclaes.gatesplus.config.GatesPlusConfig.*;
  */
 public final class ConfigLoader {
 	public static final String DEFAULT_RESOURCE = "/gatesplus/config.yml";
+	/** Same options and values, comments in Dutch. */
+	public static final String DUTCH_RESOURCE = "/gatesplus/config_nl.yml";
 
 	private ConfigLoader() {}
 
@@ -30,10 +33,7 @@ public final class ConfigLoader {
 		Files.createDirectories(configDir);
 		Path file = configDir.resolve("config.yml");
 		if (Files.notExists(file)) {
-			try (InputStream in = ConfigLoader.class.getResourceAsStream(DEFAULT_RESOURCE)) {
-				if (in == null) throw new IOException("Default config missing from jar: " + DEFAULT_RESOURCE);
-				Files.copy(in, file);
-			}
+			Files.writeString(file, template("en"), StandardCharsets.UTF_8);
 		}
 		addMissingOptions(file, warnings);
 		try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -47,24 +47,74 @@ public final class ConfigLoader {
 	 */
 	static void addMissingOptions(Path file, List<String> warnings) throws IOException {
 		String user = Files.readString(file, StandardCharsets.UTF_8);
-		String defaults;
-		try (InputStream in = ConfigLoader.class.getResourceAsStream(DEFAULT_RESOURCE)) {
-			if (in == null) return;
-			defaults = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		Map<?, ?> tree = tree(user);
+		if (tree == null) return; // broken YAML: parse() reports it, don't touch the file
+		ConfigUpdater.Result r = ConfigUpdater.update(user, template(languageOf(tree, "en")), tree);
+		if (r.added().isEmpty() && r.moved().isEmpty()) return;
+		if (tree(r.text()) == null) {
+			warnings.add("config.yml has a layout that can't be updated automatically; missing options use their default value");
+			return;
 		}
-		Object tree;
-		try {
-			tree = new Yaml(new SafeConstructor(new LoaderOptions())).load(user);
-		} catch (RuntimeException e) {
-			return; // broken YAML: parse() reports it, don't touch the file
-		}
-		if (!(tree instanceof Map<?, ?> map)) return;
-		ConfigUpdater.Result r = ConfigUpdater.update(user, defaults, map);
-		if (r.added().isEmpty()) return;
 		Files.writeString(file.resolveSibling("config.yml.bak"), user, StandardCharsets.UTF_8);
 		Files.writeString(file, r.text(), StandardCharsets.UTF_8);
-		warnings.add("config.yml completed with new options (default values): " + String.join(", ", r.added())
-				+ " - previous version saved as config.yml.bak");
+		if (!r.added().isEmpty()) {
+			warnings.add("config.yml completed with new options (default values): " + String.join(", ", r.added())
+					+ " - previous version saved as config.yml.bak");
+		}
+		if (!r.moved().isEmpty()) {
+			warnings.add("config.yml options moved, values kept: " + String.join(", ", r.moved())
+					+ " - previous version saved as config.yml.bak");
+		}
+	}
+
+	/**
+	 * @param language language of the comments that were written
+	 * @param dropped  options in the old file that GatesPlus doesn't know (only in the backup now)
+	 */
+	public record Export(String language, List<String> dropped) {}
+
+	/**
+	 * Writes config.yml again from the bundled file in the given language, with the values of the
+	 * current file. The previous file is kept as config.yml.bak.
+	 * @param language "en" or "nl", or null for the language option in the file
+	 * @param auto     language to use when that option is "auto"
+	 */
+	public static Export export(Path configDir, String language, String auto) throws IOException {
+		Files.createDirectories(configDir);
+		Path file = configDir.resolve("config.yml");
+		String user = Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+		Map<?, ?> tree = user.isBlank() ? Map.of() : tree(user);
+		if (tree == null) throw new IOException("config.yml is not valid YAML; fix it first, otherwise your settings would be lost");
+		String lang = language != null ? language : languageOf(tree, auto);
+		String template = template(lang);
+		String text = ConfigUpdater.fill(template, tree);
+		if (tree(text) == null) throw new IOException("the new config.yml would not be valid; nothing was changed");
+		if (!user.isBlank()) Files.writeString(file.resolveSibling("config.yml.bak"), user, StandardCharsets.UTF_8);
+		Files.writeString(file, text, StandardCharsets.UTF_8);
+		return new Export(lang, ConfigUpdater.unknown(template, tree));
+	}
+
+	/** The bundled config.yml with comments in the given language (English unless "nl"). */
+	static String template(String language) throws IOException {
+		String resource = language.equals("nl") ? DUTCH_RESOURCE : DEFAULT_RESOURCE;
+		try (InputStream in = ConfigLoader.class.getResourceAsStream(resource)) {
+			if (in == null) throw new IOException("Default config missing from jar: " + resource);
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		}
+	}
+
+	private static String languageOf(Map<?, ?> tree, String auto) {
+		String l = String.valueOf(tree.get("language")).toLowerCase(Locale.ROOT);
+		return l.equals("auto") ? auto : l.equals("nl") ? "nl" : "en";
+	}
+
+	/** @return the parsed text, or null when it is not a valid YAML map */
+	private static Map<?, ?> tree(String text) {
+		try {
+			return new Yaml(new SafeConstructor(new LoaderOptions())).load(text) instanceof Map<?, ?> m ? m : null;
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	public static GatesPlusConfig parse(Reader reader, List<String> warnings) {
@@ -93,16 +143,21 @@ public final class ConfigLoader {
 				l.integer("max-concurrent-animations", 50, 0, 10_000));
 
 		Node d = n.child("defaults");
-		String direction = d.str("direction", "vertical").toLowerCase(Locale.ROOT);
-		if (!direction.equals("vertical") && !direction.equals("horizontal")) {
-			warnings.add("defaults.direction must be vertical or horizontal, got '" + direction + "'");
-			direction = "vertical";
-		}
 		Defaults defaults = new Defaults(d.str("block", "minecraft:dirt"), d.bool("indestructible", true),
-				d.bool("fireproof", true), d.bool("animation-enabled", true), direction,
+				d.bool("fireproof", true), d.bool("animation-enabled", true),
 				d.integer("animation-ticks", 20, 1, 200));
 
 		Node a = n.child("animation");
+		// older files have it under "defaults" (moved by ConfigUpdater when the file can be updated)
+		String directionText = a.str("direction", d.str("direction", "vertical"));
+		GateDirection direction;
+		try {
+			direction = GateDirection.parse(directionText);
+		} catch (IllegalArgumentException e) {
+			warnings.add("animation.direction must be one of " + String.join(", ", GateDirection.ids())
+					+ ", got '" + directionText + "'");
+			direction = GateDirection.VERTICAL;
+		}
 		Node r = n.child("redstone");
 		Node m = n.child("materials");
 
@@ -123,7 +178,7 @@ public final class ConfigLoader {
 						n.child("session").bool("custom-marker-blocks", false),
 						n.child("session").enumValue("selection-tool", SelectionTool.class, SelectionTool.BOTH)),
 				defaults,
-				new Animation(a.bool("enabled", true), a.bool("allow-player-toggle", true)),
+				new Animation(a.bool("enabled", true), a.bool("allow-player-toggle", true), direction),
 				new Redstone(r.integer("check-interval-ticks", 4, 1, 100), r.bool("allow-inverted", true),
 						r.enumValue("entity-in-gate", GatesPlusConfig.EntityInGate.class, GatesPlusConfig.EntityInGate.SUFFOCATE)),
 				new Protection(n.child("protection").bool("allow-op-break", false)),

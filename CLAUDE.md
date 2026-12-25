@@ -70,6 +70,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 - Rij per rij; de **volgende rij start pas als de vorige klaar is** (openen én sluiten).
 - Verticaal openen: van onder naar boven, elke rij trekt zich omhoog terug (gebruiker vindt dit goed).
 - Verticaal sluiten: **van boven naar beneden**, 1,5× trager per rij dan openen; rijen verschijnen pas als ze aan de beurt zijn (een platgedrukte display is anders zichtbaar als vlak); elke rij wordt een echt blok zodra ze klaar is.
+- Richtingen: `vertical`, `horizontal`, `inverse-vertical` (opent van boven naar onder), `inverse-horizontal` (opent van rechts naar links); inverse is exact gespiegeld. Standaardrichting staat in de config onder `animation.direction` (niet `defaults`).
 - Na elke rij 2 ticks "settle" voordat de display wordt vervangen/verwijderd. Bij sluiten blijft de display nog 3 ticks over het echte blok staan (iets groter, vaste lichtwaarde) tegen flikkeren.
 - Animatie globaal uit te zetten in config (dan kan niemand ze aanzetten) en per poort.
 
@@ -100,7 +101,7 @@ Gebruik de project-skill **`gatesplus-dev`** (`.claude/skills/gatesplus-dev/`) b
 **Overig**
 - Licentie: **LGPL-3.0-only** (`LICENSE` = LGPL, `COPYING` = GPL; gekozen door de gebruiker).
 - Bibliotheek in `gradle.properties` bijgewerkt → ook `THIRD-PARTY-LICENSES.md` en `licenses/` nakijken (zitten in de jar).
-- Commentaar in `config.yml` en configmeldingen zijn **Engels**.
+- `config.yml` wordt standaard in het **Engels** geschreven (configmeldingen ook). `/gp config export [en|nl]` schrijft hem opnieuw in de gekozen taal met behoud van de waarden. Nieuwe/gewijzigde optie → **zowel** `config.yml` als `config_nl.yml` aanpassen (een test vergelijkt ze); verplaatste optie → `ConfigUpdater.MOVED`.
 - De eerste publieke release wordt een **alpha**; versienummer pas wijzigen als de gebruiker het vraagt.
 - Config in YAML, opslag SQLite of MySQL met schemaversie. Standaardtaal van de meldingen is **Engels** (`language: en`); `nl` en `auto` instelbaar.
 - `runClient` gebruikt een vaste naam `Dev` en `-Xmx5G` (gekozen door de gebruiker, 15 GB RAM in de pc).

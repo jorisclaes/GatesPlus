@@ -22,7 +22,8 @@ public final class SchemaMigrator {
 	private static final Logger LOGGER = LoggerFactory.getLogger("gatesplus/storage");
 
 	/** Index i holds migration to version i+1. */
-	static final List<Function<SqlDialect, List<String>>> MIGRATIONS = List.of(SchemaMigrator::v1, SchemaMigrator::v2);
+	static final List<Function<SqlDialect, List<String>>> MIGRATIONS = List.of(SchemaMigrator::v1, SchemaMigrator::v2,
+			SchemaMigrator::v3);
 
 	public static int latestVersion() {
 		return MIGRATIONS.size();
@@ -79,6 +80,11 @@ public final class SchemaMigrator {
 		try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT version FROM gp_schema_version")) {
 			return rs.next() ? rs.getInt(1) : 0;
 		}
+	}
+
+	/** V3: room for the longer direction names ("inverse-horizontal"); SQLite ignores column lengths. */
+	private static List<String> v3(SqlDialect d) {
+		return d == SqlDialect.MYSQL ? List.of("ALTER TABLE gp_gates MODIFY direction VARCHAR(32) NOT NULL") : List.of();
 	}
 
 	/** V2: blocks that didn't fit in return chests, waiting for /gp claim. */
